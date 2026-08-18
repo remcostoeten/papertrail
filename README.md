@@ -15,6 +15,9 @@ in the shipped bundle.
 | `pnpm typecheck`    | `tsc --noEmit`                                                |
 | `pnpm lint`         | ESLint, zero warnings tolerated                               |
 | `pnpm format`       | Prettier write                                                |
+| `pnpm test`         | Vitest, including the golden-file PDF comparisons             |
+
+CI runs typecheck, lint, format check, tests, and build on every push and pull request.
 
 ## Layout
 
@@ -41,8 +44,14 @@ src/
 ## PDF
 
 `src/pdf/` is a self-contained PDF 1.4 writer. It draws with the base-14 Type1 fonts and
-emits an explicit `/Widths` array measured from metric-compatible local fonts, so line
-breaking here and glyph advance in the reader always agree.
+emits an explicit `/Widths` array taken from the Adobe AFM metrics in `src/pdf/afm-widths.ts`,
+so line breaking here and glyph advance in the reader always agree — on every machine,
+regardless of which fonts happen to be installed. Regenerate those tables with
+`python3 scripts/generate-afm-widths.py`.
+
+`tests/golden/` holds a reference PDF per template. `pnpm test` rebuilds each one and compares
+bytes, so any change to layout, metrics, or serialization has to be deliberate. After an
+intentional change, review the diff and re-record with `pnpm test:update-golden`.
 
 Consequence worth knowing: the PDF renders in Times/Helvetica regardless of the typeface
 picked in the UI. The on-screen sheet uses the Google Fonts families; the PDF does not embed

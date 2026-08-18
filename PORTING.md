@@ -9,6 +9,10 @@ original and may have drifted since.
 
 ## Verification
 
+> The one-off comparison below has since been replaced by `tests/golden/`, which re-runs the
+> same four cases on every `pnpm test`. The `/Widths` array is now read from static Adobe AFM
+> tables rather than measured with canvas, which changes output only for `¯ ± µ · ÷`.
+
 The PDF writer was validated by generating the same resume from both the original and the
 port and comparing bytes:
 
