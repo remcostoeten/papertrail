@@ -1,0 +1,41 @@
+/* ---------- Print ---------- */
+@media print {
+  body {
+    background: #fff;
+  }
+  .appbar,
+  .editor,
+  .drawer,
+  .mobile-tabs,
+  .fit-badge {
+    display: none !important;
+  }
+  .workspace {
+    display: block;
+    height: auto;
+  }
+  .stage {
+    padding: 0;
+    overflow: visible;
+    display: block;
+  }
+  .sheet-wrap {
+    max-width: none;
+  }
+  .sheet {
+    box-shadow: none;
+    aspect-ratio: auto;
+    min-height: 0;
+    width: auto;
+    overflow: visible;
+    padding: 0;
+    font-size: calc(var(--fs, 1) * 11pt);
+  }
+  .r-section,
+  .r-entry {
+    break-inside: avoid;
+  }
+  @page {
+    margin: 16mm 17mm;
+  }
+}

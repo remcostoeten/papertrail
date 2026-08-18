@@ -1,0 +1,127 @@
+export type Uid = string
+
+export type ContactField = {
+  id: Uid
+  label: string
+  value: string
+}
+
+export type Personal = {
+  name: string
+  title: string
+  photo?: string
+  contacts: ContactField[]
+}
+
+export type DetailEntry = {
+  id: Uid
+  role: string
+  org: string
+  loc: string
+  start: string
+  end: string
+  desc: string
+}
+
+export type LanguageEntry = {
+  id: Uid
+  lang: string
+  level: string
+}
+
+export type Entry = DetailEntry | LanguageEntry
+
+type SectionBase = {
+  id: Uid
+  title: string
+  visible: boolean
+}
+
+export type SummarySection = SectionBase & {
+  type: 'summary'
+  text: string
+}
+
+export type TagSection = SectionBase & {
+  type: 'skills' | 'interests'
+  skills: string
+}
+
+export type LanguagesSection = SectionBase & {
+  type: 'languages'
+  entries: LanguageEntry[]
+}
+
+export type DetailSection = SectionBase & {
+  type: 'experience' | 'education' | 'custom'
+  entries: DetailEntry[]
+}
+
+export type Section = SummarySection | TagSection | LanguagesSection | DetailSection
+
+export type SectionType = Section['type']
+export type DetailSectionType = DetailSection['type']
+export type EntrySection = LanguagesSection | DetailSection
+
+export type FontKey = 'serif' | 'sans' | 'mix'
+export type SizeKey = 's' | 'm' | 'l'
+export type SpacingKey = 'compact' | 'normal' | 'relaxed'
+export type TemplateKey = 'classic' | 'split' | 'ledger' | 'plain'
+
+export type Settings = {
+  accent: string
+  font: FontKey
+  size: SizeKey
+  spacing: SpacingKey
+  template: TemplateKey
+}
+
+export type Resume = {
+  personal: Personal
+  sections: Section[]
+  settings: Settings
+}
+
+export type Draft = {
+  id: Uid
+  name: string
+  updated: number
+  data: Resume
+}
+
+export type Library = {
+  drafts: Draft[]
+  currentId: Uid
+}
+
+export type FontPair = {
+  head: string
+  body: string
+}
+
+export type Template = {
+  key: TemplateKey
+  label: string
+  thumb: string[]
+}
+
+export type EntryLabels = {
+  role: string
+  org: string
+  newTitle: string
+}
+
+/** Narrows a section to the variants that carry an `entries` array. */
+export function hasEntries(section: Section): section is EntrySection {
+  return section.type !== 'summary' && section.type !== 'skills' && section.type !== 'interests'
+}
+
+/** Narrows a section to the variants rendered as comma-separated tag lists. */
+export function isTagSection(section: Section): section is TagSection {
+  return section.type === 'skills' || section.type === 'interests'
+}
+
+/** Narrows a section to the variants using the role/org/date entry editor. */
+export function isDetailSection(section: Section): section is DetailSection {
+  return section.type === 'experience' || section.type === 'education' || section.type === 'custom'
+}

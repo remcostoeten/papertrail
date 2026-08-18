@@ -1,0 +1,74 @@
+/* --- Template: split (sidebar) --- */
+.sheet[data-template='split'] .r-cols {
+  display: grid;
+  grid-template-columns: 31% 1fr;
+  gap: calc(var(--sp, 1) * 2.2em);
+  margin-top: calc(var(--sp, 1) * 1.6em);
+  align-items: start;
+}
+.sheet[data-template='split'] .r-side {
+  background: color-mix(in srgb, var(--r-accent, #0e7569) 6%, #fff);
+  border-radius: 6px;
+  padding: 1.1em 1em;
+}
+.sheet[data-template='split'] .r-side .r-section:first-child {
+  margin-top: 0;
+}
+.sheet[data-template='split'] .r-main .r-section:first-child {
+  margin-top: 0;
+}
+.sheet[data-template='split'] .r-side h3 {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+.sheet[data-template='split'] .r-skills li {
+  background: #fff;
+}
+.sheet[data-template='split'] .r-contact {
+  margin-top: 0.7em;
+}
+.sheet[data-template='split'] .r-side .r-photo {
+  display: block;
+  width: 6em;
+  height: 6em;
+  border-radius: 50%;
+  margin: 0 auto 1.2em;
+}
+
+/* --- Template: ledger (headings in the margin) --- */
+.sheet[data-template='ledger'] .r-name {
+  color: #1a1a1a;
+}
+.sheet[data-template='ledger'] .r-header {
+  border-bottom: 2.5px solid var(--r-accent, #0e7569);
+  padding-bottom: calc(var(--sp, 1) * 1.1em);
+}
+.sheet[data-template='ledger'] .r-section {
+  display: grid;
+  grid-template-columns: 26% 1fr;
+  gap: 1.4em;
+  margin-top: calc(var(--sp, 1) * 1.5em);
+}
+.sheet[data-template='ledger'] .r-section h3 {
+  border-bottom: none;
+  padding-bottom: 0;
+  margin: 0;
+  color: var(--r-accent, #0e7569);
+}
+.sheet[data-template='ledger'] .r-section .r-sec-body {
+  min-width: 0;
+}
+
+/* --- Template: plain (ATS) --- */
+.sheet[data-template='plain'] .r-name {
+  color: #1a1a1a;
+}
+.sheet[data-template='plain'] .r-section h3 {
+  color: #1a1a1a;
+  letter-spacing: 0.08em;
+  border-bottom: 1px solid #1a1a1a;
+}
+.sheet[data-template='plain'] .r-desc a,
+.sheet[data-template='plain'] .r-summary a {
+  color: #1a1a1a;
+}
