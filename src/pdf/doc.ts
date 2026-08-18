@@ -3,11 +3,8 @@ import { fmt } from './color'
 import type { PdfFamily } from './metrics'
 
 export type PdfLink = {
-  x: number
-  y: number
-  w: number
-  h: number
-  href: string
+  rect: [number, number, number, number]
+  uri: string
 }
 
 export type PdfPage = {

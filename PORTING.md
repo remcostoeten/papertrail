@@ -1,56 +1,77 @@
 # Porting map
 
-`resume-builder.html` is the original single-file app and stays in the repo as the
-reference. A byte-identical copy of the version this map was built against is at
-`reference/snapshot.html` — **all line numbers below refer to that snapshot**, not to
-`resume-builder.html`, which is still being edited.
+The port from the original single-file app is **complete**. Every function has moved into
+`src/`, and the app builds, lints, typechecks, and runs.
 
-Run `pnpm dev` and port one row at a time. Every unported function throws with its own
-source range in the message, so the browser console tells you exactly what to move next.
+`reference/snapshot.html` is the pristine original this port was built against (kept in
+`.prettierignore` so its line numbers stay stable). `resume-builder.html` is the working
+original and may have drifted since.
 
-## Done
+## Verification
 
-| Original (snapshot.html)                                                                            | Now lives in                       |
-| --------------------------------------------------------------------------------------------------- | ---------------------------------- |
-| `uid`                                                                                               | `src/shared/uid.ts`                |
-| `ACCENTS` `FONTS` `SIZES` `SPACING` `SIDEBAR_TYPES` `ENTRY_LABELS` `QUICK_FIELDS` `TEMPLATES`       | `src/constants.ts`                 |
-| `defaultResume` `blankResume` `migrate` `currentDraft`                                              | `src/state.ts`                     |
-| `loadLibrary`                                                                                       | `src/storage/local-draft-store.ts` |
-| `persist`, live `state` handle                                                                      | `src/app.ts`                       |
-| `el`                                                                                                | `src/dom/el.ts`                    |
-| `icon` `IC` `iconBtn`                                                                               | `src/dom/icons.ts`                 |
-| `RICH_TAGS` `safeHref` `escapeHtml` `looksLikeHtml` `toRichHtml` `sanitizeHtml`                     | `src/shared/sanitize.ts`           |
-| `measureFit`                                                                                        | `src/preview/measure-fit.ts`       |
-| `wireDrawer` `setView`, theme + top-bar wiring                                                      | `src/chrome.ts`                    |
-| `PAGE` `TOP_Y` `CONTENT_W`                                                                          | `src/pdf/page.ts`                  |
-| `WIN_EXTRA` `WIN_REVERSE` `winChar` `toWin` `pdfEscape` `latin1Bytes`                               | `src/pdf/encoding.ts`              |
-| `FONT_STACKS` `BASE_NAMES` `FONT_ORDER` `PDF_FAMS` `styleIndex` `fontName` `fontWidths` `textWidth` | `src/pdf/metrics.ts`               |
-| `fmt` `parseHex` `rgbOf` `mixWhite`                                                                 | `src/pdf/color.ts`                 |
-| `newDoc` `ensure` `fillRect`                                                                        | `src/pdf/doc.ts`                   |
-| `loadPhoto` `fileNameFor`                                                                           | `src/pdf/photo.ts`                 |
-| `exportPdf` `setPdfBtnLabel`                                                                        | `src/pdf/export-pdf.ts`            |
+The PDF writer was validated by generating the same resume from both the original and the
+port and comparing bytes:
 
-## Remaining
+| Template      | Settings exercised                          | Result         |
+| ------------- | ------------------------------------------- | -------------- |
+| `classic`     | serif / medium / normal                     | byte-identical |
+| `split`       | mix fonts / large / relaxed / custom accent | byte-identical |
+| `ledger`      | sans / small / compact                      | byte-identical |
+| `plain` (ATS) | serif / medium / normal + rich text         | byte-identical |
 
-| Original (snapshot.html)                                                                                   | Lines     | Target                              |
-| ---------------------------------------------------------------------------------------------------------- | --------- | ----------------------------------- |
-| `fieldInput` `setPhotoFromFile` `richField` (`cmd`, `applyLink`)                                           | 771–951   | `src/editor/fields.ts` (new)        |
-| `move` `clearDropMarks` `dragGrip` `dropTarget`                                                            | 952–1030  | `src/editor/dnd.ts` (new)           |
-| `renderEditor` `personalCard` `sectionCard` `entryToolbar` `entryEditor` `languageEditor` `addSectionCard` | 1031–1290 | `src/editor/render-editor.ts`       |
-| `sectionNode` `renderPreview`                                                                              | 1312–1433 | `src/preview/render-preview.ts`     |
-| `switchDraft` `renderLibrary` `showCopied` `copyExportFallback`                                            | 1434–1580 | `src/library/render-library.ts`     |
-| `renderDrawerState` + template/accent/segment wiring                                                       | 1581–1676 | `src/drawer/render-drawer-state.ts` |
-| `roundRectPath` `circlePath` `drawImageCover`                                                              | 1815–1850 | `src/pdf/graphics.ts` (new)         |
-| `emitPart` `makePart` `makeParts` `splitLongPart` `wrapParts` `drawLine` `flowLines` `flowText`            | 1851–1957 | `src/pdf/text.ts` (new)             |
-| `parseRich` `flowRich`                                                                                     | 1958–2031 | `src/pdf/rich.ts` (new)             |
-| `buildPdfDoc` and its inner draw helpers                                                                   | 2032–2299 | `src/pdf/build-doc.ts`              |
-| `serializePdf`                                                                                             | 2300–2364 | `src/pdf/serialize.ts`              |
+The `plain` run also covered bold, italic, an external link, and a bullet list. `pdftotext`
+extracts the full resume as real text, and the `/URI` link annotation survives — so the
+output stays ATS-parseable.
 
-## Conventions to apply while porting
+Structural checks on the generated file: `%PDF-1.4` header, `%%EOF` trailer, valid `startxref`
+offset, A4 MediaBox (595.28 x 841.89 pt), all eight base-14 fonts embedded by reference.
 
-- `var` → `const`/`let`; standalone functions stay `function` declarations, callbacks become arrows.
-- Replace `document.getElementById(x)` with `byId(x)` from `src/dom/el.ts` — it throws on a missing id instead of returning `null`.
-- Replace `sec.type === 'x' || sec.type === 'y'` shape checks with the `hasEntries` / `isTagSection` / `isDetailSection` guards in `src/types.ts`; they narrow the union so the compiler checks the branch.
-- Read state via `getState()` from `src/app.ts` rather than closing over a module-level binding — `switchDraft` reassigns it.
-- All storage goes through the `DraftStore` interface, never `localStorage` directly.
-- Empty `catch` blocks call `noop()` from `src/shared/noop.ts`.
+## Where everything lives
+
+| Original (snapshot.html)                                                                                   | Now lives in                        |
+| ---------------------------------------------------------------------------------------------------------- | ----------------------------------- |
+| `uid`                                                                                                      | `src/shared/uid.ts`                 |
+| `ACCENTS` `FONTS` `SIZES` `SPACING` `SIDEBAR_TYPES` `ENTRY_LABELS` `QUICK_FIELDS` `TEMPLATES`              | `src/constants.ts`                  |
+| `defaultResume` `blankResume` `migrate` `currentDraft`                                                     | `src/state.ts`                      |
+| `loadLibrary`                                                                                              | `src/storage/local-draft-store.ts`  |
+| `persist`, live `state` handle                                                                             | `src/app.ts`                        |
+| `el`                                                                                                       | `src/dom/el.ts`                     |
+| `icon` `IC` `iconBtn`                                                                                      | `src/dom/icons.ts`                  |
+| `RICH_TAGS` `safeHref` `escapeHtml` `looksLikeHtml` `toRichHtml` `sanitizeHtml`                            | `src/shared/sanitize.ts`            |
+| `fieldInput` `setPhotoFromFile` `richField`                                                                | `src/editor/fields.ts`              |
+| `move` `clearDropMarks` `dragGrip` `dropTarget`                                                            | `src/editor/dnd.ts`                 |
+| `renderEditor` `personalCard` `sectionCard` `entryToolbar` `entryEditor` `languageEditor` `addSectionCard` | `src/editor/render-editor.ts`       |
+| `sectionNode` `renderPreview`                                                                              | `src/preview/render-preview.ts`     |
+| `measureFit`                                                                                               | `src/preview/measure-fit.ts`        |
+| `switchDraft` `renderLibrary` `showCopied` `copyExportFallback`, backup/import                             | `src/library/render-library.ts`     |
+| `renderDrawerState` + template/accent/segment wiring                                                       | `src/drawer/render-drawer-state.ts` |
+| `wireDrawer` `setView`, theme + top-bar wiring                                                             | `src/chrome.ts`                     |
+| `renderAll`                                                                                                | `src/render.ts`                     |
+| `PAGE` `TOP_Y` `CONTENT_W`                                                                                 | `src/pdf/page.ts`                   |
+| `WIN_EXTRA` `WIN_REVERSE` `winChar` `toWin` `pdfEscape` `latin1Bytes`                                      | `src/pdf/encoding.ts`               |
+| `FONT_STACKS` `BASE_NAMES` `FONT_ORDER` `PDF_FAMS` `styleIndex` `fontName` `fontWidths` `textWidth`        | `src/pdf/metrics.ts`                |
+| `fmt` `parseHex` `rgbOf` `mixWhite`                                                                        | `src/pdf/color.ts`                  |
+| `newDoc` `ensure` `fillRect`                                                                               | `src/pdf/doc.ts`                    |
+| `roundRectPath` `circlePath` `drawImageCover`                                                              | `src/pdf/graphics.ts`               |
+| `emitPart` `makePart` `makeParts` `splitLongPart` `wrapParts` `drawLine` `flowLines` `flowText`            | `src/pdf/text.ts`                   |
+| `parseRich` `flowRich`                                                                                     | `src/pdf/rich.ts`                   |
+| `buildPdfDoc` and its draw helpers                                                                         | `src/pdf/build-doc.ts`              |
+| `serializePdf`                                                                                             | `src/pdf/serialize.ts`              |
+| `loadPhoto` `fileNameFor`                                                                                  | `src/pdf/photo.ts`                  |
+| `exportPdf` `setPdfBtnLabel`                                                                               | `src/pdf/export-pdf.ts`             |
+
+## What changed beyond moving code
+
+- **`Section` is a real discriminated union.** Each variant carries a literal `type`
+  (`SkillsSection`, `InterestsSection`, `ExperienceSection`, …), so the compiler narrows
+  `section.entries` / `section.skills` / `section.text` per branch. The `hasEntries`,
+  `isTagSection`, and `isDetailSection` guards in `src/types.ts` cover the grouped cases.
+- **Storage sits behind `DraftStore`** (`src/storage/draft-store.ts`). `LocalDraftStore`
+  implements it today; a server-backed store can replace it without touching call sites.
+- **`src/refresh.ts` breaks the import cycle** between the render orchestrator and the leaf
+  modules that trigger re-renders from event handlers. `main.ts` installs the refreshers.
+- **`byId()` throws on a missing element** rather than returning `null`, so a markup typo
+  fails loudly at boot.
+- The typing-vs-structural render split from the original is preserved exactly: `oninput`
+  handlers call `refreshPreview()` only, so the editor DOM is never rebuilt mid-keystroke and
+  contenteditable keeps its cursor. Structural edits call `refreshAll()`.

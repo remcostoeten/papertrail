@@ -23,6 +23,12 @@ export function switchDraft(id: Uid): void {
   state = migrate(draft().data)
 }
 
+/** Swaps the resume in place, keeping the current draft pointing at it. */
+export function replaceState(next: Resume): void {
+  state = next
+  draft().data = next
+}
+
 export function persist(): void {
   draft().updated = Date.now()
   try {
