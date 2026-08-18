@@ -1,0 +1,183 @@
+import { getState, persist } from '@/app'
+import { el } from '@/dom/el'
+import { refreshAll, refreshPreview } from '@/refresh'
+import { escapeHtml, safeHref, sanitizeHtml, toRichHtml } from '@/shared/sanitize'
+
+type FieldOptions = {
+  placeholder?: string
+  hint?: string
+  textarea?: boolean
+}
+
+const EMPTY_RICH = /^(\s|<br>|<div><\/div>|<div><br><\/div>|<p><\/p>|<p><br><\/p>)*$/i
+
+function commit(onChange: (value: string) => void, value: string): void {
+  onChange(value)
+  refreshPreview()
+  persist()
+}
+
+export function fieldInput(
+  labelText: string,
+  value: string,
+  onChange: (value: string) => void,
+  opts: FieldOptions = {},
+): HTMLDivElement {
+  const input = el(opts.textarea ? 'textarea' : 'input', {
+    placeholder: opts.placeholder ?? '',
+    oninput: (e: Event) => commit(onChange, (e.target as HTMLInputElement).value),
+  })
+  input.value = value
+
+  return el('div', { class: 'field' }, [
+    el('label', { text: labelText }),
+    input,
+    opts.hint ? el('div', { class: 'hint', text: opts.hint }) : null,
+  ])
+}
+
+export function setPhotoFromFile(file: File): void {
+  const reader = new FileReader()
+  reader.onload = () => {
+    const img = new Image()
+    img.onload = () => {
+      const scale = Math.min(1, 320 / Math.max(img.width, img.height))
+      const canvas = document.createElement('canvas')
+      canvas.width = Math.max(1, Math.round(img.width * scale))
+      canvas.height = Math.max(1, Math.round(img.height * scale))
+      canvas.getContext('2d')?.drawImage(img, 0, 0, canvas.width, canvas.height)
+      try {
+        getState().personal.photo = canvas.toDataURL('image/jpeg', 0.85)
+      } catch {
+        return
+      }
+      refreshAll()
+      persist()
+    }
+    if (typeof reader.result === 'string') img.src = reader.result
+  }
+  reader.readAsDataURL(file)
+}
+
+export function richField(
+  labelText: string,
+  value: string,
+  onChange: (value: string) => void,
+  opts: FieldOptions = {},
+): HTMLDivElement {
+  const box = el('div', {
+    class: 'rich-box',
+    contenteditable: 'true',
+    role: 'textbox',
+    'aria-multiline': 'true',
+    'aria-label': labelText,
+    oninput: () => commit(onChange, box.innerHTML),
+    onblur: () => {
+      let cleaned = sanitizeHtml(box.innerHTML)
+      if (EMPTY_RICH.test(cleaned)) cleaned = ''
+      if (cleaned !== box.innerHTML) box.innerHTML = cleaned
+      commit(onChange, cleaned)
+    },
+    onpaste: (e: ClipboardEvent) => {
+      e.preventDefault()
+      const text = e.clipboardData?.getData('text/plain') ?? ''
+      document.execCommand('insertHTML', false, escapeHtml(text).replace(/\n/g, '<br>'))
+    },
+  })
+  box.innerHTML = toRichHtml(value)
+
+  function cmd(label: string, html: string, command: string, arg?: string): HTMLButtonElement {
+    return el('button', {
+      type: 'button',
+      title: label,
+      'aria-label': label,
+      html,
+      onmousedown: (e: Event) => e.preventDefault(),
+      onclick: () => {
+        box.focus()
+        document.execCommand(command, false, arg ?? undefined)
+        commit(onChange, box.innerHTML)
+      },
+    })
+  }
+
+  let savedRange: Range | null = null
+  const linkInput = el('input', { placeholder: 'https://example.com', 'aria-label': 'Link URL' })
+
+  function applyLink(): void {
+    const url = safeHref(linkInput.value)
+    linkRow.style.display = 'none'
+    if (!url || !savedRange) return
+    box.focus()
+    const sel = window.getSelection()
+    if (!sel) return
+    sel.removeAllRanges()
+    sel.addRange(savedRange)
+    document.execCommand('createLink', false, url)
+    commit(onChange, sanitizeHtml(box.innerHTML))
+  }
+
+  const linkRow = el('div', { class: 'link-row' }, [
+    linkInput,
+    el('button', { type: 'button', class: 'btn small', text: 'Add link', onclick: applyLink }),
+    el('button', {
+      type: 'button',
+      class: 'btn small ghost',
+      text: 'Cancel',
+      onclick: () => {
+        linkRow.style.display = 'none'
+      },
+    }),
+  ])
+  linkRow.style.display = 'none'
+
+  linkInput.addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+      e.preventDefault()
+      applyLink()
+    }
+    if (e.key === 'Escape') linkRow.style.display = 'none'
+  })
+
+  const linkBtn = el('button', {
+    type: 'button',
+    title: 'Link selected text',
+    'aria-label': 'Link selected text',
+    html: '&#128279;',
+    onmousedown: (e: Event) => e.preventDefault(),
+    onclick: () => {
+      const sel = window.getSelection()
+      if (!sel?.rangeCount || !sel.anchorNode || !box.contains(sel.anchorNode)) return
+      const anchor =
+        sel.anchorNode.nodeType === Node.ELEMENT_NODE
+          ? (sel.anchorNode as Element)
+          : sel.anchorNode.parentElement
+      if (anchor?.closest('a')) {
+        document.execCommand('unlink')
+        commit(onChange, box.innerHTML)
+        return
+      }
+      if (sel.isCollapsed) return
+      savedRange = sel.getRangeAt(0).cloneRange()
+      linkInput.value = ''
+      linkRow.style.display = 'flex'
+      linkInput.focus()
+    },
+  })
+
+  return el('div', { class: 'field' }, [
+    el('label', { text: labelText }),
+    el('div', { class: 'rich-toolbar' }, [
+      cmd('Bold', 'B', 'bold'),
+      cmd('Italic', '<i>I</i>', 'italic'),
+      cmd('Underline', '<u>U</u>', 'underline'),
+      cmd('Bullet list', '&bull;&mdash;', 'insertUnorderedList'),
+      cmd('Numbered list', '1.', 'insertOrderedList'),
+      linkBtn,
+      cmd('Clear formatting', '&#10005;', 'removeFormat'),
+    ]),
+    linkRow,
+    box,
+    opts.hint ? el('div', { class: 'hint', text: opts.hint }) : null,
+  ])
+}

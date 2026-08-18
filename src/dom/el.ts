@@ -1,4 +1,7 @@
-export type AttrValue = string | number | boolean | null | undefined | EventListener
+/** `(e: never) => void` accepts any concrete event handler (DragEvent, ClipboardEvent, …). */
+type AnyEventHandler = (e: never) => void
+
+export type AttrValue = string | number | boolean | null | undefined | AnyEventHandler
 
 type Attrs = Record<string, AttrValue>
 

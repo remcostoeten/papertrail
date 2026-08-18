@@ -50,6 +50,7 @@ them. Embedding would mean shipping subsetted font programs and writing a TrueTy
 
 ## Porting status
 
-This project is a partially completed port of `resume-builder.html`. See
-[PORTING.md](./PORTING.md) for what has moved and what has not. Unported functions throw with
-their source line range in the message.
+Complete. Every function from the original single-file `resume-builder.html` now lives in
+`src/`. The PDF writer was verified against the original by generating the same resume from
+both and comparing bytes — identical across all four templates. See
+[PORTING.md](./PORTING.md) for the full map and verification detail.

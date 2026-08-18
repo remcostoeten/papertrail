@@ -42,22 +42,48 @@ export type SummarySection = SectionBase & {
   text: string
 }
 
-export type TagSection = SectionBase & {
-  type: 'skills' | 'interests'
+export type SkillsSection = SectionBase & {
+  type: 'skills'
   skills: string
 }
+
+export type InterestsSection = SectionBase & {
+  type: 'interests'
+  skills: string
+}
+
+export type TagSection = SkillsSection | InterestsSection
 
 export type LanguagesSection = SectionBase & {
   type: 'languages'
   entries: LanguageEntry[]
 }
 
-export type DetailSection = SectionBase & {
-  type: 'experience' | 'education' | 'custom'
+export type ExperienceSection = SectionBase & {
+  type: 'experience'
   entries: DetailEntry[]
 }
 
-export type Section = SummarySection | TagSection | LanguagesSection | DetailSection
+export type EducationSection = SectionBase & {
+  type: 'education'
+  entries: DetailEntry[]
+}
+
+export type CustomSection = SectionBase & {
+  type: 'custom'
+  entries: DetailEntry[]
+}
+
+export type DetailSection = ExperienceSection | EducationSection | CustomSection
+
+export type Section =
+  | SummarySection
+  | SkillsSection
+  | InterestsSection
+  | LanguagesSection
+  | ExperienceSection
+  | EducationSection
+  | CustomSection
 
 export type SectionType = Section['type']
 export type DetailSectionType = DetailSection['type']
