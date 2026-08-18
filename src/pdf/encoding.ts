@@ -29,20 +29,6 @@ const WIN_EXTRA: Record<number, number> = {
   0x0178: 159,
 }
 
-const WIN_REVERSE: Record<number, string> = (() => {
-  const map: Record<number, string> = {}
-  Object.keys(WIN_EXTRA).forEach(uni => {
-    const code = Number(uni)
-    const byte = WIN_EXTRA[code]
-    if (byte !== undefined) map[byte] = String.fromCharCode(code)
-  })
-  return map
-})()
-
-export function winChar(code: number): string {
-  return WIN_REVERSE[code] ?? String.fromCharCode(code)
-}
-
 /** Folds a JS string down to the WinAnsi byte range the base-14 fonts can render. */
 export function toWin(str: string): string {
   let out = ''

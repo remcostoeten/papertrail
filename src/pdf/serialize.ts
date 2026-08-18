@@ -46,7 +46,7 @@ export function serializePdf(doc: PdfDoc, photo: PdfPhoto | null, title: string)
 
   FONT_ORDER.forEach((key, i) => {
     const { fam, si } = splitFontKey(key)
-    const widths = fontWidths(fam, si).slice(32, 256).join(' ')
+    const widths = fontWidths(fam, si).join(' ')
     put(
       fontNums[i],
       `<< /Type /Font /Subtype /Type1 /BaseFont /${BASE_NAMES[fam][si]}` +

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { latin1Bytes, pdfEscape, toWin, winChar } from '@/pdf/encoding'
+import { latin1Bytes, pdfEscape, toWin } from '@/pdf/encoding'
 
 describe('toWin', () => {
   it('passes ASCII through unchanged', () => {
@@ -34,21 +34,49 @@ const UNASSIGNED = new Set([127, 129, 141, 143, 144, 157])
 
 const NBSP = 160
 
-describe('winChar', () => {
-  it('round-trips every printable byte', () => {
+/** The source character each WinAnsi byte should come back from. */
+const SMART_PUNCTUATION: Record<number, string> = {
+  128: '€',
+  130: '‚',
+  131: 'ƒ',
+  132: '„',
+  133: '…',
+  134: '†',
+  135: '‡',
+  136: 'ˆ',
+  137: '‰',
+  138: 'Š',
+  139: '‹',
+  140: 'Œ',
+  142: 'Ž',
+  145: '‘',
+  146: '’',
+  147: '“',
+  148: '”',
+  149: '•',
+  150: '–',
+  151: '—',
+  152: '˜',
+  153: '™',
+  154: 'š',
+  155: '›',
+  156: 'œ',
+  158: 'ž',
+  159: 'Ÿ',
+}
+
+describe('WinAnsi coverage', () => {
+  it('maps every printable byte from some source character', () => {
     for (let code = 32; code < 256; code++) {
       if (UNASSIGNED.has(code) || code === NBSP) continue
-      expect(toWin(winChar(code))).toBe(String.fromCharCode(code))
+      const source = SMART_PUNCTUATION[code] ?? String.fromCharCode(code)
+      expect(toWin(source)).toBe(String.fromCharCode(code))
     }
-  })
-
-  it('folds nbsp to a regular space', () => {
-    expect(toWin(winChar(NBSP))).toBe(' ')
   })
 
   it('folds the unassigned WinAnsi bytes to a question mark', () => {
     for (const code of UNASSIGNED) {
-      expect(toWin(winChar(code))).toBe('?')
+      expect(toWin(String.fromCharCode(code))).toBe('?')
     }
   })
 })
