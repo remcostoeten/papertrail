@@ -15,4 +15,7 @@ export default defineConfig(({ mode }) => ({
     outDir: mode === 'singlefile' ? 'dist-single' : 'dist',
     emptyOutDir: true,
   },
+  test: {
+    include: ['tests/**/*.test.ts'],
+  },
 }))
