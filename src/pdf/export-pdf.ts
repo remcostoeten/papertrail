@@ -1,9 +1,12 @@
 import { byId } from '@/dom/el'
 import { draft, getState } from '@/app'
 import { buildPdfDoc } from './build-doc'
-import { latin1Bytes } from './encoding'
+import { fetchFontBytes } from './font-assets'
+import { createFontSet, familiesFor, loadFamilies } from './fonts'
 import { fileNameFor, loadPhoto } from './photo'
 import { serializePdf } from './serialize'
+import type { PdfMeta } from './serialize'
+import type { Resume } from '@/types'
 
 const IDLE_LABEL = ' Download PDF '
 let labelTimer: number | undefined
@@ -18,8 +21,8 @@ function setPdfBtnLabel(text: string): void {
   }, 2500)
 }
 
-function download(bytes: Uint8Array<ArrayBuffer>, filename: string): void {
-  const blob = new Blob([bytes], { type: 'application/pdf' })
+function download(bytes: Uint8Array, filename: string): void {
+  const blob = new Blob([bytes as BlobPart], { type: 'application/pdf' })
   const url = URL.createObjectURL(blob)
   const link = document.createElement('a')
   link.href = url
@@ -30,6 +33,25 @@ function download(bytes: Uint8Array<ArrayBuffer>, filename: string): void {
   setTimeout(() => URL.revokeObjectURL(url), 5000)
 }
 
+function metaFor(state: Resume, name: string): PdfMeta {
+  return {
+    title: `${state.personal.name || name} — ${state.personal.title || 'Resume'}`.trim(),
+    author: state.personal.name || name,
+    subject: state.personal.title || 'Resume',
+    lang: state.settings.lang || 'en',
+    now: Math.floor(Date.now() / 1000),
+  }
+}
+
+/** Builds the PDF bytes for a resume, loading whichever font families it needs. */
+export async function renderPdf(state: Resume, name: string): Promise<Uint8Array> {
+  await loadFamilies(familiesFor(state.settings.font), fetchFontBytes)
+  const photo = await loadPhoto(state.personal.photo)
+  const fonts = createFontSet()
+  const doc = buildPdfDoc(state, photo, fonts)
+  return serializePdf(doc, photo, metaFor(state, name))
+}
+
 export async function exportPdf(): Promise<void> {
   const button = byId<HTMLButtonElement>('pdfBtn')
   button.disabled = true
@@ -37,10 +59,8 @@ export async function exportPdf(): Promise<void> {
 
   const state = getState()
   try {
-    const photo = await loadPhoto(state.personal.photo)
     const name = draft().name || state.personal.name || 'resume'
-    const doc = buildPdfDoc(state, photo)
-    download(latin1Bytes(serializePdf(doc, photo, name)), fileNameFor(name))
+    download(await renderPdf(state, name), fileNameFor(name))
     setPdfBtnLabel('Downloaded')
   } catch (e) {
     setPdfBtnLabel('PDF failed')

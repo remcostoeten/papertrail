@@ -1,11 +1,23 @@
-import { ACCENTS, SIDEBAR_TYPES, SIZES, SPACING } from '@/constants'
+import { ACCENTS, SIZES, SPACING } from '@/constants'
+import { safeHref } from '@/shared/sanitize'
+import { inSidebar } from '@/shared/columns'
 import type { Resume, Section } from '@/types'
 import { mixWhite, rgbOf } from './color'
-import { ensure, fillRect, newDoc } from './doc'
+import {
+  beginContent,
+  closeElem,
+  discardIfEmpty,
+  endContent,
+  ensure,
+  fillRect,
+  newDoc,
+  openElem,
+} from './doc'
 import type { Column, PdfDoc, TextBase } from './doc'
+import { PDF_FAMS } from './fonts'
+import type { FontSet } from './fonts'
 import { drawImageCover, roundRectPath } from './graphics'
-import { PDF_FAMS } from './metrics'
-import { CONTENT_W, PAGE, TOP_Y } from './page'
+import { geometryOf } from './page'
 import type { PdfPhoto } from './photo'
 import { flowRich } from './rich'
 import { drawLine, flowLines, flowText, makeParts, wrapParts } from './text'
@@ -25,6 +37,7 @@ const STANDARD_LABELS = new Set([
 type SectionOptions = {
   first?: boolean
   plainHeading?: boolean
+  headingLevel?: string
 }
 
 type Cell = {
@@ -43,7 +56,7 @@ function totalWidth(parts: Part[]): number {
   return parts.reduce((sum, part) => sum + part.width, 0)
 }
 
-export function buildPdfDoc(state: Resume, photo: PdfPhoto | null): PdfDoc {
+export function buildPdfDoc(state: Resume, photo: PdfPhoto | null, fonts: FontSet): PdfDoc {
   const s = state.settings
   const tpl = s.template || 'classic'
   const fams = PDF_FAMS[s.font] || PDF_FAMS.serif
@@ -58,7 +71,8 @@ export function buildPdfDoc(state: Resume, photo: PdfPhoto | null): PdfDoc {
   const nameColor = tpl === 'classic' || tpl === 'split' ? accent : ink
   const linkColor = tpl === 'plain' ? ink : accent
 
-  const doc = newDoc()
+  const geo = geometryOf(s)
+  const doc = newDoc(fonts, geo)
   const p = state.personal
 
   function body(size: number, color?: string): TextBase {
@@ -75,6 +89,16 @@ export function buildPdfDoc(state: Resume, photo: PdfPhoto | null): PdfDoc {
     flowRich(doc, col, html, base, size * 0.35)
   }
 
+  /** Draws one tagged block: opens the element, marks the content, restores the stack. */
+  function tagged(col: Column, type: string, attrs: object, draw: () => void): void {
+    const elem = openElem(doc, type, attrs)
+    beginContent(doc, elem, col.page)
+    draw()
+    endContent(doc)
+    closeElem(doc)
+    discardIfEmpty(doc, elem)
+  }
+
   const contacts = p.contacts
     .filter(c => c.value)
     .map(c => {
@@ -88,8 +112,10 @@ export function buildPdfDoc(state: Resume, photo: PdfPhoto | null): PdfDoc {
 
     if (stacked) {
       contacts.forEach(text => {
-        const lines = wrapParts(makeParts([{ text }], base), col.w)
-        flowLines(doc, col, lines, lineHeight, base.size, 0)
+        tagged(col, 'P', { actual: text }, () => {
+          const lines = wrapParts(doc, makeParts(doc, [{ text }], base), col.w)
+          flowLines(doc, col, lines, lineHeight, base.size, 0)
+        })
       })
       return
     }
@@ -97,74 +123,110 @@ export function buildPdfDoc(state: Resume, photo: PdfPhoto | null): PdfDoc {
     const gap = em * 1.1
     let row: Cell[] = []
     let rowWidth = 0
+    let rowText: string[] = []
 
     function flushRow(): void {
       if (!row.length) return
-      ensure(doc, col, lineHeight)
-      const page = doc.page(col.page)
-      let x = col.x
-      row.forEach(item => {
-        drawLine(page, x, col.y, lineHeight, base.size, item.parts, 'left', item.width, item.width)
-        x += item.width + gap
-      })
-      col.y -= lineHeight
+      const cells = row
+      const label = rowText.join(' · ')
       row = []
       rowWidth = 0
+      rowText = []
+      tagged(col, 'P', { actual: label }, () => {
+        ensure(doc, col, lineHeight)
+        const page = doc.page(col.page)
+        let x = col.x
+        cells.forEach(item => {
+          drawLine(
+            page,
+            x,
+            col.y,
+            lineHeight,
+            base.size,
+            item.parts,
+            'left',
+            item.width,
+            item.width,
+          )
+          x += item.width + gap
+        })
+        col.y -= lineHeight
+      })
     }
 
     contacts.forEach(text => {
-      const parts = makeParts([{ text }], base)
+      const parts = makeParts(doc, [{ text }], base)
       const width = totalWidth(parts)
       if (row.length && rowWidth + gap + width > col.w) flushRow()
       row.push({ parts, width })
+      rowText.push(text)
       rowWidth += (row.length > 1 ? gap : 0) + width
     })
     flushRow()
   }
 
-  const headerCol: Column = { x: PAGE.ml, w: CONTENT_W, y: TOP_Y, page: 0 }
+  const headerCol: Column = { x: geo.ml, w: geo.contentW, y: geo.topY, page: 0 }
   const photoBox = em * 5.5
   const withPhoto = photo && tpl !== 'split'
-  if (withPhoto) headerCol.w = CONTENT_W - photoBox - em * 1.5
+  if (withPhoto) headerCol.w = geo.contentW - photoBox - em * 1.5
 
+  const headerElem = openElem(doc, 'Sect', { title: 'Header' })
   const nameBase = head(em * 2.1, nameColor)
-  const nameLines = wrapParts(
-    makeParts([{ text: p.name || 'Your Name', bold: true }], nameBase),
-    headerCol.w,
-  )
+  const displayName = p.name || 'Your Name'
   const headerTop = headerCol.y
-  flowLines(doc, headerCol, nameLines, nameBase.size * 1.12, nameBase.size, 0)
+
+  tagged(headerCol, 'H1', { actual: displayName }, () => {
+    const nameLines = wrapParts(
+      doc,
+      makeParts(doc, [{ text: displayName, bold: true }], nameBase),
+      headerCol.w,
+    )
+    flowLines(doc, headerCol, nameLines, nameBase.size * 1.12, nameBase.size, 0)
+  })
 
   if (p.title) {
     headerCol.y -= em * 0.2
-    flowText(doc, headerCol, p.title, body(em * 1.05, rgbOf('#444444')), { leading: 1.3 })
+    tagged(headerCol, 'P', { actual: p.title }, () => {
+      flowText(doc, headerCol, p.title, body(em * 1.05, rgbOf('#444444')), { leading: 1.3 })
+    })
   }
   if (contacts.length && tpl !== 'split') {
     headerCol.y -= em * 0.6
     drawContacts(headerCol, false)
   }
   if (withPhoto && photo) {
+    const figure = openElem(doc, 'Figure', { alt: `Photograph of ${displayName}` })
+    beginContent(doc, figure, 0)
     drawImageCover(
       doc.page(0),
       photo,
-      PAGE.ml + CONTENT_W - photoBox,
+      geo.ml + geo.contentW - photoBox,
       headerTop - photoBox,
       photoBox,
       photoBox,
       false,
     )
+    endContent(doc)
+    closeElem(doc)
     if (headerCol.page === 0) headerCol.y = Math.min(headerCol.y, headerTop - photoBox)
   }
+  closeElem(doc)
+  discardIfEmpty(doc, headerElem)
 
-  function drawHeading(col: Column, title: string, ruled: boolean): void {
+  function drawHeading(col: Column, title: string, ruled: boolean, level: string): void {
     const size = em * 0.78
     const base = head(size, headingColor)
     base.tc = size * 0.13
-    const parts = makeParts([{ text: (title || ' ').toUpperCase(), bold: true }], base)
-    const lines = wrapParts(parts, col.w)
+    const text = (title || ' ').toUpperCase()
+    const parts = makeParts(doc, [{ text, bold: true }], base)
+    const lines = wrapParts(doc, parts, col.w)
     const lineHeight = size * 1.35
     ensure(doc, col, lineHeight * lines.length + (ruled ? size * 0.6 : 0) + em)
-    flowLines(doc, col, lines, lineHeight, size, 0)
+
+    tagged(col, level, { actual: title || '' }, () => {
+      flowLines(doc, col, lines, lineHeight, size, 0)
+    })
+
     if (ruled) {
       col.y -= size * 0.35
       fillRect(doc.page(col.page).ops, col.x, col.y, col.w, 1.5, tpl === 'plain' ? ink : accent)
@@ -190,7 +252,7 @@ export function buildPdfDoc(state: Resume, photo: PdfPhoto | null): PdfDoc {
       let x = col.x
       row.forEach(chip => {
         page.ops.push(
-          `${fill} rg ${border} RG 0.7 w ${roundRectPath(x, col.y - chipH, chip.width + padX * 2, chipH, chipH / 2)} B`,
+          `/Artifact BMC ${fill} rg ${border} RG 0.7 w ${roundRectPath(x, col.y - chipH, chip.width + padX * 2, chipH, chipH / 2)} B EMC`,
         )
         drawLine(page, x + padX, col.y, chipH, size, chip.parts, 'left', chip.width, chip.width)
         x += chip.width + padX * 2 + gap
@@ -201,7 +263,7 @@ export function buildPdfDoc(state: Resume, photo: PdfPhoto | null): PdfDoc {
     }
 
     items.forEach(text => {
-      const parts = makeParts([{ text }], base)
+      const parts = makeParts(doc, [{ text }], base)
       const width = totalWidth(parts)
       if (row.length && rowWidth + width + padX * 2 + gap > col.w) flushRow()
       row.push({ parts, width })
@@ -218,10 +280,10 @@ export function buildPdfDoc(state: Resume, photo: PdfPhoto | null): PdfDoc {
     leftBase: TextBase,
     rightBase: TextBase,
   ): void {
-    const rightParts = rightText ? makeParts([{ text: rightText }], rightBase) : []
+    const rightParts = rightText ? makeParts(doc, [{ text: rightText }], rightBase) : []
     const rightWidth = totalWidth(rightParts)
     const leftWidth = col.w - (rightWidth ? rightWidth + em * 0.8 : 0)
-    const lines = wrapParts(makeParts(leftRuns, leftBase), leftWidth)
+    const lines = wrapParts(doc, makeParts(doc, leftRuns, leftBase), leftWidth)
     const lineHeight = leftBase.size * 1.35
 
     lines.forEach((line, i) => {
@@ -263,13 +325,30 @@ export function buildPdfDoc(state: Resume, photo: PdfPhoto | null): PdfDoc {
     if (sec.type === 'skills') {
       const skills = splitList(sec.skills)
       if (!skills.length) return
-      if (tpl === 'plain') flowText(doc, col, skills.join(', '), body(em * 0.92))
-      else drawChips(col, skills)
+      if (tpl === 'plain') {
+        tagged(col, 'P', { actual: skills.join(', ') }, () => {
+          flowText(doc, col, skills.join(', '), body(em * 0.92))
+        })
+        return
+      }
+      const list = openElem(doc, 'L', { listNumbering: 'None' })
+      openElem(doc, 'LI')
+      const inner = openElem(doc, 'LBody', { actual: skills.join(', ') })
+      beginContent(doc, inner, col.page)
+      drawChips(col, skills)
+      endContent(doc)
+      closeElem(doc)
+      closeElem(doc)
+      closeElem(doc)
+      discardIfEmpty(doc, list)
       return
     }
     if (sec.type === 'interests') {
       const bits = splitList(sec.skills)
-      if (bits.length) flowText(doc, col, bits.join(' · '), body(em * 0.92))
+      if (!bits.length) return
+      tagged(col, 'P', { actual: bits.join(', ') }, () => {
+        flowText(doc, col, bits.join(' · '), body(em * 0.92))
+      })
       return
     }
     if (sec.type === 'languages') {
@@ -277,64 +356,88 @@ export function buildPdfDoc(state: Resume, photo: PdfPhoto | null): PdfDoc {
         .filter(x => x.lang)
         .forEach((entry, i) => {
           if (i) col.y -= em * 0.3
-          if (tpl === 'plain') {
-            flowText(
-              doc,
+          const label = entry.lang + (entry.level ? ` — ${entry.level}` : '')
+          tagged(col, 'P', { actual: label }, () => {
+            if (tpl === 'plain') {
+              flowText(doc, col, label, body(em * 0.92))
+              return
+            }
+            drawSplitRow(
               col,
-              entry.lang + (entry.level ? ` — ${entry.level}` : ''),
+              [{ text: entry.lang, bold: true }],
+              entry.level,
               body(em * 0.92),
+              body(em * 0.83, faint),
             )
-            return
-          }
-          drawSplitRow(
-            col,
-            [{ text: entry.lang, bold: true }],
-            entry.level,
-            body(em * 0.92),
-            body(em * 0.83, faint),
-          )
+          })
         })
       return
     }
 
     sec.entries.forEach((entry, i) => {
+      if (entry.hidden) return
       const dates = [entry.start, entry.end].filter(Boolean).join(' — ')
       const sub = [entry.org, entry.loc].filter(Boolean).join(' · ')
       if (i) col.y -= em * 0.9 * sp
       ensure(doc, col, em * 2.6)
-      drawSplitRow(
-        col,
-        [{ text: entry.role || 'Untitled', bold: true }],
-        dates,
-        body(em),
-        body(em * 0.8, faint),
-      )
+
+      const item = openElem(doc, 'Sect')
+      const role = entry.role || 'Untitled'
+      tagged(col, 'H3', { actual: [role, dates].filter(Boolean).join(', ') }, () => {
+        drawSplitRow(col, [{ text: role, bold: true }], dates, body(em), body(em * 0.8, faint))
+      })
       if (sub) {
-        const subBase = body(em * 0.92, muted)
-        flowLines(
-          doc,
-          col,
-          wrapParts(makeParts([{ text: sub, italic: true }], subBase), col.w),
-          subBase.size * 1.35,
-          subBase.size,
-          0,
-        )
+        tagged(col, 'P', { actual: sub }, () => {
+          const subBase = body(em * 0.92, muted)
+          flowLines(
+            doc,
+            col,
+            wrapParts(doc, makeParts(doc, [{ text: sub, italic: true }], subBase), col.w),
+            subBase.size * 1.35,
+            subBase.size,
+            0,
+          )
+        })
+      }
+      const href = safeHref(entry.link ?? '')
+      if (href) {
+        const label = entry.link ?? ''
+        tagged(col, 'P', { actual: label }, () => {
+          const linkBase = body(em * 0.88, linkColor)
+          linkBase.linkColor = linkColor
+          flowLines(
+            doc,
+            col,
+            wrapParts(
+              doc,
+              makeParts(doc, [{ text: label.replace(/^https?:\/\//, ''), href }], linkBase),
+              col.w,
+            ),
+            linkBase.size * 1.35,
+            linkBase.size,
+            0,
+          )
+        })
       }
       if (entry.desc) {
         col.y -= em * 0.3
         styledRich(col, entry.desc, em * 0.92)
       }
+      closeElem(doc)
+      discardIfEmpty(doc, item)
     })
   }
 
   function drawSection(col: Column, sec: Section, opts: SectionOptions = {}): void {
     if (!opts.first) col.y -= em * 1.6 * sp
+    const level = opts.headingLevel ?? 'H2'
+    const section = openElem(doc, 'Sect', { title: sec.title })
 
     if (tpl === 'ledger') {
       const labelW = col.w * 0.26
       ensure(doc, col, em * 3)
       const labelCol: Column = { x: col.x, w: labelW, y: col.y, page: col.page }
-      drawHeading(labelCol, sec.title, false)
+      drawHeading(labelCol, sec.title, false, level)
       const bodyCol: Column = {
         x: col.x + labelW + em * 1.4,
         w: col.w - labelW - em * 1.4,
@@ -344,27 +447,31 @@ export function buildPdfDoc(state: Resume, photo: PdfPhoto | null): PdfDoc {
       drawSectionBody(bodyCol, sec)
       col.y = Math.min(bodyCol.y, labelCol.page === bodyCol.page ? labelCol.y : bodyCol.y)
       col.page = bodyCol.page
+      closeElem(doc)
+      discardIfEmpty(doc, section)
       return
     }
 
-    drawHeading(col, sec.title, !opts.plainHeading)
+    drawHeading(col, sec.title, !opts.plainHeading, level)
     drawSectionBody(col, sec)
+    closeElem(doc)
+    discardIfEmpty(doc, section)
   }
 
   const visible = state.sections.filter(sec => sec.visible)
 
   if (tpl === 'ledger') {
     headerCol.y -= em * 1.1 * sp
-    fillRect(doc.page(headerCol.page).ops, headerCol.x, headerCol.y, CONTENT_W, 2.5, accent)
+    fillRect(doc.page(headerCol.page).ops, headerCol.x, headerCol.y, geo.contentW, 2.5, accent)
   }
 
   if (tpl === 'split') {
     const top = headerCol.y - em * 1.6 * sp
-    const sideW = CONTENT_W * 0.31
+    const sideW = geo.contentW * 0.31
     const padX = em
     const padY = em * 1.1
     const side: Column = {
-      x: PAGE.ml + padX,
+      x: geo.ml + padX,
       w: sideW - padX * 2,
       y: top - padY,
       page: headerCol.page,
@@ -373,9 +480,12 @@ export function buildPdfDoc(state: Resume, photo: PdfPhoto | null): PdfDoc {
     const sideStartY = top
     let first = true
 
+    const aside = openElem(doc, 'Sect', { title: 'Sidebar' })
     if (photo) {
       const size = em * 6
       ensure(doc, side, size + em * 1.2)
+      const figure = openElem(doc, 'Figure', { alt: `Photograph of ${displayName}` })
+      beginContent(doc, figure, side.page)
       drawImageCover(
         doc.page(side.page),
         photo,
@@ -385,26 +495,28 @@ export function buildPdfDoc(state: Resume, photo: PdfPhoto | null): PdfDoc {
         size,
         true,
       )
+      endContent(doc)
+      closeElem(doc)
       side.y -= size + em * 1.2
     }
     if (contacts.length) {
-      drawHeading(side, 'Contact', false)
+      drawHeading(side, 'Contact', false, 'H2')
       drawContacts(side, true)
       first = false
     }
-    visible
-      .filter(sec => SIDEBAR_TYPES.has(sec.type))
-      .forEach(sec => {
-        drawSection(side, sec, { first, plainHeading: true })
-        first = false
-      })
+    visible.filter(inSidebar).forEach(sec => {
+      drawSection(side, sec, { first, plainHeading: true })
+      first = false
+    })
+    closeElem(doc)
+    discardIfEmpty(doc, aside)
 
     for (let pi = sideStartPage; pi <= side.page; pi++) {
-      const boxTop = pi === sideStartPage ? sideStartY : TOP_Y + padY
-      const boxBottom = pi === side.page ? side.y - padY : PAGE.mb - padY
+      const boxTop = pi === sideStartPage ? sideStartY : geo.topY + padY
+      const boxBottom = pi === side.page ? side.y - padY : geo.mb - padY
       fillRect(
         doc.page(pi).bg,
-        PAGE.ml,
+        geo.ml,
         boxBottom,
         sideW,
         boxTop - boxBottom,
@@ -413,14 +525,14 @@ export function buildPdfDoc(state: Resume, photo: PdfPhoto | null): PdfDoc {
     }
 
     const main: Column = {
-      x: PAGE.ml + sideW + em * 2.2,
-      w: CONTENT_W - sideW - em * 2.2,
+      x: geo.ml + sideW + em * 2.2,
+      w: geo.contentW - sideW - em * 2.2,
       y: top,
       page: headerCol.page,
     }
     let firstMain = true
     visible
-      .filter(sec => !SIDEBAR_TYPES.has(sec.type))
+      .filter(sec => !inSidebar(sec))
       .forEach(sec => {
         drawSection(main, sec, { first: firstMain })
         firstMain = false
@@ -429,8 +541,6 @@ export function buildPdfDoc(state: Resume, photo: PdfPhoto | null): PdfDoc {
     visible.forEach(sec => drawSection(headerCol, sec, {}))
   }
 
-  doc.pages.forEach(page => {
-    if (page.bg.length) page.ops = page.bg.concat(page.ops)
-  })
+  endContent(doc)
   return doc
 }

@@ -21,6 +21,9 @@ export type DetailEntry = {
   start: string
   end: string
   desc: string
+  /** Optional URL shown after the subtitle — projects, publications, certificates. */
+  link?: string
+  hidden?: boolean
 }
 
 export type LanguageEntry = {
@@ -31,10 +34,14 @@ export type LanguageEntry = {
 
 export type Entry = DetailEntry | LanguageEntry
 
+/** Which column a section lands in on the two-column templates. */
+export type ColumnKey = 'auto' | 'main' | 'side'
+
 type SectionBase = {
   id: Uid
   title: string
   visible: boolean
+  column?: ColumnKey
 }
 
 export type SummarySection = SectionBase & {
@@ -93,6 +100,8 @@ export type FontKey = 'serif' | 'sans' | 'mix'
 export type SizeKey = 's' | 'm' | 'l'
 export type SpacingKey = 'compact' | 'normal' | 'relaxed'
 export type TemplateKey = 'classic' | 'split' | 'ledger' | 'plain'
+export type PageSizeKey = 'a4' | 'letter'
+export type MarginKey = 'narrow' | 'normal' | 'wide'
 
 export type Settings = {
   accent: string
@@ -100,6 +109,10 @@ export type Settings = {
   size: SizeKey
   spacing: SpacingKey
   template: TemplateKey
+  pageSize: PageSizeKey
+  margin: MarginKey
+  /** BCP 47 tag written to the PDF, so a screen reader picks the right voice. */
+  lang: string
 }
 
 export type Resume = {

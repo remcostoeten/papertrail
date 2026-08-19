@@ -1,5 +1,5 @@
 import { safeHref, toRichHtml } from '@/shared/sanitize'
-import { ensure } from './doc'
+import { beginContent, closeElem, endContent, ensure, openElem } from './doc'
 import type { Column, PdfDoc, TextBase } from './doc'
 import { drawLine, makePart, makeParts, wrapParts } from './text'
 import type { Run } from './text'
@@ -10,6 +10,7 @@ export type RichBlock = {
   type: BlockType
   level: number
   marker: string
+  ordered: boolean
   runs: Run[]
 }
 
@@ -28,8 +29,8 @@ export function parseRich(html: string): RichBlock[] {
   const blocks: RichBlock[] = []
   let current: RichBlock | null = null
 
-  function open(type: BlockType, level: number, marker = ''): void {
-    current = { type, level, marker, runs: [] }
+  function open(type: BlockType, level: number, marker = '', ordered = false): void {
+    current = { type, level, marker, ordered, runs: [] }
     blocks.push(current)
   }
 
@@ -56,11 +57,12 @@ export function parseRich(html: string): RichBlock[] {
       }
 
       if (tag === 'UL' || tag === 'OL') {
+        const ordered = tag === 'OL'
         let n = 0
         Array.from(element.children).forEach(li => {
           if (li.tagName !== 'LI') return
           n += 1
-          open('li', st.level + 1, tag === 'OL' ? `${n}.` : '•')
+          open('li', st.level + 1, ordered ? `${n}.` : '•', ordered)
           walk(li, { b: st.b, i: st.i, u: st.u, href: st.href, level: st.level + 1 })
         })
         current = null
@@ -88,6 +90,17 @@ export function parseRich(html: string): RichBlock[] {
   return blocks.filter(b => b.runs.some(r => r.text.trim()))
 }
 
+function plainText(block: RichBlock): string {
+  return block.runs
+    .map(run => run.text)
+    .join('')
+    .trim()
+}
+
+/**
+ * Draws parsed rich text and tags it: paragraphs become `P`, bullet runs become a
+ * `L` / `LI` / `LBody` group with the marker itself carried as a `Lbl`.
+ */
 export function flowRich(
   doc: PdfDoc,
   col: Column,
@@ -97,18 +110,42 @@ export function flowRich(
 ): void {
   const blocks = parseRich(html)
   const lineHeight = base.size * 1.4
+  let listOpen = false
+
+  function closeList(): void {
+    if (!listOpen) return
+    closeElem(doc)
+    listOpen = false
+  }
 
   blocks.forEach((block, i) => {
     if (i) col.y -= gap
     const indent = block.level * base.size * 1.1
     const bulletGap = block.type === 'li' ? base.size * 0.85 : 0
-    const lines = wrapParts(makeParts(block.runs, base), col.w - indent - bulletGap)
+    const lines = wrapParts(doc, makeParts(doc, block.runs, base), col.w - indent - bulletGap)
+    if (!lines.length) return
+
+    let body
+    if (block.type === 'li') {
+      if (!listOpen) {
+        openElem(doc, 'L', block.ordered ? { listNumbering: 'Decimal' } : { listNumbering: 'Disc' })
+        listOpen = true
+      }
+      openElem(doc, 'LI')
+      body = openElem(doc, 'LBody')
+    } else {
+      closeList()
+      body = openElem(doc, 'P', { actual: plainText(block) })
+    }
+
+    ensure(doc, col, lineHeight)
+    beginContent(doc, body, col.page)
 
     lines.forEach((line, li) => {
       ensure(doc, col, lineHeight)
       const page = doc.page(col.page)
       if (li === 0 && block.marker) {
-        const marker = makePart(block.marker, base, 0)
+        const marker = makePart(doc, block.marker, base, 0)
         drawLine(
           page,
           col.x + indent,
@@ -134,5 +171,15 @@ export function flowRich(
       )
       col.y -= lineHeight
     })
+
+    endContent(doc)
+    if (block.type === 'li') {
+      closeElem(doc)
+      closeElem(doc)
+    } else {
+      closeElem(doc)
+    }
   })
+
+  closeList()
 }

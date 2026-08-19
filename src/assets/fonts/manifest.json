@@ -1,0 +1,146 @@
+[
+  {
+    "file": "source-serif-4-regular.woff",
+    "family": "Source Serif 4",
+    "style": "regular",
+    "unitsPerEm": 1000,
+    "bytes": 23420,
+    "sfntBytes": 46268,
+    "sha256": "0033971644bf6d81"
+  },
+  {
+    "file": "source-serif-4-bold.woff",
+    "family": "Source Serif 4",
+    "style": "bold",
+    "unitsPerEm": 1000,
+    "bytes": 23544,
+    "sfntBytes": 45940,
+    "sha256": "3796675036891341"
+  },
+  {
+    "file": "source-serif-4-italic.woff",
+    "family": "Source Serif 4",
+    "style": "italic",
+    "unitsPerEm": 1000,
+    "bytes": 24844,
+    "sfntBytes": 48028,
+    "sha256": "fc8bb2474009d7d3"
+  },
+  {
+    "file": "source-serif-4-bolditalic.woff",
+    "family": "Source Serif 4",
+    "style": "bolditalic",
+    "unitsPerEm": 1000,
+    "bytes": 25052,
+    "sfntBytes": 47840,
+    "sha256": "b1ac73afe7fbb509"
+  },
+  {
+    "file": "public-sans-regular.woff",
+    "family": "Public Sans",
+    "style": "regular",
+    "unitsPerEm": 2000,
+    "bytes": 30032,
+    "sfntBytes": 54172,
+    "sha256": "17ec47c39469fcd8"
+  },
+  {
+    "file": "public-sans-bold.woff",
+    "family": "Public Sans",
+    "style": "bold",
+    "unitsPerEm": 2000,
+    "bytes": 29916,
+    "sfntBytes": 53660,
+    "sha256": "116afccc93fed252"
+  },
+  {
+    "file": "public-sans-italic.woff",
+    "family": "Public Sans",
+    "style": "italic",
+    "unitsPerEm": 2000,
+    "bytes": 31096,
+    "sfntBytes": 54820,
+    "sha256": "674d2ba98005e81b"
+  },
+  {
+    "file": "public-sans-bolditalic.woff",
+    "family": "Public Sans",
+    "style": "bolditalic",
+    "unitsPerEm": 2000,
+    "bytes": 31336,
+    "sfntBytes": 55324,
+    "sha256": "b46b9e8cb4b16724"
+  },
+  {
+    "file": "fraunces-regular.woff",
+    "family": "Fraunces",
+    "style": "regular",
+    "unitsPerEm": 2000,
+    "bytes": 26984,
+    "sfntBytes": 44600,
+    "sha256": "f99f372753c49dd1"
+  },
+  {
+    "file": "fraunces-bold.woff",
+    "family": "Fraunces",
+    "style": "bold",
+    "unitsPerEm": 2000,
+    "bytes": 27624,
+    "sfntBytes": 45100,
+    "sha256": "83c72b3516e5e171"
+  },
+  {
+    "file": "fraunces-italic.woff",
+    "family": "Fraunces",
+    "style": "italic",
+    "unitsPerEm": 2000,
+    "bytes": 26444,
+    "sfntBytes": 41512,
+    "sha256": "ceac0333a382c31c"
+  },
+  {
+    "file": "fraunces-bolditalic.woff",
+    "family": "Fraunces",
+    "style": "bolditalic",
+    "unitsPerEm": 2000,
+    "bytes": 26848,
+    "sfntBytes": 42084,
+    "sha256": "7a559b870bd87ec5"
+  },
+  {
+    "file": "source-sans-3-regular.woff",
+    "family": "Source Sans 3",
+    "style": "regular",
+    "unitsPerEm": 1000,
+    "bytes": 36020,
+    "sfntBytes": 66896,
+    "sha256": "6ed20cd66da5f3e9"
+  },
+  {
+    "file": "source-sans-3-bold.woff",
+    "family": "Source Sans 3",
+    "style": "bold",
+    "unitsPerEm": 1000,
+    "bytes": 36500,
+    "sfntBytes": 66824,
+    "sha256": "89415be706497291"
+  },
+  {
+    "file": "source-sans-3-italic.woff",
+    "family": "Source Sans 3",
+    "style": "italic",
+    "unitsPerEm": 1000,
+    "bytes": 36680,
+    "sfntBytes": 65704,
+    "sha256": "d35bd85655319a4a"
+  },
+  {
+    "file": "source-sans-3-bolditalic.woff",
+    "family": "Source Sans 3",
+    "style": "bolditalic",
+    "unitsPerEm": 1000,
+    "bytes": 37144,
+    "sfntBytes": 67100,
+    "sha256": "298798157c6854ca"
+  }
+]

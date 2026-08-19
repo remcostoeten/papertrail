@@ -16,7 +16,8 @@
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "build:single": "tsc --noEmit && vite build --mode singlefile"
+    "build:single": "tsc --noEmit && vite build --mode singlefile",
+    "build:fonts": "node scripts/build-fonts.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

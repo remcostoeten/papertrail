@@ -4,11 +4,9 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Papertrail</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=Source+Sans+3:wght@400;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&display=swap"
+    <meta
+      name="description"
+      content="A local-first resume builder that exports a tagged, accessible PDF with the exact fonts you designed with."
     />
     <script type="module" src="/src/main.ts"></script>
   </head>
@@ -18,6 +16,30 @@
         <strong>Papertrail</strong>
         <span class="draft-name" id="draftNameLabel"></span>
         <span class="save-state" id="saveState">Saved</span>
+      </div>
+      <div class="btn-pair">
+        <button class="btn icon-only" id="undoBtn" title="Undo (Ctrl+Z)" aria-label="Undo">
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path
+              d="M6 4.5 2.8 7.5 6 10.5M3 7.5h6.2a3.8 3.8 0 0 1 0 7.6H7"
+              stroke="currentColor"
+              stroke-width="1.4"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </button>
+        <button class="btn icon-only" id="redoBtn" title="Redo (Ctrl+Shift+Z)" aria-label="Redo">
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path
+              d="M10 4.5 13.2 7.5 10 10.5M13 7.5H6.8a3.8 3.8 0 0 0 0 7.6H9"
+              stroke="currentColor"
+              stroke-width="1.4"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </button>
       </div>
       <button class="btn" id="libraryBtn" aria-expanded="false">
         <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
@@ -87,10 +109,37 @@
           <div class="fit-badge" id="fitBadge" role="status" hidden>
             <span id="fitBadgeText"></span>
           </div>
-          <article class="sheet" id="sheet"></article>
+          <p class="glyph-warning" id="glyphWarning" role="status" hidden></p>
+          <div class="sheet-stack">
+            <article class="sheet" id="sheet"></article>
+            <div class="page-guides" id="pageGuides" aria-hidden="true"></div>
+          </div>
         </div>
       </section>
     </div>
+
+    <aside class="drawer right" id="shortcutsDrawer" aria-label="Keyboard shortcuts">
+      <h2>Keyboard shortcuts</h2>
+      <dl class="shortcuts">
+        <dt><kbd>Ctrl</kbd><kbd>Z</kbd></dt>
+        <dd>Undo</dd>
+        <dt><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>Z</kbd></dt>
+        <dd>Redo</dd>
+        <dt><kbd>Ctrl</kbd><kbd>S</kbd></dt>
+        <dd>Download PDF</dd>
+        <dt><kbd>Ctrl</kbd><kbd>K</kbd></dt>
+        <dd>Customize appearance</dd>
+        <dt><kbd>Ctrl</kbd><kbd>B</kbd></dt>
+        <dd>Drafts</dd>
+        <dt><kbd>?</kbd></dt>
+        <dd>This list</dd>
+        <dt><kbd>Esc</kbd></dt>
+        <dd>Close panels</dd>
+      </dl>
+      <div class="group">
+        <button class="btn" id="shortcutsClose" style="width: 100%">Close</button>
+      </div>
+    </aside>
 
     <aside class="drawer left" id="libraryDrawer" aria-label="Draft library">
       <h2>Drafts</h2>
@@ -168,9 +217,43 @@
           ><button aria-pressed="false">Relaxed</button>
         </div>
       </div>
+      <div class="group">
+        <label>Page size</label>
+        <div class="seg" id="pageSeg" data-key="pageSize" data-values="a4,letter">
+          <button aria-pressed="true">A4</button><button aria-pressed="false">US Letter</button>
+        </div>
+      </div>
+      <div class="group">
+        <label>Margins</label>
+        <div class="seg" id="marginSeg" data-key="margin" data-values="narrow,normal,wide">
+          <button aria-pressed="false">Narrow</button><button aria-pressed="true">Normal</button
+          ><button aria-pressed="false">Wide</button>
+        </div>
+      </div>
+      <div class="group">
+        <label for="langInput">Document language</label>
+        <div class="field" style="margin-top: 0">
+          <input id="langInput" list="langList" placeholder="en" />
+          <datalist id="langList">
+            <option value="en">English</option>
+            <option value="nl">Nederlands</option>
+            <option value="de">Deutsch</option>
+            <option value="fr">Français</option>
+            <option value="es">Español</option>
+            <option value="it">Italiano</option>
+            <option value="pt">Português</option>
+            <option value="pl">Polski</option>
+            <option value="sv">Svenska</option>
+            <option value="da">Dansk</option>
+          </datalist>
+          <div class="hint">
+            Written into the PDF so a screen reader pronounces it with the right voice.
+          </div>
+        </div>
+      </div>
       <div class="group hint">
-        Everything you type is saved automatically in this browser. Download PDF writes a real PDF
-        file with selectable text — no print dialog needed.
+        Everything you type is saved automatically in this browser. Download PDF writes a real,
+        tagged PDF with selectable text and the exact fonts shown here — no print dialog needed.
       </div>
     </aside>
   </body>

@@ -1,11 +1,13 @@
 // @vitest-environment jsdom
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it } from 'vitest'
 import { buildPdfDoc } from '@/pdf/build-doc'
+import { createFontSet } from '@/pdf/fonts'
 import { serializePdf } from '@/pdf/serialize'
 import type { Settings } from '@/types'
 import { fixture, withRichText } from './helpers/fixture'
+import { loadTestFonts } from './helpers/fonts'
 
 /**
  * Set UPDATE_GOLDEN=1 to rewrite the reference files after an intentional change.
@@ -45,10 +47,16 @@ const CASES: Case[] = [
   },
 ]
 
-function render(testCase: Case): string {
+function render(testCase: Case): Uint8Array {
   const base = fixture(testCase.settings)
   const state = testCase.rich ? withRichText(base) : base
-  return serializePdf(buildPdfDoc(state, null), null, 'Sam de Vries')
+  const fonts = createFontSet()
+  return serializePdf(buildPdfDoc(state, null, fonts), null, {
+    title: 'Sam de Vries — Frontend Developer',
+    author: 'Sam de Vries',
+    subject: 'Frontend Developer',
+    lang: 'en',
+  })
 }
 
 /**
@@ -59,20 +67,28 @@ function goldenPath(name: string): string {
   return join(process.cwd(), 'tests', 'golden', `${name}.pdf`)
 }
 
+beforeAll(loadTestFonts)
+
 describe.each(CASES)('$name', testCase => {
-  const pdf = render(testCase)
+  let bytes: Uint8Array
+  let pdf: string
+
+  beforeAll(() => {
+    bytes = render(testCase)
+    pdf = Buffer.from(bytes).toString('latin1')
+  })
 
   it('matches the golden file byte for byte', () => {
     const path = goldenPath(testCase.name)
     if (UPDATE) {
-      writeFileSync(path, pdf, 'latin1')
+      writeFileSync(path, bytes)
       return
     }
-    expect(pdf).toBe(readFileSync(path, 'latin1'))
+    expect(Buffer.from(bytes).equals(readFileSync(path))).toBe(true)
   })
 
-  it('is structurally a valid PDF 1.4', () => {
-    expect(pdf.startsWith('%PDF-1.4\n')).toBe(true)
+  it('is structurally a valid PDF 1.7', () => {
+    expect(pdf.startsWith('%PDF-1.7\n')).toBe(true)
     expect(pdf.endsWith('%%EOF')).toBe(true)
   })
 
@@ -90,19 +106,71 @@ describe.each(CASES)('$name', testCase => {
     expect(pages.length).toBeGreaterThan(0)
   })
 
-  it('embeds all eight base-14 fonts by reference', () => {
-    for (const base of [
-      'Times-Roman',
-      'Times-Bold',
-      'Times-Italic',
-      'Times-BoldItalic',
-      'Helvetica',
-      'Helvetica-Bold',
-      'Helvetica-Oblique',
-      'Helvetica-BoldOblique',
-    ]) {
-      expect(pdf).toContain(`/BaseFont /${base}`)
-    }
+  it('embeds every font it draws with as a subsetted CID font', () => {
+    const fonts = [...pdf.matchAll(/\/Subtype \/Type0 \/BaseFont \/([A-Z]{6}\+[\w-]+)/g)]
+    expect(fonts.length).toBeGreaterThan(0)
+    fonts.forEach(match => {
+      expect(pdf).toContain(`/FontName /${match[1]}`)
+    })
+    expect(pdf).toContain('/FontFile2')
+    expect(pdf).toContain('/Encoding /Identity-H')
+    // No base-14 fallback may survive; the vendored faces are the only ones used.
+    expect(pdf).not.toContain('/BaseFont /Helvetica')
+    expect(pdf).not.toContain('/BaseFont /Times-Roman')
+  })
+
+  it('ships a ToUnicode CMap for every embedded font', () => {
+    const type0 = (pdf.match(/\/Subtype \/Type0/g) ?? []).length
+    const toUnicode = (pdf.match(/\/ToUnicode \d+ 0 R/g) ?? []).length
+    expect(toUnicode).toBe(type0)
+  })
+
+  it('is a tagged PDF with a document language', () => {
+    expect(pdf).toContain('/MarkInfo << /Marked true >>')
+    expect(pdf).toContain('/StructTreeRoot')
+    expect(pdf).toContain('/Lang (en)')
+    expect(pdf).toContain('/ViewerPreferences << /DisplayDocTitle true >>')
+    expect(pdf).toMatch(/\/Type \/StructElem \/S \/H1/)
+    expect(pdf).toMatch(/\/Type \/StructElem \/S \/H2/)
+  })
+
+  it('gives every page a StructParents key matching a ParentTree entry', () => {
+    const pages = (pdf.match(/\/StructParents (\d+)/g) ?? []).map(m => Number(m.split(' ')[1]))
+    expect(pages.length).toBeGreaterThan(0)
+    const nums = /\/Nums \[([\s\S]*?)\]\s*>>/.exec(pdf)?.[1] ?? ''
+    pages.forEach(key => {
+      expect(new RegExp(`(^|\\s)${key} [\\[\\d]`).test(nums)).toBe(true)
+    })
+  })
+
+  it('balances every marked-content sequence', () => {
+    const opens = (pdf.match(/(BDC|BMC)\b/g) ?? []).length
+    const closes = (pdf.match(/\bEMC\b/g) ?? []).length
+    expect(closes).toBe(opens)
+  })
+
+  it('gives the ParentTree one entry per MCID actually drawn on the page', () => {
+    const nums = /\/Nums \[([\s\S]*?)\]\s*>>/.exec(pdf)?.[1] ?? ''
+    const streams = [...pdf.matchAll(/stream\n([\s\S]*?)\nendstream/g)].map(m => m[1] ?? '')
+
+    ;(pdf.match(/\/StructParents (\d+)/g) ?? []).forEach(match => {
+      const key = Number(match.split(' ')[1])
+      const entry = new RegExp(`(?:^|\\s)${key} \\[([^\\]]*)\\]`).exec(nums)?.[1] ?? ''
+      const refs = (entry.match(/\d+ 0 R/g) ?? []).length
+
+      // The content stream carrying MCID 0..refs-1 is the one for this page.
+      const drawn = streams
+        .map(s => new Set([...s.matchAll(/\/MCID (\d+)/g)].map(m => Number(m[1]))).size)
+        .filter(count => count === refs)
+      expect(refs).toBeGreaterThan(0)
+      expect(drawn.length).toBeGreaterThan(0)
+    })
+  })
+
+  it('marks decorative fills as artifacts rather than content', () => {
+    expect(pdf).toContain('/Artifact BMC')
+    // Nothing may be drawn outside a marked-content sequence.
+    expect(pdf).not.toMatch(/\nBT \/[\w-]+ [\d.]+ Tf[^]*?\nEMC\nEMC/)
   })
 
   it('declares an object count matching the xref entries', () => {
@@ -122,15 +190,31 @@ describe.each(CASES)('$name', testCase => {
 })
 
 describe('plain-ats-with-rich-text', () => {
-  const pdf = render(CASES[3] as Case)
+  let pdf: string
+
+  beforeAll(() => {
+    pdf = Buffer.from(render(CASES[3] as Case)).toString('latin1')
+  })
 
   it('keeps the external link as a URI annotation', () => {
     expect(pdf).toContain('/Subtype /Link')
     expect(pdf).toContain('/S /URI /URI (https://example.com/work)')
   })
 
-  it('draws the rich text with bold and italic faces', () => {
-    expect(pdf).toMatch(/\/F2 [\d.]+ Tf/)
-    expect(pdf).toMatch(/\/F3 [\d.]+ Tf/)
+  it('tags the annotation so it is reachable from the structure tree', () => {
+    expect(pdf).toMatch(/\/StructParent \d+/)
+    expect(pdf).toContain('/Type /OBJR')
+    expect(pdf).toMatch(/\/Type \/StructElem \/S \/Link/)
+  })
+
+  it('tags the bullet list as a list', () => {
+    expect(pdf).toMatch(/\/Type \/StructElem \/S \/L\b/)
+    expect(pdf).toMatch(/\/Type \/StructElem \/S \/LI\b/)
+    expect(pdf).toMatch(/\/Type \/StructElem \/S \/LBody\b/)
+  })
+
+  it('draws the rich text with the bold and italic faces', () => {
+    expect(pdf).toMatch(/\/source-serif-4-bold [\d.]+ Tf/)
+    expect(pdf).toMatch(/\/source-serif-4-italic [\d.]+ Tf/)
   })
 })

@@ -229,7 +229,7 @@ function entryEditor(
   index: number,
   labels: EntryLabels,
 ): HTMLDivElement {
-  function bind(key: keyof Omit<DetailEntry, 'id'>) {
+  function bind(key: keyof Omit<DetailEntry, 'id' | 'hidden'>) {
     return (v: string) => {
       entry[key] = v
     }

@@ -100,6 +100,9 @@ export function defaultResume(): Resume {
       size: 'm',
       spacing: 'normal',
       template: 'classic',
+      pageSize: 'a4',
+      margin: 'normal',
+      lang: 'en',
     },
   }
 }
@@ -127,6 +130,9 @@ export function blankResume(): Resume {
 
 export function migrate(data: Resume): Resume {
   if (!data.settings.template) data.settings.template = 'classic'
+  if (!data.settings.lang) data.settings.lang = 'en'
+  if (!data.settings.pageSize) data.settings.pageSize = 'a4'
+  if (!data.settings.margin) data.settings.margin = 'normal'
 
   const personal = data.personal as LegacyPersonal
   if (!personal.contacts) {

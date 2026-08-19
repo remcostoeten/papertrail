@@ -1,10 +1,17 @@
 export type PdfPhoto = {
-  bytes: string
+  bytes: Uint8Array
   w: number
   h: number
 }
 
-/** Ports `loadPhoto` — snapshot.html lines 2371-2388. Re-encodes to JPEG for embedding. */
+function base64ToBytes(base64: string): Uint8Array {
+  const binary = atob(base64)
+  const out = new Uint8Array(binary.length)
+  for (let i = 0; i < binary.length; i++) out[i] = binary.charCodeAt(i)
+  return out
+}
+
+/** Re-encodes whatever the user picked to JPEG, the one image format the writer embeds. */
 export function loadPhoto(dataUrl: string | undefined): Promise<PdfPhoto | null> {
   return new Promise(resolve => {
     if (!dataUrl) {
@@ -26,7 +33,7 @@ export function loadPhoto(dataUrl: string | undefined): Promise<PdfPhoto | null>
       ctx.drawImage(img, 0, 0)
       try {
         const base64 = canvas.toDataURL('image/jpeg', 0.86).split(',')[1] ?? ''
-        resolve({ bytes: atob(base64), w: canvas.width, h: canvas.height })
+        resolve({ bytes: base64ToBytes(base64), w: canvas.width, h: canvas.height })
       } catch {
         resolve(null)
       }
