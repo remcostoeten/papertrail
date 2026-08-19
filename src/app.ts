@@ -1,4 +1,5 @@
 import { byId } from '@/dom/el'
+import { primeHistory, recordHistory } from '@/history'
 import { currentDraft, migrate } from '@/state'
 import { LocalDraftStore } from '@/storage/local-draft-store'
 import type { DraftStore } from '@/storage/draft-store'
@@ -21,6 +22,7 @@ export function getState(): Resume {
 export function switchDraft(id: Uid): void {
   library.currentId = id
   state = migrate(draft().data)
+  primeHistory(state)
 }
 
 /** Swaps the resume in place, keeping the current draft pointing at it. */
@@ -31,6 +33,7 @@ export function replaceState(next: Resume): void {
 
 export function persist(): void {
   draft().updated = Date.now()
+  recordHistory(state)
   try {
     store.save(library)
     byId('saveState').textContent = 'Saved'

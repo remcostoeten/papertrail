@@ -75,3 +75,25 @@
 .btn svg {
   flex: none;
 }
+.btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.btn:disabled:hover {
+  background: var(--panel);
+}
+.btn.icon-only {
+  padding: 7px 9px;
+}
+.btn-pair {
+  display: inline-flex;
+}
+.btn-pair .btn:first-child {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+.btn-pair .btn:last-child {
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+  margin-left: -1px;
+}
