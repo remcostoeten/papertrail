@@ -296,3 +296,19 @@
   justify-content: flex-end;
   margin-top: 8px;
 }
+
+.entry.hidden-entry {
+  opacity: 0.55;
+}
+.entry.hidden-entry::after {
+  content: 'Hidden from the resume';
+  display: block;
+  margin-top: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--ink-soft);
+}
+.card-body > .field .seg {
+  width: 100%;
+}

@@ -1,7 +1,9 @@
-import { FONTS, SIDEBAR_TYPES, SIZES, SPACING } from '@/constants'
+import { FONTS, SIZES, SPACING } from '@/constants'
 import { byId, el } from '@/dom/el'
-import { toRichHtml } from '@/shared/sanitize'
-import type { Resume, Section } from '@/types'
+import { geometryOf } from '@/pdf/page'
+import { inSidebar } from '@/shared/columns'
+import { safeHref, toRichHtml } from '@/shared/sanitize'
+import type { DetailEntry, Resume, Section } from '@/types'
 import { measureFit } from './measure-fit'
 
 const STANDARD_LABELS = new Set([
@@ -20,6 +22,26 @@ function splitList(raw: string, separator: string): string[] {
     .split(separator)
     .map(x => x.trim())
     .filter(Boolean)
+}
+
+function entryNode(entry: DetailEntry): HTMLElement {
+  const dates = [entry.start, entry.end].filter(Boolean).join(' — ')
+  const sub = [entry.org, entry.loc].filter(Boolean).join(' · ')
+  const href = safeHref(entry.link ?? '')
+
+  return el('div', { class: 'r-entry' }, [
+    el('div', { class: 'r-entry-head' }, [
+      el('strong', { text: entry.role || 'Untitled' }),
+      dates ? el('span', { class: 'r-dates', text: dates }) : null,
+    ]),
+    sub ? el('div', { class: 'r-sub', text: sub }) : null,
+    href
+      ? el('div', { class: 'r-link' }, [
+          el('a', { href, text: (entry.link ?? '').replace(/^https?:\/\//, '') }),
+        ])
+      : null,
+    entry.desc ? el('div', { class: 'r-desc', html: toRichHtml(entry.desc) }) : null,
+  ])
 }
 
 function sectionNode(sec: Section, state: Resume): HTMLElement {
@@ -74,24 +96,11 @@ function sectionNode(sec: Section, state: Resume): HTMLElement {
       )
     })
   } else {
-    const entries = sec.entries
+    const entries = sec.entries.filter(entry => !entry.hidden)
     if (!entries.length) {
       body.appendChild(el('p', { class: 'r-empty', text: 'Add an entry in the editor' }))
     }
-    entries.forEach(entry => {
-      const dates = [entry.start, entry.end].filter(Boolean).join(' — ')
-      const sub = [entry.org, entry.loc].filter(Boolean).join(' · ')
-      body.appendChild(
-        el('div', { class: 'r-entry' }, [
-          el('div', { class: 'r-entry-head' }, [
-            el('strong', { text: entry.role || 'Untitled' }),
-            dates ? el('span', { class: 'r-dates', text: dates }) : null,
-          ]),
-          sub ? el('div', { class: 'r-sub', text: sub }) : null,
-          entry.desc ? el('div', { class: 'r-desc', html: toRichHtml(entry.desc) }) : null,
-        ]),
-      )
-    })
+    entries.forEach(entry => body.appendChild(entryNode(entry)))
   }
 
   return el('section', { class: 'r-section' }, [el('h3', { text: sec.title || ' ' }), body])
@@ -101,13 +110,19 @@ export function renderPreview(state: Resume): void {
   const sheet = byId('sheet')
   const s = state.settings
   const fonts = FONTS[s.font] || FONTS.serif
+  const geo = geometryOf(s)
 
   sheet.style.setProperty('--r-accent', s.accent)
   sheet.style.setProperty('--r-head', fonts.head)
   sheet.style.setProperty('--r-body', fonts.body)
   sheet.style.setProperty('--fs', String(SIZES[s.size] || 1))
   sheet.style.setProperty('--sp', String(SPACING[s.spacing] || 1))
+  // Percentage padding resolves against width, so both axes divide by the page width.
+  sheet.style.setProperty('--pad-x', `${(geo.ml / geo.w) * 100}%`)
+  sheet.style.setProperty('--pad-y', `${(geo.mt / geo.w) * 100}%`)
+  sheet.style.setProperty('--page-ratio', `${geo.w} / ${geo.h}`)
   sheet.setAttribute('data-template', s.template || 'classic')
+  sheet.setAttribute('lang', s.lang || 'en')
 
   sheet.innerHTML = ''
   const p = state.personal
@@ -138,7 +153,11 @@ export function renderPreview(state: Resume): void {
     const side = el('aside', { class: 'r-side' })
     const main = el('div', { class: 'r-main' })
 
-    if (p.photo) side.appendChild(el('img', { class: 'r-photo', src: p.photo, alt: '' }))
+    if (p.photo) {
+      side.appendChild(
+        el('img', { class: 'r-photo', src: p.photo, alt: `Photograph of ${p.name || 'you'}` }),
+      )
+    }
     if (contact) {
       const contactSection = el('section', { class: 'r-section' }, [el('h3', { text: 'Contact' })])
       contact.style.flexDirection = 'column'
@@ -149,18 +168,20 @@ export function renderPreview(state: Resume): void {
     }
 
     visible.forEach(sec => {
-      ;(SIDEBAR_TYPES.has(sec.type) ? side : main).appendChild(sectionNode(sec, state))
+      ;(inSidebar(sec) ? side : main).appendChild(sectionNode(sec, state))
     })
     sheet.appendChild(el('div', { class: 'r-cols' }, [side, main]))
   } else {
     if (contact) headText.appendChild(contact)
     if (p.photo) {
       header.classList.add('has-photo')
-      header.appendChild(el('img', { class: 'r-photo', src: p.photo, alt: '' }))
+      header.appendChild(
+        el('img', { class: 'r-photo', src: p.photo, alt: `Photograph of ${p.name || 'you'}` }),
+      )
     }
     sheet.appendChild(header)
     visible.forEach(sec => sheet.appendChild(sectionNode(sec, state)))
   }
 
-  measureFit()
+  measureFit(state)
 }

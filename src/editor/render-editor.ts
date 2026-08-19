@@ -5,7 +5,9 @@ import { IC, iconBtn } from '@/dom/icons'
 import { refreshAll, refreshPreview } from '@/refresh'
 import { defaultResume } from '@/state'
 import { uid } from '@/shared/uid'
+import { hasEntries } from '@/types'
 import type {
+  ColumnKey,
   DetailEntry,
   DetailSection,
   EntryLabels,
@@ -18,6 +20,7 @@ import type {
 } from '@/types'
 import { dragGrip, dropTarget, move } from './dnd'
 import { fieldInput, richField, setPhotoFromFile } from './fields'
+import { SECTION_PRESETS, buildSection } from './presets'
 
 const collapsed: Record<string, boolean> = {}
 let confirmingReset = false
@@ -183,12 +186,13 @@ function personalCard(state: Resume): HTMLDivElement {
   ])
 }
 
-function entryToolbar<T extends { id: Uid }>(
+function entryToolbar<T extends { id: Uid; hidden?: boolean }>(
   section: EntrySection,
   entries: T[],
   entry: T,
   index: number,
   entryNode: HTMLElement,
+  hideable: boolean,
 ): HTMLDivElement {
   return el('div', { class: 'entry-toolbar' }, [
     dragGrip('entry', section.id, index, entryNode),
@@ -210,6 +214,20 @@ function entryToolbar<T extends { id: Uid }>(
       },
       { disabled: index === entries.length - 1 },
     ),
+    iconBtn(IC.copy, 'Duplicate entry', () => {
+      entries.splice(index + 1, 0, { ...entry, id: uid() })
+      applyAndRefresh()
+    }),
+    hideable
+      ? iconBtn(
+          entry.hidden ? IC.eyeOff : IC.eye,
+          entry.hidden ? 'Show this entry' : 'Hide this entry',
+          () => {
+            entry.hidden = !entry.hidden
+            applyAndRefresh()
+          },
+        )
+      : null,
     iconBtn(
       IC.trash,
       'Delete entry',
@@ -229,17 +247,17 @@ function entryEditor(
   index: number,
   labels: EntryLabels,
 ): HTMLDivElement {
-  function bind(key: keyof Omit<DetailEntry, 'id' | 'hidden'>) {
+  function bind(key: 'role' | 'org' | 'loc' | 'start' | 'end' | 'desc' | 'link') {
     return (v: string) => {
       entry[key] = v
     }
   }
 
-  const node = el('div', { class: 'entry' })
+  const node = el('div', { class: `entry${entry.hidden ? ' hidden-entry' : ''}` })
   dropTarget(node, 'entry', section.id, index, section.entries)
 
   const children = [
-    entryToolbar(section, section.entries, entry, index, node),
+    entryToolbar(section, section.entries, entry, index, node, true),
     fieldInput(labels.role, entry.role, bind('role')),
     el('div', { class: 'field-row' }, [
       fieldInput(labels.org, entry.org, bind('org')),
@@ -249,6 +267,9 @@ function entryEditor(
       fieldInput('Start', entry.start, bind('start'), { placeholder: 'e.g. 2021' }),
       fieldInput('End', entry.end, bind('end'), { placeholder: 'e.g. Present' }),
     ]),
+    fieldInput('Link', entry.link ?? '', bind('link'), {
+      placeholder: 'github.com/you/project (optional)',
+    }),
     richField('Description', entry.desc, bind('desc'), {
       hint: 'Use the toolbar for bold, italic, and bullet points.',
     }),
@@ -266,7 +287,7 @@ function languageEditor(
   dropTarget(node, 'entry', section.id, index, section.entries)
 
   const children = [
-    entryToolbar(section, section.entries, entry, index, node),
+    entryToolbar(section, section.entries, entry, index, node, false),
     el('div', { class: 'field-row' }, [
       fieldInput('Language', entry.lang, v => {
         entry.lang = v
@@ -283,6 +304,43 @@ function languageEditor(
   ]
   children.forEach(child => node.appendChild(child))
   return node
+}
+
+const COLUMN_CHOICES: { value: ColumnKey; label: string }[] = [
+  { value: 'auto', label: 'Auto' },
+  { value: 'main', label: 'Main' },
+  { value: 'side', label: 'Sidebar' },
+]
+
+/** Lets the author override which column a section lands in on two-column templates. */
+function columnPicker(section: Section): HTMLDivElement {
+  const current = section.column ?? 'auto'
+  const seg = el(
+    'div',
+    { class: 'seg', role: 'group', 'aria-label': 'Column placement' },
+    COLUMN_CHOICES.map(choice =>
+      el('button', {
+        type: 'button',
+        text: choice.label,
+        'aria-pressed': String(choice.value === current),
+        onclick: () => {
+          section.column = choice.value
+          applyAndRefresh()
+        },
+      }),
+    ),
+  )
+  return el('div', { class: 'field' }, [el('label', { text: 'Column' }), seg])
+}
+
+function duplicateSection(section: Section): Section {
+  const copy = structuredClone(section)
+  copy.id = uid()
+  copy.title = `${section.title} copy`
+  if (hasEntries(copy)) {
+    for (const entry of copy.entries) entry.id = uid()
+  }
+  return copy
 }
 
 function sectionCard(state: Resume, section: Section, index: number): HTMLDivElement {
@@ -330,6 +388,10 @@ function sectionCard(state: Resume, section: Section, index: number): HTMLDivEle
         },
         { disabled: index === state.sections.length - 1 },
       ),
+      iconBtn(IC.copy, 'Duplicate section', () => {
+        state.sections.splice(index + 1, 0, duplicateSection(section))
+        applyAndRefresh()
+      }),
       iconBtn(
         section.visible ? IC.eye : IC.eyeOff,
         section.visible ? 'Hide from resume' : 'Show on resume',
@@ -351,6 +413,8 @@ function sectionCard(state: Resume, section: Section, index: number): HTMLDivEle
   )
 
   const body = el('div', { class: 'card-body' })
+
+  if (state.settings.template === 'split') body.appendChild(columnPicker(section))
 
   if (section.type === 'summary') {
     body.appendChild(
@@ -429,78 +493,11 @@ function addSectionCard(state: Resume): HTMLDivElement {
       el('div', { class: 'card-title-static', text: 'Add a section' }),
     ]),
     el('div', { class: 'card-body' }, [
-      el('div', { class: 'add-section-row' }, [
-        addBtn('Experience', () => ({
-          id: uid(),
-          type: 'experience',
-          title: 'Experience',
-          visible: true,
-          entries: [],
-        })),
-        addBtn('Education', () => ({
-          id: uid(),
-          type: 'education',
-          title: 'Education',
-          visible: true,
-          entries: [],
-        })),
-        addBtn('Skills', () => ({
-          id: uid(),
-          type: 'skills',
-          title: 'Skills',
-          visible: true,
-          skills: '',
-        })),
-        addBtn('Languages', () => ({
-          id: uid(),
-          type: 'languages',
-          title: 'Languages',
-          visible: true,
-          entries: [],
-        })),
-        addBtn('Certifications', () => ({
-          id: uid(),
-          type: 'custom',
-          title: 'Certifications',
-          visible: true,
-          entries: [],
-        })),
-        addBtn('Projects', () => ({
-          id: uid(),
-          type: 'custom',
-          title: 'Projects',
-          visible: true,
-          entries: [],
-        })),
-        addBtn('Interests', () => ({
-          id: uid(),
-          type: 'interests',
-          title: 'Interests',
-          visible: true,
-          skills: '',
-        })),
-        addBtn('References', () => ({
-          id: uid(),
-          type: 'custom',
-          title: 'References',
-          visible: true,
-          entries: [],
-        })),
-        addBtn('Text block', () => ({
-          id: uid(),
-          type: 'summary',
-          title: 'About',
-          visible: true,
-          text: '',
-        })),
-        addBtn('Custom list', () => ({
-          id: uid(),
-          type: 'custom',
-          title: 'New section',
-          visible: true,
-          entries: [],
-        })),
-      ]),
+      el(
+        'div',
+        { class: 'add-section-row' },
+        SECTION_PRESETS.map(preset => addBtn(preset.label, () => buildSection(preset))),
+      ),
     ]),
   ])
 }

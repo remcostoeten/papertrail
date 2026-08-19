@@ -23,8 +23,6 @@ export const SIZES: Record<SizeKey, number> = { s: 0.92, m: 1, l: 1.1 }
 
 export const SPACING: Record<SpacingKey, number> = { compact: 0.82, normal: 1, relaxed: 1.18 }
 
-export const SIDEBAR_TYPES = new Set(['skills', 'languages', 'interests'])
-
 export const ENTRY_LABELS: Record<DetailSectionType, EntryLabels> = {
   experience: { role: 'Job title', org: 'Company', newTitle: 'New role' },
   education: { role: 'Degree / program', org: 'School', newTitle: 'New degree' },

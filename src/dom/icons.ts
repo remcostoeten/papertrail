@@ -17,6 +17,7 @@ export const IC = {
     '<path d="M2.5 4h11M6.5 4V2.5h3V4M4 4l.6 9c0 .3.3.5.6.5h5.6c.3 0 .6-.2.6-.5L12 4M6.5 6.8v4M9.5 6.8v4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>',
   chev: '<path d="M4.5 6.5 8 10l3.5-3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>',
   grip: '<circle cx="6" cy="4" r="1.2" fill="currentColor"/><circle cx="10" cy="4" r="1.2" fill="currentColor"/><circle cx="6" cy="8" r="1.2" fill="currentColor"/><circle cx="10" cy="8" r="1.2" fill="currentColor"/><circle cx="6" cy="12" r="1.2" fill="currentColor"/><circle cx="10" cy="12" r="1.2" fill="currentColor"/>',
+  copy: '<rect x="5.5" y="5.5" width="8" height="8" rx="1.4" stroke="currentColor" stroke-width="1.4"/><path d="M10.5 3.5a1.4 1.4 0 0 0-1.4-1H4a1.5 1.5 0 0 0-1.5 1.5v5.1c0 .6.4 1.1 1 1.3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>',
 } as const
 
 type IconButtonOptions = {
