@@ -3,6 +3,12 @@
 The port from the original single-file app is **complete**. Every function has moved into
 `src/`, and the app builds, lints, typechecks, and runs.
 
+> **This document is history.** It records the one-time move from `resume-builder.html` into
+> `src/`. The PDF writer has since been rewritten: it embeds subsetted TrueType fonts and
+> emits a tagged PDF 1.7 rather than drawing with the base-14 Type1 fonts, so the rows below
+> that mention `src/pdf/encoding.ts`, `src/pdf/metrics.ts` or WinAnsi describe modules that
+> no longer exist. See [README.md](./README.md) for how the writer works now.
+
 `reference/snapshot.html` is the pristine original this port was built against (kept in
 `.prettierignore` so its line numbers stay stable). `resume-builder.html` is the working
 original and may have drifted since.
@@ -10,8 +16,8 @@ original and may have drifted since.
 ## Verification
 
 > The one-off comparison below has since been replaced by `tests/golden/`, which re-runs the
-> same four cases on every `pnpm test`. The `/Widths` array is now read from static Adobe AFM
-> tables rather than measured with canvas, which changes output only for `¯ ± µ · ÷`.
+> same four cases on every `pnpm test`. Byte-identity with the original no longer holds and is
+> no longer the goal: the writer now embeds real fonts and a structure tree.
 
 The PDF writer was validated by generating the same resume from both the original and the
 port and comparing bytes:
@@ -27,42 +33,44 @@ The `plain` run also covered bold, italic, an external link, and a bullet list. 
 extracts the full resume as real text, and the `/URI` link annotation survives — so the
 output stays ATS-parseable.
 
-Structural checks on the generated file: `%PDF-1.4` header, `%%EOF` trailer, valid `startxref`
-offset, A4 MediaBox (595.28 x 841.89 pt), all eight base-14 fonts embedded by reference.
+Structural checks then covered the `%PDF-1.4` header, `%%EOF` trailer, `startxref` offset,
+A4 MediaBox and the base-14 font references. `tests/golden.test.ts` now asserts the current
+shape instead: PDF 1.7, subsetted `Identity-H` CID fonts with `ToUnicode`, a balanced
+marked-content stream, and a `ParentTree` entry for every page.
 
 ## Where everything lives
 
-| Original (snapshot.html)                                                                                   | Now lives in                        |
-| ---------------------------------------------------------------------------------------------------------- | ----------------------------------- |
-| `uid`                                                                                                      | `src/shared/uid.ts`                 |
-| `ACCENTS` `FONTS` `SIZES` `SPACING` `SIDEBAR_TYPES` `ENTRY_LABELS` `QUICK_FIELDS` `TEMPLATES`              | `src/constants.ts`                  |
-| `defaultResume` `blankResume` `migrate` `currentDraft`                                                     | `src/state.ts`                      |
-| `loadLibrary`                                                                                              | `src/storage/local-draft-store.ts`  |
-| `persist`, live `state` handle                                                                             | `src/app.ts`                        |
-| `el`                                                                                                       | `src/dom/el.ts`                     |
-| `icon` `IC` `iconBtn`                                                                                      | `src/dom/icons.ts`                  |
-| `RICH_TAGS` `safeHref` `escapeHtml` `looksLikeHtml` `toRichHtml` `sanitizeHtml`                            | `src/shared/sanitize.ts`            |
-| `fieldInput` `setPhotoFromFile` `richField`                                                                | `src/editor/fields.ts`              |
-| `move` `clearDropMarks` `dragGrip` `dropTarget`                                                            | `src/editor/dnd.ts`                 |
-| `renderEditor` `personalCard` `sectionCard` `entryToolbar` `entryEditor` `languageEditor` `addSectionCard` | `src/editor/render-editor.ts`       |
-| `sectionNode` `renderPreview`                                                                              | `src/preview/render-preview.ts`     |
-| `measureFit`                                                                                               | `src/preview/measure-fit.ts`        |
-| `switchDraft` `renderLibrary` `showCopied` `copyExportFallback`, backup/import                             | `src/library/render-library.ts`     |
-| `renderDrawerState` + template/accent/segment wiring                                                       | `src/drawer/render-drawer-state.ts` |
-| `wireDrawer` `setView`, theme + top-bar wiring                                                             | `src/chrome.ts`                     |
-| `renderAll`                                                                                                | `src/render.ts`                     |
-| `PAGE` `TOP_Y` `CONTENT_W`                                                                                 | `src/pdf/page.ts`                   |
-| `WIN_EXTRA` `WIN_REVERSE` `winChar` `toWin` `pdfEscape` `latin1Bytes`                                      | `src/pdf/encoding.ts`               |
-| `FONT_STACKS` `BASE_NAMES` `FONT_ORDER` `PDF_FAMS` `styleIndex` `fontName` `fontWidths` `textWidth`        | `src/pdf/metrics.ts`                |
-| `fmt` `parseHex` `rgbOf` `mixWhite`                                                                        | `src/pdf/color.ts`                  |
-| `newDoc` `ensure` `fillRect`                                                                               | `src/pdf/doc.ts`                    |
-| `roundRectPath` `circlePath` `drawImageCover`                                                              | `src/pdf/graphics.ts`               |
-| `emitPart` `makePart` `makeParts` `splitLongPart` `wrapParts` `drawLine` `flowLines` `flowText`            | `src/pdf/text.ts`                   |
-| `parseRich` `flowRich`                                                                                     | `src/pdf/rich.ts`                   |
-| `buildPdfDoc` and its draw helpers                                                                         | `src/pdf/build-doc.ts`              |
-| `serializePdf`                                                                                             | `src/pdf/serialize.ts`              |
-| `loadPhoto` `fileNameFor`                                                                                  | `src/pdf/photo.ts`                  |
-| `exportPdf` `setPdfBtnLabel`                                                                               | `src/pdf/export-pdf.ts`             |
+| Original (snapshot.html)                                                                                   | Now lives in                                   |
+| ---------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| `uid`                                                                                                      | `src/shared/uid.ts`                            |
+| `ACCENTS` `FONTS` `SIZES` `SPACING` `SIDEBAR_TYPES` `ENTRY_LABELS` `QUICK_FIELDS` `TEMPLATES`              | `src/constants.ts`                             |
+| `defaultResume` `blankResume` `migrate` `currentDraft`                                                     | `src/state.ts`                                 |
+| `loadLibrary`                                                                                              | `src/storage/local-draft-store.ts`             |
+| `persist`, live `state` handle                                                                             | `src/app.ts`                                   |
+| `el`                                                                                                       | `src/dom/el.ts`                                |
+| `icon` `IC` `iconBtn`                                                                                      | `src/dom/icons.ts`                             |
+| `RICH_TAGS` `safeHref` `escapeHtml` `looksLikeHtml` `toRichHtml` `sanitizeHtml`                            | `src/shared/sanitize.ts`                       |
+| `fieldInput` `setPhotoFromFile` `richField`                                                                | `src/editor/fields.ts`                         |
+| `move` `clearDropMarks` `dragGrip` `dropTarget`                                                            | `src/editor/dnd.ts`                            |
+| `renderEditor` `personalCard` `sectionCard` `entryToolbar` `entryEditor` `languageEditor` `addSectionCard` | `src/editor/render-editor.ts`                  |
+| `sectionNode` `renderPreview`                                                                              | `src/preview/render-preview.ts`                |
+| `measureFit`                                                                                               | `src/preview/measure-fit.ts`                   |
+| `switchDraft` `renderLibrary` `showCopied` `copyExportFallback`, backup/import                             | `src/library/render-library.ts`                |
+| `renderDrawerState` + template/accent/segment wiring                                                       | `src/drawer/render-drawer-state.ts`            |
+| `wireDrawer` `setView`, theme + top-bar wiring                                                             | `src/chrome.ts`                                |
+| `renderAll`                                                                                                | `src/render.ts`                                |
+| `PAGE` `TOP_Y` `CONTENT_W`                                                                                 | `src/pdf/page.ts` (now per-page-size geometry) |
+| `WIN_EXTRA` `WIN_REVERSE` `winChar` `toWin` `pdfEscape` `latin1Bytes`                                      | removed — superseded by `src/font/`            |
+| `FONT_STACKS` `BASE_NAMES` `FONT_ORDER` `PDF_FAMS` `styleIndex` `fontName` `fontWidths` `textWidth`        | `src/pdf/fonts.ts`                             |
+| `fmt` `parseHex` `rgbOf` `mixWhite`                                                                        | `src/pdf/color.ts`                             |
+| `newDoc` `ensure` `fillRect`                                                                               | `src/pdf/doc.ts`                               |
+| `roundRectPath` `circlePath` `drawImageCover`                                                              | `src/pdf/graphics.ts`                          |
+| `emitPart` `makePart` `makeParts` `splitLongPart` `wrapParts` `drawLine` `flowLines` `flowText`            | `src/pdf/text.ts`                              |
+| `parseRich` `flowRich`                                                                                     | `src/pdf/rich.ts`                              |
+| `buildPdfDoc` and its draw helpers                                                                         | `src/pdf/build-doc.ts`                         |
+| `serializePdf`                                                                                             | `src/pdf/serialize.ts`                         |
+| `loadPhoto` `fileNameFor`                                                                                  | `src/pdf/photo.ts`                             |
+| `exportPdf` `setPdfBtnLabel`                                                                               | `src/pdf/export-pdf.ts`                        |
 
 ## What changed beyond moving code
 
