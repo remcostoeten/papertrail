@@ -4,6 +4,7 @@ import { refreshEditor, refreshPreview } from '@/app/refresh'
 import { isEmptyRich, sanitizeHtml } from '@/shared/sanitize'
 import { measureFit } from './measure-fit'
 import { type EditTarget, targets } from './editable'
+import { formatBarContains, hideFormatBar, showFormatBar, toggleLink } from './format-bar'
 
 let active: HTMLElement | null = null
 let restore = ''
@@ -58,12 +59,17 @@ function begin(node: HTMLElement, x: number, y: number): void {
   node.classList.add('is-editing')
   node.focus()
 
-  if (target.rich) placeCaret(node, x, y)
-  else selectAll(node)
+  if (target.rich) {
+    placeCaret(node, x, y)
+    showFormatBar(node, { onLeave: () => commit(node) })
+  } else {
+    selectAll(node)
+  }
 }
 
 function finish(node: HTMLElement): void {
   active = null
+  hideFormatBar()
   node.removeAttribute('contenteditable')
   node.removeAttribute('spellcheck')
   node.classList.remove('is-editing')
@@ -148,6 +154,9 @@ export function wireInlineEdit(): void {
     } else if (e.key === 'Enter' && (!rich || e.metaKey || e.ctrlKey)) {
       e.preventDefault()
       commit(node)
+    } else if (rich && e.key.toLowerCase() === 'k' && (e.metaKey || e.ctrlKey)) {
+      e.preventDefault()
+      toggleLink()
     }
   })
 
@@ -160,6 +169,8 @@ export function wireInlineEdit(): void {
 
   sheet.addEventListener('focusout', (e: FocusEvent) => {
     const node = e.target as HTMLElement | null
-    if (node && node === active) commit(node)
+    if (node !== active || !node) return
+    if (formatBarContains(e.relatedTarget as Node | null)) return
+    commit(node)
   })
 }

@@ -63,6 +63,13 @@ type SectionBase = {
   title: string
   visible: boolean
   column?: ColumnKey
+  /** Start the section on a fresh page instead of flowing on after the previous one. */
+  pageBreak?: boolean
+  /**
+   * Never split an entry across two pages, and keep the heading with the first one; a
+   * section without entries is kept whole. Ignored when the block is taller than a page.
+   */
+  keepTogether?: boolean
 }
 
 export type SummarySection = SectionBase & {
@@ -132,20 +139,26 @@ export type EntrySection = LanguagesSection | DetailSection
 export type FontKey = 'serif' | 'sans' | 'mix'
 export type SizeKey = 's' | 'm' | 'l'
 export type SpacingKey = 'compact' | 'normal' | 'relaxed'
+/** A named preset, or a custom density multiplier. */
+export type SpacingValue = SpacingKey | number
 export type TemplateKey = 'classic' | 'split' | 'ledger' | 'plain' | 'latex' | 'compact'
 export type PageSizeKey = 'a4' | 'letter'
 export type MarginKey = 'narrow' | 'normal' | 'wide'
 /** A named preset, or a custom horizontal margin in PostScript points. */
 export type MarginValue = MarginKey | number
+/** Where the photo sits relative to the header text. */
+export type PhotoPosKey = 'right' | 'left' | 'center'
 
 export type Settings = {
   accent: string
   font: FontKey
   size: SizeKey
-  spacing: SpacingKey
+  spacing: SpacingValue
   template: TemplateKey
   pageSize: PageSizeKey
   margin: MarginValue
+  /** Ignored by the sidebar templates, which always centre the photo in the sidebar. */
+  photoPos: PhotoPosKey
   /** BCP 47 tag written to the PDF, so a screen reader picks the right voice. */
   lang: string
 }
@@ -161,6 +174,17 @@ export type Draft = {
   name: string
   updated: number
   data: Resume
+  /** The draft this one was tailored from, if it is a tailored variant. */
+  baseId?: Uid
+  /** Short label for the job this variant targets, e.g. "Acme — Senior FE". */
+  target?: string
+  /** Pasted job description, used to compute the keyword match in the Tailor drawer. */
+  jobText?: string
+  /**
+   * Set to a `SAMPLES` key while this draft holds a built-in example. Cycling replaces the
+   * data in place instead of littering the library, and Clear removes the draft outright.
+   */
+  sample?: string
 }
 
 /** Records a deletion so it survives a sync instead of being undone by another device. */

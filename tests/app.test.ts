@@ -100,6 +100,34 @@ describe('editing', () => {
     expect(app.getState().sections.length).toBeGreaterThan(1)
   })
 
+  it('toggles page flow per section and marks the break on the sheet', async () => {
+    const { app } = await boot()
+    const target = app.getState().sections[1]
+    const groups = document.querySelectorAll<HTMLElement>('[aria-label="Page flow"]')
+    const group = groups[1]
+    const [breakBtn, keepBtn] = [...(group?.querySelectorAll('button') ?? [])]
+
+    expect(breakBtn?.textContent).toBe('Start on a new page')
+    expect(keepBtn?.textContent).toBe('Keep entries whole')
+    expect(document.querySelector('#sheet .r-break-marker')).toBeNull()
+
+    breakBtn?.click()
+    expect(target?.pageBreak).toBe(true)
+    expect(
+      document.querySelector('#sheet .r-section.r-break-before .r-break-marker'),
+    ).not.toBeNull()
+
+    const keep = document.querySelectorAll<HTMLElement>('[aria-label="Page flow"]')[1]
+    keep?.querySelectorAll('button')[1]?.click()
+    expect(target?.keepTogether).toBe(true)
+    expect(document.querySelector('#sheet .r-section.r-keep')).not.toBeNull()
+
+    const again = document.querySelectorAll<HTMLElement>('[aria-label="Page flow"]')[1]
+    again?.querySelectorAll('button')[0]?.click()
+    expect(target?.pageBreak).toBeUndefined()
+    expect(document.querySelector('#sheet .r-break-marker')).toBeNull()
+  })
+
   it('duplicates a section with fresh ids', async () => {
     const { app } = await boot()
     const original = app.getState().sections[1]
@@ -271,6 +299,42 @@ describe('inline editing on the preview', () => {
     expect(before).not.toBe('Design Engineer')
   })
 
+  it('floats a format bar over a selection in a rich value and keeps the edit open while it is used', async () => {
+    const { app } = await boot()
+    const summary = document.querySelector<HTMLElement>('.r-summary')
+    if (!summary) throw new Error('no summary on the sheet')
+
+    summary.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }))
+    const bar = document.querySelector<HTMLElement>('.format-bar')
+    expect(bar?.hidden).toBe(true)
+
+    Range.prototype.getBoundingClientRect = () => new DOMRect(100, 200, 80, 16)
+    const range = document.createRange()
+    range.selectNodeContents(summary)
+    window.getSelection()?.removeAllRanges()
+    window.getSelection()?.addRange(range)
+    document.dispatchEvent(new Event('selectionchange'))
+    expect(bar?.hidden).toBe(false)
+
+    const bold = bar?.querySelector<HTMLButtonElement>('[aria-label^="Bold"]')
+    const exec = vi.fn(() => {
+      summary.innerHTML = `<b>${summary.innerHTML}</b>`
+      return true
+    })
+    document.execCommand = exec
+    bold?.click()
+    expect(exec).toHaveBeenCalledWith('bold', false, undefined)
+
+    summary.dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: bold }))
+    expect(summary.getAttribute('contenteditable')).toBe('true')
+
+    summary.dispatchEvent(new FocusEvent('focusout', { bubbles: true }))
+    expect(summary.getAttribute('contenteditable')).toBeNull()
+    expect(bar?.hidden).toBe(true)
+    const section = app.getState().sections[0]
+    expect(section && 'text' in section && section.text).toMatch(/^<b>.*<\/b>$/)
+  })
+
   it('records an inline edit in the undo history', async () => {
     const { app, history } = await boot()
     const name = document.querySelector<HTMLElement>('.r-name')
@@ -280,5 +344,25 @@ describe('inline editing on the preview', () => {
     expect(undone?.personal.name).not.toBe('Nina Kowalski')
     if (undone) app.replaceState(undone)
     expect(app.getState().personal.name).not.toBe('Nina Kowalski')
+  })
+})
+
+describe('mobile chrome metrics', () => {
+  it('publishes the measured app bar and view tab heights', async () => {
+    await boot()
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        observe(): void {}
+        disconnect(): void {}
+      },
+    )
+    const { wireMetrics } = await import('@/app/metrics')
+    wireMetrics()
+
+    const root = document.documentElement
+    expect(root.style.getPropertyValue('--appbar-h')).toMatch(/^\d+px$/)
+    expect(root.style.getPropertyValue('--tabs-h')).toMatch(/^\d+px$/)
+    vi.unstubAllGlobals()
   })
 })

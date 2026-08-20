@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { fileURLToPath, URL } from 'node:url'
 import { defineConfig, type Plugin } from 'vite'
 import { viteSingleFile } from 'vite-plugin-singlefile'
@@ -15,11 +16,33 @@ function shareRoute(): Plugin {
   }
 }
 
+/**
+ * Vite inlines small `<img>` sources but always emits `<link>` icons as files, which would
+ * leave the portable build with loose PNGs beside its one HTML file. This folds them in.
+ */
+function inlineHeadIcons(): Plugin {
+  return {
+    name: 'papertrail-inline-head-icons',
+    transformIndexHtml: {
+      order: 'pre',
+      handler(html) {
+        return html.replace(
+          /(<link rel="(?:icon|apple-touch-icon)"[^>]*href=")(\/src\/[^"]+\.png)(")/g,
+          (_, before, path, after) => {
+            const data = readFileSync(fileURLToPath(new URL(`.${path}`, import.meta.url)))
+            return `${before}data:image/png;base64,${data.toString('base64')}${after}`
+          },
+        )
+      },
+    },
+  }
+}
+
 export default defineConfig(({ mode }) => ({
   // The portable build is opened straight off disk; the hosted one is served from the
   // Worker root and has to keep working at /s/<token>, where relative paths would not.
   base: mode === 'singlefile' ? './' : '/',
-  plugins: mode === 'singlefile' ? [viteSingleFile()] : [shareRoute()],
+  plugins: mode === 'singlefile' ? [inlineHeadIcons(), viteSingleFile()] : [shareRoute()],
   // `public/` holds the share-link preview card, which only a server can be scraped from.
   publicDir: mode === 'singlefile' ? false : 'public',
   server: {

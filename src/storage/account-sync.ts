@@ -12,8 +12,16 @@ type Account = {
 
 type AccountState = 'pending' | 'signed-in' | 'signed-out'
 
+type Provider = 'google' | 'github'
+
+const providerNames: Record<Provider, string> = {
+  google: 'Google',
+  github: 'GitHub',
+}
+
 let account: Account | null = null
 let state: AccountState = 'pending'
+let providers: Provider[] = []
 let syncTimer: number | undefined
 const accountListeners = new Set<() => void>()
 
@@ -62,20 +70,44 @@ function renderAvatar(next: Account): void {
   node.appendChild(img)
 }
 
+function renderSignInMenu(): void {
+  const menu = byId('signInMenu')
+  clear(menu)
+  providers.forEach(provider => {
+    menu.appendChild(
+      el('button', {
+        class: 'account-menu-item',
+        type: 'button',
+        role: 'menuitem',
+        text: `Continue with ${providerNames[provider]}`,
+        onclick: () => beginSignIn(provider),
+      }),
+    )
+  })
+}
+
 function renderAccount(): void {
-  const chip = byId('accountChip')
+  const trigger = byId<HTMLButtonElement>('accountBtn')
+  const menu = byId('accountMenu')
   const signIn = byId<HTMLButtonElement>('signInBtn')
-  const signOutBtn = byId<HTMLButtonElement>('signOutBtn')
   const signedIn = account !== null
 
   byId('accountPending').hidden = state !== 'pending' || signedIn
-  signIn.hidden = state !== 'signed-out'
-  chip.hidden = !signedIn
-  signOutBtn.hidden = !signedIn
+  // No configured provider means the API is not reachable, so the button would only dead-end.
+  signIn.hidden = state !== 'signed-out' || providers.length === 0
+  if (signIn.hidden) byId('signInMenu').hidden = true
+  trigger.hidden = !signedIn
+
+  if (!signedIn) {
+    menu.hidden = true
+    trigger.setAttribute('aria-expanded', 'false')
+  }
 
   if (!account) return
-  chip.title = account.email
+  trigger.dataset.tip = account.name || account.email
+  trigger.setAttribute('aria-label', `Account: ${account.name || account.email}`)
   byId('accountName').textContent = account.name || account.email
+  byId('accountEmail').textContent = account.email
   renderAvatar(account)
 }
 
@@ -111,10 +143,10 @@ async function syncLibrary(library: Library): Promise<void> {
   if (!result) byId('saveState').textContent = 'Saved locally'
 }
 
-export function beginSignIn(): void {
+export function beginSignIn(provider: Provider): void {
   state = 'pending'
   renderAccount()
-  window.location.assign(apiUrl('/api/auth/google'))
+  window.location.assign(apiUrl(`/api/auth/${provider}`))
 }
 
 export async function signOut(): Promise<void> {
@@ -137,8 +169,19 @@ export function wireAccount(): void {
   renderAccount()
 }
 
+function knownProviders(value: unknown): Provider[] {
+  if (!Array.isArray(value)) return []
+  return value.filter((entry): entry is Provider => entry === 'google' || entry === 'github')
+}
+
 export async function initializeAccount(localLibrary: Library): Promise<Library | null> {
-  const result = await apiRequest<{ account: Account }>('/api/auth/me')
+  const [offered, result] = await Promise.all([
+    apiRequest<{ providers: unknown }>('/api/auth/providers'),
+    apiRequest<{ account: Account }>('/api/auth/me'),
+  ])
+  providers = knownProviders(offered?.providers)
+  renderSignInMenu()
+
   const next = result?.account ?? null
   setAccount(next, next ? 'signed-in' : 'signed-out')
   if (!next) return null

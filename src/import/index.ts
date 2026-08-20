@@ -29,3 +29,18 @@ export async function importDocx(buffer: ArrayBuffer): Promise<ImportResult> {
 
   return blocksToResume(blocks)
 }
+
+/**
+ * Reads the text of a PDF into a resume. A PDF only records where glyphs were painted, so
+ * lines, columns, bullets and headings are all inferred from geometry — the wording is
+ * reliable, everything above it is a guess the author has to check.
+ *
+ * The reader is a whole PDF parser and most sessions never import one, so it is pulled in
+ * only when someone actually picks a file.
+ */
+export async function importPdf(buffer: ArrayBuffer): Promise<ImportResult> {
+  const { readPdfText } = await import('./pdf/index')
+  const { blocks, warnings } = await readPdfText(buffer)
+  const result = blocksToResume(blocks)
+  return { ...result, warnings: [...warnings, ...result.warnings] }
+}

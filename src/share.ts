@@ -1,6 +1,7 @@
 import '@/styles/share.css'
 
 import { byId } from '@/ui/dom/el'
+import { COPY_PARAM } from '@/core/constants'
 import { migrate } from '@/core/state'
 import { renderPreview } from '@/ui/preview/render-preview'
 import { fileNameFor } from '@/pdf/photo'
@@ -56,6 +57,28 @@ function wireDownload(shared: SharedResume, state: Resume): void {
   })
 }
 
+/** Sends the reader to the editor, which asks for a sign-in and then adds the resume to their library. */
+function wireCopy(token: string): void {
+  const button = byId<HTMLButtonElement>('copyBtn')
+  button.hidden = false
+  button.addEventListener('click', () => {
+    window.location.assign(`/?${COPY_PARAM}=${encodeURIComponent(token)}`)
+  })
+}
+
+/** The page guides are pixel offsets derived from the sheet's width, so a rotation or a
+ *  window resize leaves them pointing at the wrong lines until the sheet is laid out again. */
+function wireReflow(state: Resume): void {
+  let timer: number | undefined
+  window.addEventListener('resize', () => {
+    if (timer) clearTimeout(timer)
+    timer = window.setTimeout(() => {
+      renderPreview(state)
+      stripEditAffordance()
+    }, 150)
+  })
+}
+
 async function show(): Promise<void> {
   const token = tokenFromLocation()
   if (!token) {
@@ -81,6 +104,8 @@ async function show(): Promise<void> {
   renderPreview(state)
   stripEditAffordance()
   wireDownload(shared, state)
+  wireCopy(token)
+  wireReflow(state)
 }
 
 void show().catch(() => fail('Could not load this resume.'))

@@ -1,4 +1,5 @@
 import { byId, el } from '@/ui/dom/el'
+import { IC, iconBtn } from '@/ui/dom/icons'
 import { isSignedIn } from '@/storage/account-sync'
 import {
   createShare,
@@ -128,18 +129,17 @@ export function shareAction(draftId: Uid): HTMLElement | null {
   if (!isSignedIn() || shareFor(draftId)) return null
   const busy = busyDraftId === draftId
 
-  const button = el('button', {
-    class: 'btn small',
-    text: busy ? 'Creating…' : 'Share',
-    disabled: busy,
-    onclick: () =>
+  return iconBtn(
+    IC.share,
+    busy ? 'Making a link…' : 'Share a link',
+    () =>
       void run(draftId, async () => {
         const created = await createShare(draftId)
         if (created) replaceShare(created)
         else failed('That link could not be made. Check your connection and try again.')
       }),
-  })
-  return button
+    { disabled: busy },
+  )
 }
 
 export function sharePanel(draftId: Uid, draftUpdated: number): HTMLElement | null {
@@ -155,7 +155,7 @@ export function sharePanel(draftId: Uid, draftUpdated: number): HTMLElement | nu
     // Only `busy` disables it. Staleness is a hint, not a gate: the drawer can be looking at an
     // `updated` from before the last edit, and re-snapshotting an unchanged draft costs nothing.
     disabled: busy,
-    title: stale(share, draftUpdated)
+    'data-tip': stale(share, draftUpdated)
       ? 'The draft changed since this link was made'
       : 'This link already shows the current version',
     onclick: () =>

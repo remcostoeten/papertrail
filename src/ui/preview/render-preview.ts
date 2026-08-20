@@ -1,4 +1,4 @@
-import { FONTS, SIZES, SPACING } from '@/core/constants'
+import { FONTS, SIZES, spacingScale } from '@/core/constants'
 import { styleOf } from '@/core/style'
 import type { PaintKey, Style } from '@/core/style'
 import { byId, el } from '@/ui/dom/el'
@@ -457,17 +457,27 @@ function sectionNode(sec: Section, state: Resume): HTMLElement {
     },
   })
 
-  return el('section', { class: 'r-section' }, [heading, body])
+  const flow = [sec.pageBreak ? 'r-break-before' : '', sec.keepTogether ? 'r-keep' : '']
+  const marker = sec.pageBreak
+    ? el('div', { class: 'r-break-marker', 'aria-hidden': 'true' }, [
+        el('span', { text: 'New page' }),
+      ])
+    : null
+  return el('section', { class: ['r-section', ...flow].filter(Boolean).join(' ') }, [
+    marker,
+    heading,
+    body,
+  ])
 }
 
-export function renderPreview(state: Resume): void {
-  const sheet = byId('sheet')
+/** Typesets a resume into any `.sheet` element — the live preview, a share page, or a thumbnail. */
+export function renderSheet(sheet: HTMLElement, state: Resume): void {
   const s = state.settings
   const style = styleOf(s.template)
   const fonts = FONTS[s.font] || FONTS.serif
   const geo = geometryOf(s)
 
-  const sp = SPACING[s.spacing] || 1
+  const sp = spacingScale(s.spacing)
   sheet.style.setProperty('--r-accent', s.accent)
   sheet.style.setProperty('--r-head', fonts.head)
   sheet.style.setProperty('--r-body', fonts.body)
@@ -562,6 +572,7 @@ export function renderPreview(state: Resume): void {
     if (contact) headText.appendChild(contact)
     if (p.photo) {
       header.classList.add('has-photo')
+      header.dataset.photo = state.settings.photoPos ?? 'right'
       header.appendChild(
         el('img', { class: 'r-photo', src: p.photo, alt: `Photograph of ${p.name || 'you'}` }),
       )
@@ -569,6 +580,9 @@ export function renderPreview(state: Resume): void {
     sheet.appendChild(header)
     visible.forEach(sec => sheet.appendChild(sectionNode(sec, state)))
   }
+}
 
+export function renderPreview(state: Resume): void {
+  renderSheet(byId('sheet'), state)
   measureFit(state)
 }

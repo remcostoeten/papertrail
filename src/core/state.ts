@@ -110,6 +110,7 @@ export function defaultResume(): Resume {
       template: 'classic',
       pageSize: 'a4',
       margin: 'normal',
+      photoPos: 'right',
       lang: 'en',
     },
   }
@@ -161,6 +162,7 @@ export function migrate(data: Resume): Resume {
   if (!data.settings.lang) data.settings.lang = 'en'
   if (!data.settings.pageSize) data.settings.pageSize = 'a4'
   if (!data.settings.margin) data.settings.margin = 'normal'
+  if (!data.settings.photoPos) data.settings.photoPos = 'right'
 
   const personal = data.personal as LegacyPersonal
   if (!personal.contacts) {

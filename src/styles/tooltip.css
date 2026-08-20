@@ -1,0 +1,102 @@
+/* ---------- Floating tooltips ---------- */
+.tip {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 220px;
+  padding: 5px 9px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.35;
+  white-space: nowrap;
+  box-shadow: var(--shadow);
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transform: scale(0.82) translate(var(--tip-x, 0), var(--tip-y, 0));
+  transform-origin: var(--tip-origin, 50% 100%);
+  transition:
+    opacity 0.11s ease,
+    transform 0.11s cubic-bezier(0.4, 0, 1, 1),
+    visibility 0s linear 0.11s;
+}
+.tip[data-side='top'] {
+  --tip-x: 0;
+  --tip-y: 4px;
+  --tip-origin: 50% 100%;
+}
+.tip[data-side='bottom'] {
+  --tip-x: 0;
+  --tip-y: -4px;
+  --tip-origin: 50% 0;
+}
+.tip[data-side='left'] {
+  --tip-x: 4px;
+  --tip-y: 0;
+  --tip-origin: 100% 50%;
+}
+.tip[data-side='right'] {
+  --tip-x: -4px;
+  --tip-y: 0;
+  --tip-origin: 0 50%;
+}
+.tip.on {
+  opacity: 1;
+  visibility: visible;
+  transform: scale(1) translate(0, 0);
+  transition:
+    opacity 0.12s ease,
+    transform 0.34s cubic-bezier(0.18, 1.5, 0.4, 1),
+    visibility 0s;
+}
+.tip.on.instant {
+  transition:
+    opacity 0.06s ease,
+    transform 0.18s cubic-bezier(0.2, 1.25, 0.4, 1),
+    visibility 0s;
+}
+.tip.measuring {
+  transform: none;
+  transition: none;
+}
+.tip-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tip-key {
+  flex: none;
+  padding: 1px 5px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: var(--panel-2);
+  color: var(--ink-soft);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+.tip-key[hidden] {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tip,
+  .tip.on,
+  .tip.on.instant {
+    transform: none;
+    transition:
+      opacity 0.1s ease,
+      visibility 0s;
+  }
+}
+@media print {
+  .tip {
+    display: none;
+  }
+}

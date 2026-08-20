@@ -79,6 +79,34 @@ function allBold(para: DocParagraph): boolean {
   return para.runs.length > 0 && para.runs.every(run => run.bold || !run.text.trim())
 }
 
+/**
+ * An entry title line: all bold, or a bold lead followed only by a date range — the way
+ * most Word resumes (and our own .docx export) set "Role<tab>2020 — 2022".
+ */
+function boldLead(para: DocParagraph): { role: string; dates: string } | null {
+  if (para.bullet || para.text.length >= 80) return null
+  if (allBold(para)) return { role: para.text, dates: '' }
+  let split = 0
+  while (split < para.runs.length) {
+    const run = para.runs[split]
+    if (!run || !(run.bold || !run.text.trim())) break
+    split += 1
+  }
+  if (!split) return null
+  const role = para.runs
+    .slice(0, split)
+    .map(run => run.text)
+    .join('')
+    .trim()
+  const dates = para.runs
+    .slice(split)
+    .map(run => run.text)
+    .join('')
+    .trim()
+  if (!role || !dates || dates.length >= 40 || !isDateish(dates)) return null
+  return { role, dates }
+}
+
 /** A short, unpunctuated, bold or styled line that introduces the blocks beneath it. */
 function isHeading(para: DocParagraph): boolean {
   if (para.bullet) return false
@@ -156,6 +184,14 @@ function contactsFrom(blocks: DocBlock[]): ContactField[] {
   return found.length ? found : [{ id: uid(), label: 'Email', value: '' }]
 }
 
+/** A line that only restates a detail already lifted into the header, such as "LinkedIn <url>". */
+function isContactEcho(text: string, contacts: ContactField[]): boolean {
+  const rest = contacts
+    .filter(field => field.value)
+    .reduce((acc, field) => acc.split(field.value).join(' ').split(field.label).join(' '), text)
+  return rest !== text && !/[a-z0-9]/i.test(rest)
+}
+
 /** A leading row of short, year-free labels reads as a header rather than data. */
 function headerRow(table: DocTable): string[] | null {
   const first = table.rows[0]
@@ -183,9 +219,24 @@ function toMatrixRows(rows: string[][], width: number): MatrixRow[] {
   })
 }
 
+/** A column blank from its header to its last row is grid scaffolding, not a column. */
+function filledColumns(header: string[] | null, rows: string[][], width: number): number[] {
+  const kept = Array.from({ length: width }, (_unused, i) => i).filter(
+    i => (header?.[i] ?? '') !== '' || rows.some(row => (row[i] ?? '') !== ''),
+  )
+  return kept.length >= 2 ? kept : Array.from({ length: width }, (_unused, i) => i)
+}
+
 function matrixSection(title: string, table: DocTable): Section {
-  const header = headerRow(table)
-  const rows = dataRows(table)
+  const full = headerRow(table)
+  const all = dataRows(table).filter(row => row.some(Boolean))
+  const kept = filledColumns(
+    full,
+    all,
+    Math.max(full?.length ?? 0, ...all.map(row => row.length), 2),
+  )
+  const header = full ? kept.map(i => full[i] ?? '') : null
+  const rows = all.map(row => kept.map(i => row[i] ?? ''))
   const width = Math.max(header?.length ?? 0, ...rows.map(row => row.length), 2)
   const columns: TableColumn[] = header
     ? Array.from({ length: width }, (_unused, i) => ({ id: uid(), label: header[i] ?? '' }))
@@ -340,15 +391,17 @@ function experienceSection(group: Group, warn: (message: string) => void): Secti
       last.end = dates.end
       return
     }
-    if (!block.bullet && allBold(block) && block.text.length < 80) {
+    const lead = boldLead(block)
+    if (lead) {
       flush()
+      const dates = lead.dates ? splitRange(lead.dates) : { start: '', end: '' }
       entries.push({
         id: uid(),
-        role: block.text,
+        role: lead.role,
         org: '',
         loc: '',
-        start: '',
-        end: '',
+        start: dates.start,
+        end: dates.end,
         desc: '',
       })
       return
@@ -366,9 +419,12 @@ function experienceSection(group: Group, warn: (message: string) => void): Secti
   }
 }
 
-/** The heading a table carries in its own first cell, when it has one. */
+/**
+ * The heading a table carries in its own first cell, when it has one. Only the leading
+ * cell counts: a label further along the header row names a column, not the table.
+ */
 function tableTitle(table: DocTable, fallback: string): string {
-  const first = headerRow(table)?.find(Boolean) ?? ''
+  const first = headerRow(table)?.[0] ?? ''
   return first && first.length < 40 ? first : fallback
 }
 
@@ -429,7 +485,8 @@ function groupBlocks(blocks: DocBlock[]): { intro: DocBlock[]; groups: Group[] }
   const groups: Group[] = []
 
   blocks.forEach(block => {
-    if (isParagraph(block) && isHeading(block)) {
+    const titleAtTop = isParagraph(block) && block.style === 'title' && !groups.length
+    if (isParagraph(block) && isHeading(block) && !titleAtTop) {
       groups.push({ title: block.text, kind: kindOf(block.text), blocks: [] })
       return
     }
@@ -448,6 +505,7 @@ export function blocksToResume(blocks: DocBlock[]): ImportResult {
   }
 
   const flat = blocks
+  const contacts = contactsFrom(flat)
   const { intro, groups } = groupBlocks(flat)
   const introParas = intro.filter(isParagraph)
 
@@ -465,7 +523,9 @@ export function blocksToResume(blocks: DocBlock[]): ImportResult {
   // Everything above the first heading is the name, the job title and — in most
   // templates — the profile paragraph, which would otherwise be thrown away.
   const consumed = new Set<DocBlock>(introParas.slice(0, title ? 2 : 1))
-  const lead = intro.filter(block => !consumed.has(block))
+  const lead = intro.filter(
+    block => !consumed.has(block) && !(isParagraph(block) && isContactEcho(block.text, contacts)),
+  )
   const leadSections = sectionOf({ title: 'Profile', kind: 'summary', blocks: lead }, warn).filter(
     section => section.type !== 'summary' || section.text,
   )
@@ -489,7 +549,7 @@ export function blocksToResume(blocks: DocBlock[]): ImportResult {
     personal: {
       name,
       title,
-      contacts: contactsFrom(flat),
+      contacts,
     },
     sections,
     settings: defaultResume().settings,

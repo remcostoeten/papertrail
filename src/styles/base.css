@@ -1,58 +1,76 @@
 :root {
-  --ground: #f5f4f1;
+  --ground: #fafafa;
   --panel: #ffffff;
-  --panel-2: #edece8;
-  --ink: #1c1b1a;
-  --ink-soft: #5c5a55;
-  --line: #dddbd5;
-  --accent: #0e7569;
+  --panel-2: #f2f2f2;
+  --ink: #171717;
+  --ink-soft: #666666;
+  --line: #eaeaea;
+  --accent: #000000;
   --accent-ink: #ffffff;
-  --danger: #b4372f;
-  --fit-ok-fg: #14634f;
-  --fit-ok-bg: #e0efea;
-  --fit-warn-fg: #8a5a19;
-  --fit-warn-bg: #f4e8d2;
-  --shadow: 0 1px 2px rgba(28, 27, 26, 0.06), 0 6px 24px rgba(28, 27, 26, 0.07);
+  --ring: rgba(0, 0, 0, 0.36);
+  --danger: #ee0000;
+  --fit-ok-fg: #0f6d3a;
+  --fit-ok-bg: #e8f5ec;
+  --fit-warn-fg: #8a5a00;
+  --fit-warn-bg: #fff6e0;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 6px 24px rgba(0, 0, 0, 0.06);
+  --scroll-thumb: rgba(0, 0, 0, 0.16);
+  --scroll-thumb-hover: rgba(0, 0, 0, 0.3);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    --ground: #191817;
-    --panel: #232220;
-    --panel-2: #2c2b28;
-    --ink: #eceae6;
-    --ink-soft: #a3a09a;
-    --line: #3a3835;
-    --accent: #3bb3a4;
-    --accent-ink: #10201d;
-    --fit-ok-fg: #7fd4c4;
-    --fit-ok-bg: #1d342f;
-    --fit-warn-fg: #d9b570;
-    --fit-warn-bg: #372e1e;
-    --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 6px 24px rgba(0, 0, 0, 0.35);
+    --ground: #000000;
+    --panel: #0a0a0a;
+    --panel-2: #171717;
+    --ink: #ededed;
+    --ink-soft: #a1a1a1;
+    --line: #2a2a2a;
+    --accent: #ffffff;
+    --accent-ink: #000000;
+    --ring: rgba(255, 255, 255, 0.34);
+    --danger: #ff6166;
+    --fit-ok-fg: #62c073;
+    --fit-ok-bg: #0f2a17;
+    --fit-warn-fg: #f5b942;
+    --fit-warn-bg: #2b2004;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 6px 24px rgba(0, 0, 0, 0.6);
+    --scroll-thumb: rgba(255, 255, 255, 0.16);
+    --scroll-thumb-hover: rgba(255, 255, 255, 0.3);
   }
 }
 :root[data-theme='dark'] {
-  --ground: #191817;
-  --panel: #232220;
-  --panel-2: #2c2b28;
-  --ink: #eceae6;
-  --ink-soft: #a3a09a;
-  --line: #3a3835;
-  --accent: #3bb3a4;
-  --accent-ink: #10201d;
-  --fit-ok-fg: #7fd4c4;
-  --fit-ok-bg: #1d342f;
-  --fit-warn-fg: #d9b570;
-  --fit-warn-bg: #372e1e;
-  --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 6px 24px rgba(0, 0, 0, 0.35);
+  --ground: #000000;
+  --panel: #0a0a0a;
+  --panel-2: #171717;
+  --ink: #ededed;
+  --ink-soft: #a1a1a1;
+  --line: #2a2a2a;
+  --accent: #ffffff;
+  --accent-ink: #000000;
+  --ring: rgba(255, 255, 255, 0.34);
+  --danger: #ff6166;
+  --fit-ok-fg: #62c073;
+  --fit-ok-bg: #0f2a17;
+  --fit-warn-fg: #f5b942;
+  --fit-warn-bg: #2b2004;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 6px 24px rgba(0, 0, 0, 0.6);
+  --scroll-thumb: rgba(255, 255, 255, 0.16);
+  --scroll-thumb-hover: rgba(255, 255, 255, 0.3);
 }
 
 * {
   box-sizing: border-box;
 }
+[hidden] {
+  display: none !important;
+}
 html,
 body {
   margin: 0;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 body {
   background: var(--ground);
@@ -77,6 +95,43 @@ select {
   color: var(--ink);
 }
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 1.5px solid var(--ring);
   outline-offset: 2px;
+}
+
+/* Safari zooms the whole page when a control smaller than 16px takes focus, which leaves
+   the sticky chrome misaligned and needs a manual pinch to undo. */
+@media (pointer: coarse) {
+  input,
+  textarea,
+  select,
+  .rich-box {
+    font-size: max(16px, 1em);
+  }
+}
+
+::-webkit-scrollbar {
+  width: 11px;
+  height: 11px;
+}
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  border: 3px solid transparent;
+  border-radius: 99px;
+  background-color: var(--scroll-thumb);
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background-color: var(--scroll-thumb-hover);
+}
+/* Chrome honours the standard properties over ::-webkit-scrollbar, and they cannot
+   draw the inset thumb, so they are left to the engines without the pseudo-element. */
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--scroll-thumb) transparent;
+  }
 }

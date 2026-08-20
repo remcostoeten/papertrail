@@ -180,7 +180,7 @@
     padding: 8px 12px;
     overflow-x: auto;
     position: sticky;
-    top: 105px;
+    top: var(--chrome-h);
     z-index: 15;
   }
   .nav-head,
@@ -215,9 +215,14 @@
     border-color: var(--accent);
   }
   .card {
-    scroll-margin-top: 160px;
+    scroll-margin-top: calc(var(--chrome-h) + 58px);
   }
   body[data-view='preview'] .section-nav {
     display: none;
+  }
+}
+@media (max-width: 640px) {
+  .nav-item .nav-link {
+    padding: 8px 12px;
   }
 }

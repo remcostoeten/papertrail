@@ -58,7 +58,7 @@ function navRow(
     },
     [
       el('span', { class: 'nav-icon' }, [icon(iconPath)]),
-      el('span', { class: 'nav-label', text: label, title: label }),
+      el('span', { class: 'nav-label', text: label, title: label, 'data-tip-off': '' }),
       opts.count ? el('span', { class: 'nav-count', text: opts.count }) : null,
     ],
   )

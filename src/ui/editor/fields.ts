@@ -87,7 +87,7 @@ export function richField(
   function cmd(label: string, html: string, command: string, arg?: string): HTMLButtonElement {
     return el('button', {
       type: 'button',
-      title: label,
+      'data-tip': label,
       'aria-label': label,
       html,
       onmousedown: (e: Event) => e.preventDefault(),
@@ -139,7 +139,7 @@ export function richField(
 
   const linkBtn = el('button', {
     type: 'button',
-    title: 'Link selected text',
+    'data-tip': 'Link selected text',
     'aria-label': 'Link selected text',
     html: '&#128279;',
     onmousedown: (e: Event) => e.preventDefault(),
@@ -166,9 +166,9 @@ export function richField(
   return el('div', { class: 'field' }, [
     el('label', { text: labelText }),
     el('div', { class: 'rich-toolbar' }, [
-      cmd('Bold', 'B', 'bold'),
-      cmd('Italic', '<i>I</i>', 'italic'),
-      cmd('Underline', '<u>U</u>', 'underline'),
+      cmd('Bold (Ctrl+B)', 'B', 'bold'),
+      cmd('Italic (Ctrl+I)', '<i>I</i>', 'italic'),
+      cmd('Underline (Ctrl+U)', '<u>U</u>', 'underline'),
       cmd('Bullet list', '&bull;&mdash;', 'insertUnorderedList'),
       cmd('Numbered list', '1.', 'insertOrderedList'),
       linkBtn,

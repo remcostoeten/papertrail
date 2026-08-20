@@ -5,50 +5,181 @@
   z-index: 30;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   padding: 10px 20px;
   background: var(--panel);
   border-bottom: 1px solid var(--line);
   flex-wrap: wrap;
 }
+/* Transparent on a wide screen so the bar stays one flat flex row; on a narrow one it
+   becomes the second row, which is why the actions are grouped in the markup at all. */
+.appbar-actions {
+  display: contents;
+}
+.appbar-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.appbar-sep {
+  width: 1px;
+  height: 20px;
+  background: var(--line);
+}
 .brand {
   display: flex;
-  align-items: baseline;
-  gap: 10px;
+  align-items: center;
+  gap: 8px;
   margin-right: auto;
   min-width: 0;
 }
+.brand-mark {
+  display: block;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+}
 .brand strong {
-  font-size: 16px;
-  font-weight: 700;
-  letter-spacing: -0.01em;
+  font-size: 15px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+.brand-sep {
+  flex: none;
+  width: 1px;
+  height: 16px;
+  background: var(--line);
+  transform: rotate(18deg);
 }
 .brand .draft-name {
-  font-size: 12px;
-  color: var(--ink-soft);
+  font-size: 13px;
+  color: var(--ink);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  max-width: 180px;
+  max-width: 200px;
+}
+.brand:has(.draft-name:empty) .brand-sep,
+.brand .draft-name:empty {
+  display: none;
 }
 .save-state {
-  font-size: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  padding: 3px 9px 3px 7px;
+  border-radius: 999px;
+  background: var(--panel-2);
+  font-size: 11px;
+  font-weight: 500;
   color: var(--ink-soft);
 }
-.account,
-.account-chip {
+.save-state::before {
+  content: '';
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.7;
+}
+.save-state:empty {
+  display: none;
+}
+.account {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 8px;
   min-width: 0;
 }
-.account-name {
-  font-size: 12px;
+.account-btn {
+  display: grid;
+  place-items: center;
+  padding: 2px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+}
+.account-btn:hover .avatar,
+.account-btn[aria-expanded='true'] .avatar {
+  border-color: var(--accent);
+}
+.appbar-menu {
+  position: relative;
+  display: inline-flex;
+}
+.btn-caret {
+  opacity: 0.6;
+  margin-left: -2px;
+}
+.account-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  min-width: 200px;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+  box-shadow: var(--shadow);
+  z-index: 40;
+}
+.account-menu.start {
+  right: auto;
+  left: 0;
+  min-width: 240px;
+}
+.account-menu-head {
+  display: grid;
+  gap: 2px;
+  padding: 8px 10px 10px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 6px;
+}
+.account-menu-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  padding: 8px 10px;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  text-align: left;
+  font-size: 13px;
+  font-weight: 600;
+}
+.account-menu-item:hover {
+  background: var(--panel-2);
+}
+.account-menu-hint {
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 500;
   color: var(--ink-soft);
-  max-width: 160px;
+}
+.account-menu-sep {
+  height: 1px;
+  margin: 6px 4px;
+  background: var(--line);
+}
+.account-name,
+.account-email {
+  max-width: 220px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+.account-name {
+  font-size: 13px;
+  font-weight: 600;
+}
+.account-email {
+  font-size: 12px;
+  color: var(--ink-soft);
 }
 .avatar,
 .account-pending {
@@ -152,4 +283,40 @@
   border-top-left-radius: 0;
   border-bottom-left-radius: 0;
   margin-left: -1px;
+}
+
+@media (max-width: 640px) {
+  .appbar {
+    gap: 8px;
+    padding: 8px 12px;
+  }
+  .appbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    order: 1;
+    flex-basis: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+  .appbar-actions::-webkit-scrollbar {
+    display: none;
+  }
+  .appbar-actions > * {
+    flex: none;
+  }
+  .appbar-actions #pdfBtn {
+    margin-left: auto;
+  }
+  .brand strong {
+    font-size: 15px;
+  }
+  .brand .draft-name {
+    max-width: 34vw;
+  }
+  .account-menu {
+    right: -4px;
+    min-width: 220px;
+  }
 }
