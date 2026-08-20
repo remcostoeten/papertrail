@@ -1,0 +1,32 @@
+import { apiRequest, apiUrl } from '@/storage/api'
+import type { Share, Uid } from '@/core/types'
+
+/** Absolute, because this string is meant to be pasted into a mail rather than clicked here. */
+export function shareUrl(token: string): string {
+  return new URL(apiUrl(`/s/${token}`), window.location.origin).toString()
+}
+
+export async function listShares(): Promise<Share[]> {
+  const result = await apiRequest<{ shares: Share[] }>('/api/shares')
+  return result?.shares ?? []
+}
+
+export async function createShare(draftId: Uid): Promise<Share | null> {
+  const result = await apiRequest<{ share: Share }>('/api/shares', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ draftId }),
+  })
+  return result?.share ?? null
+}
+
+export async function refreshShare(token: string): Promise<boolean> {
+  const result = await apiRequest<{ updated: number }>(`/api/shares/${token}/refresh`, {
+    method: 'POST',
+  })
+  return result !== null
+}
+
+export async function revokeShare(token: string): Promise<void> {
+  await apiRequest(`/api/shares/${token}`, { method: 'DELETE' })
+}

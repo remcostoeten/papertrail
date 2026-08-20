@@ -1,5 +1,6 @@
 import {
   draft as currentDraft,
+  deleteDraft,
   library,
   persist,
   switchDraft as setCurrentDraft,
@@ -8,6 +9,7 @@ import { byId, el } from '@/ui/dom/el'
 import { refreshAll } from '@/app/refresh'
 import { uid } from '@/shared/uid'
 import { blankResume, defaultResume, migrate } from '@/core/state'
+import { setShareRedraw, shareAction, sharePanel } from './share-panel'
 import { importDocx } from '@/import/index'
 import { noop } from '@/shared/noop'
 import type { Draft, Resume } from '@/core/types'
@@ -78,7 +80,7 @@ export function renderLibrary(): void {
                 return
               }
               deletingId = null
-              library.drafts = library.drafts.filter(d => d.id !== entry.id)
+              deleteDraft(entry.id)
               const first = library.drafts[0]
               if (isCurrent && first) {
                 switchDraft(first.id)
@@ -90,6 +92,9 @@ export function renderLibrary(): void {
           }),
         )
       }
+
+      const startShare = shareAction(entry.id)
+      if (startShare) actions.appendChild(startShare)
 
       libList.appendChild(
         el('div', { class: `lib-item${isCurrent ? ' current' : ''}` }, [
@@ -104,6 +109,7 @@ export function renderLibrary(): void {
           ]),
           isCurrent ? el('span', { class: 'current-tag', text: 'Currently editing' }) : null,
           actions,
+          sharePanel(entry.id, entry.updated),
         ]),
       )
     })
@@ -213,9 +219,14 @@ async function handleDocxImport(file: File): Promise<void> {
 }
 
 export function wireLibrary(): void {
+  setShareRedraw(renderLibrary)
   const draftNameInput = byId<HTMLInputElement>('draftNameInput')
   const draftNameLabel = byId('draftNameLabel')
   const libList = byId('libList')
+
+  // Edits elsewhere only call persist(), so the list would still show the timestamps and
+  // share state it was last drawn with. Redraw as the drawer opens.
+  byId('libraryBtn').addEventListener('click', () => renderLibrary())
 
   draftNameInput.addEventListener('input', e => {
     const value = (e.target as HTMLInputElement).value

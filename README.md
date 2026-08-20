@@ -27,6 +27,10 @@ Papertrail stays usable without an account. Signing in with Google synchronizes 
 draft library to D1; local and cloud drafts are merged by their `updated` timestamp, so a
 local guest draft is never discarded merely by signing in.
 
+Deleting a draft writes a tombstone rather than dropping the row, and the server never treats a
+draft's absence from an upload as a deletion. Without that, a device that still had the draft
+would re-upload it on its next sync and undo the delete.
+
 The Cloudflare Worker in `worker/` serves the built app, runs the Google OAuth callback, stores
 server-side sessions in D1, and exposes the authenticated draft API. Create a Google OAuth web
 client with `https://your-domain/api/auth/callback` as its authorized redirect URI, then set the
@@ -46,15 +50,33 @@ wrangler d1 migrations apply papertrail --remote --config worker/wrangler.jsonc
 pnpm build:worker
 ```
 
+## Share links
+
+A signed-in user can hand any draft a link at `/s/<token>`, from the **Share** button in the
+drafts drawer. The token is 22 random characters and is the whole credential: anyone holding the
+link can read the resume and download its PDF, and nobody else can. Pages are served
+`noindex, nofollow` and `no-store`.
+
+A link is a **snapshot**, not a live view. Sharing copies the resume as it stands, so later edits
+do not change what a recruiter opened last week; **Update to current version** re-snapshots
+against the same URL when you do want that. Links do not expire — they are turned off explicitly,
+which avoids the failure where a link mailed last month quietly stops working. The drawer shows
+how often each link was opened and when it was last read.
+
+The viewer is a second entry point (`share.html` → `src/share.ts`) that reuses `renderPreview`
+and `renderPdf` without loading the editor or the draft store.
+
 ## Layout
 
 ```
 src/
   main.ts          bootstrap
+  share.ts         bootstrap for the read-only /s/<token> viewer
   core/            the domain model, no DOM anywhere
     types.ts       discriminated unions + narrowing guards
     constants.ts   accents, fonts, sizes, templates
     state.ts       defaults, blank, schema migration
+    merge.ts       library merge + deletion tombstones
     history.ts     undo/redo over resume snapshots
   app/             application wiring
     store.ts       live resume state + persistence
@@ -70,10 +92,10 @@ src/
   pdf/             the PDF writer
   font/            TrueType parser, subsetter, WOFF reader
   shared/          uid, noop, HTML sanitizer, column rules
-  storage/         DraftStore interface, localStorage + account sync
+  storage/         DraftStore interface, localStorage, account sync, share API
   assets/fonts/    the vendored subsetted faces, checked in
   styles/          CSS, one file per concern
-worker/            Cloudflare Worker + D1 schema for account sync
+worker/            Cloudflare Worker + D1 schema for account sync and share links
 ```
 
 ## Fonts

@@ -1,0 +1,38 @@
+import { buildPdfDoc } from './build-doc'
+import { fetchFontBytes } from './font-assets'
+import { createFontSet, familiesFor, loadFamilies } from './fonts'
+import { loadPhoto } from './photo'
+import { serializePdf } from './serialize'
+import type { PdfMeta } from './serialize'
+import type { Resume } from '@/core/types'
+
+function metaFor(state: Resume, name: string): PdfMeta {
+  return {
+    title: `${state.personal.name || name} — ${state.personal.title || 'Resume'}`.trim(),
+    author: state.personal.name || name,
+    subject: state.personal.title || 'Resume',
+    lang: state.settings.lang || 'en',
+    now: Math.floor(Date.now() / 1000),
+  }
+}
+
+/** Builds the PDF bytes for a resume, loading whichever font families it needs. */
+export async function renderPdf(state: Resume, name: string): Promise<Uint8Array> {
+  await loadFamilies(familiesFor(state.settings.font), fetchFontBytes)
+  const photo = await loadPhoto(state.personal.photo)
+  const fonts = createFontSet()
+  const doc = buildPdfDoc(state, photo, fonts)
+  return serializePdf(doc, photo, metaFor(state, name))
+}
+
+export function downloadPdf(bytes: Uint8Array, filename: string): void {
+  const blob = new Blob([bytes as BlobPart], { type: 'application/pdf' })
+  const url = URL.createObjectURL(blob)
+  const link = document.createElement('a')
+  link.href = url
+  link.download = filename
+  document.body.appendChild(link)
+  link.click()
+  link.remove()
+  setTimeout(() => URL.revokeObjectURL(url), 5000)
+}

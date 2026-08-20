@@ -47,9 +47,26 @@ type LibraryDraft = {
   data: unknown
 }
 
+type Tombstone = {
+  id: string
+  at: number
+}
+
 type Library = {
   currentId: string
   drafts: LibraryDraft[]
+  deleted?: Tombstone[]
+}
+
+type ShareRow = {
+  created_at: number
+  draft_id: string
+  last_viewed_at: number | null
+  name: string
+  note: string | null
+  token: string
+  updated_at: number
+  views: number
 }
 
 type UserRow = {
@@ -61,12 +78,16 @@ type UserRow = {
 
 type DraftRow = {
   data: string
+  deleted_at: number | null
   id: string
   name: string
   updated_at: number
 }
 
 const sessionLifetime = 30 * 24 * 60 * 60 * 1000
+const tombstoneLifetime = 90 * 24 * 60 * 60 * 1000
+const shareLimit = 20
+const tokenAlphabet = 'abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789'
 const textEncoder = new TextEncoder()
 
 function json(data: unknown, init?: ResponseInit): Response {
@@ -201,10 +222,24 @@ function isSameOrigin(request: Request, env: Env): boolean {
   return !origin || origin === env.APP_ORIGIN
 }
 
+function isTombstones(value: unknown): value is Tombstone[] {
+  if (value === undefined) return true
+  if (!Array.isArray(value)) return false
+  return value.every(stone => {
+    const tombstone = stone as Tombstone
+    return (
+      typeof tombstone?.id === 'string' &&
+      typeof tombstone.at === 'number' &&
+      Number.isFinite(tombstone.at)
+    )
+  })
+}
+
 function isLibrary(value: unknown): value is Library {
   if (!value || typeof value !== 'object') return false
   const library = value as Library
   if (typeof library.currentId !== 'string' || !Array.isArray(library.drafts)) return false
+  if (!isTombstones(library.deleted)) return false
   return library.drafts.every(draft => {
     return (
       typeof draft.id === 'string' &&
@@ -225,51 +260,234 @@ function libraryFromPayload(value: unknown): Library | null {
 
 async function readLibrary(userId: string, env: Env): Promise<Library> {
   const [draftResult, state] = await env.DB.batch([
-    env.DB.prepare('SELECT id, name, updated_at, data FROM drafts WHERE user_id = ?').bind(userId),
+    env.DB.prepare(
+      'SELECT id, name, updated_at, data, deleted_at FROM drafts WHERE user_id = ?',
+    ).bind(userId),
     env.DB.prepare('SELECT current_draft_id FROM library_state WHERE user_id = ?').bind(userId),
   ])
   const rows = (draftResult?.results ?? []) as DraftRow[]
   const current = state?.results[0] as { current_draft_id?: string } | undefined
+  const live = rows.filter(row => row.deleted_at === null)
   return {
     currentId: current?.current_draft_id ?? '',
-    drafts: rows.map(row => ({
+    drafts: live.map(row => ({
       id: row.id,
       name: row.name,
       updated: row.updated_at,
       data: JSON.parse(row.data) as unknown,
     })),
+    deleted: rows
+      .filter(row => row.deleted_at !== null)
+      .map(row => ({ id: row.id, at: row.deleted_at as number })),
   }
 }
 
+/**
+ * Drafts are never removed by absence: a client only ever knows about its own library, so
+ * a missing id means "not on this device", not "deleted". Only an explicit tombstone deletes.
+ */
 async function saveLibrary(userId: string, library: Library, env: Env): Promise<void> {
-  const existing = await env.DB.prepare('SELECT id FROM drafts WHERE user_id = ?')
-    .bind(userId)
-    .all<{ id: string }>()
-  const incoming = new Set(library.drafts.map(draft => draft.id))
-  const statements: D1PreparedStatement[] = library.drafts.map(draft => {
-    return env.DB.prepare(
-      `INSERT INTO drafts (user_id, id, name, updated_at, data)
-         VALUES (?, ?, ?, ?, ?)
-         ON CONFLICT(user_id, id) DO UPDATE SET
-           name = excluded.name,
-           updated_at = excluded.updated_at,
-           data = excluded.data`,
-    ).bind(userId, draft.id, draft.name, draft.updated, JSON.stringify(draft.data))
+  const now = Date.now()
+  const graves = new Map<string, number>()
+  ;(library.deleted ?? []).forEach(stone => {
+    const seen = graves.get(stone.id)
+    if (seen === undefined || stone.at > seen) graves.set(stone.id, stone.at)
   })
+
+  const statements: D1PreparedStatement[] = []
+  library.drafts.forEach(draft => {
+    const buried = graves.get(draft.id)
+    if (buried !== undefined && buried >= draft.updated) return
+    statements.push(
+      env.DB.prepare(
+        `INSERT INTO drafts (user_id, id, name, updated_at, data, deleted_at)
+           VALUES (?, ?, ?, ?, ?, NULL)
+           ON CONFLICT(user_id, id) DO UPDATE SET
+             name = excluded.name,
+             updated_at = excluded.updated_at,
+             data = excluded.data,
+             deleted_at = NULL
+           WHERE excluded.updated_at >= drafts.updated_at`,
+      ).bind(userId, draft.id, draft.name, draft.updated, JSON.stringify(draft.data)),
+    )
+  })
+
+  graves.forEach((at, id) => {
+    if (now - at >= tombstoneLifetime) return
+    statements.push(
+      env.DB.prepare(
+        `INSERT INTO drafts (user_id, id, name, updated_at, data, deleted_at)
+           VALUES (?, ?, '', ?, '{}', ?)
+           ON CONFLICT(user_id, id) DO UPDATE SET
+             name = '',
+             data = '{}',
+             updated_at = excluded.updated_at,
+             deleted_at = excluded.deleted_at
+           WHERE excluded.deleted_at >= drafts.updated_at`,
+      ).bind(userId, id, at, at),
+    )
+  })
+
+  // A dangling pointer is harmless: the client falls back to its first draft when it cannot
+  // resolve this id, so it stays a hint rather than something worth guarding here.
   statements.push(
     env.DB.prepare(
       `INSERT INTO library_state (user_id, current_draft_id) VALUES (?, ?)
          ON CONFLICT(user_id) DO UPDATE SET current_draft_id = excluded.current_draft_id`,
     ).bind(userId, library.currentId),
+    env.DB.prepare('DELETE FROM drafts WHERE user_id = ? AND deleted_at < ?').bind(
+      userId,
+      now - tombstoneLifetime,
+    ),
   )
-  existing.results.forEach(row => {
-    if (!incoming.has(row.id)) {
-      statements.push(
-        env.DB.prepare('DELETE FROM drafts WHERE user_id = ? AND id = ?').bind(userId, row.id),
-      )
-    }
-  })
   await env.DB.batch(statements)
+}
+
+function shareToken(): string {
+  const raw = crypto.getRandomValues(new Uint8Array(22))
+  return Array.from(raw, byte => tokenAlphabet[byte % tokenAlphabet.length]).join('')
+}
+
+function shareView(row: ShareRow): unknown {
+  return {
+    token: row.token,
+    draftId: row.draft_id,
+    name: row.name,
+    note: row.note ?? '',
+    created: row.created_at,
+    updated: row.updated_at,
+    views: row.views,
+    lastViewed: row.last_viewed_at,
+  }
+}
+
+async function listShares(userId: string, env: Env): Promise<Response> {
+  const rows = await env.DB.prepare(
+    `SELECT token, draft_id, name, note, created_at, updated_at, views, last_viewed_at
+       FROM shares WHERE user_id = ? AND revoked_at IS NULL
+       ORDER BY created_at DESC`,
+  )
+    .bind(userId)
+    .all<ShareRow>()
+  return json({ shares: rows.results.map(shareView) })
+}
+
+async function liveDraft(userId: string, draftId: string, env: Env): Promise<DraftRow | null> {
+  const row = await env.DB.prepare(
+    `SELECT id, name, updated_at, data, deleted_at FROM drafts
+       WHERE user_id = ? AND id = ? AND deleted_at IS NULL`,
+  )
+    .bind(userId, draftId)
+    .first<DraftRow>()
+  return row ?? null
+}
+
+async function createShare(request: Request, userId: string, env: Env): Promise<Response> {
+  const payload = await request.json<{ draftId?: unknown; note?: unknown }>()
+  const draftId = typeof payload?.draftId === 'string' ? payload.draftId : ''
+  const note = typeof payload?.note === 'string' ? payload.note.slice(0, 200) : ''
+  if (!draftId) return json({ error: 'Missing draftId' }, { status: 400 })
+
+  // One live link per draft: sharing a draft twice should hand back the URL already in circulation.
+  const existing = await env.DB.prepare(
+    `SELECT token, draft_id, name, note, created_at, updated_at, views, last_viewed_at
+       FROM shares WHERE user_id = ? AND draft_id = ? AND revoked_at IS NULL
+       ORDER BY created_at DESC LIMIT 1`,
+  )
+    .bind(userId, draftId)
+    .first<ShareRow>()
+  if (existing) return json({ share: shareView(existing) })
+
+  const active = await env.DB.prepare(
+    'SELECT COUNT(*) AS total FROM shares WHERE user_id = ? AND revoked_at IS NULL',
+  )
+    .bind(userId)
+    .first<{ total: number }>()
+  if ((active?.total ?? 0) >= shareLimit) {
+    return json({ error: 'Too many active links' }, { status: 409 })
+  }
+
+  const draft = await liveDraft(userId, draftId, env)
+  if (!draft) return json({ error: 'No such draft' }, { status: 404 })
+
+  const now = Date.now()
+  const token = shareToken()
+  await env.DB.prepare(
+    `INSERT INTO shares (token, user_id, draft_id, name, note, data, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+  )
+    .bind(token, userId, draftId, draft.name, note, draft.data, now, now)
+    .run()
+
+  return json({
+    share: shareView({
+      token,
+      draft_id: draftId,
+      name: draft.name,
+      note,
+      created_at: now,
+      updated_at: now,
+      views: 0,
+      last_viewed_at: null,
+    }),
+  })
+}
+
+/** Re-snapshots the link against the draft as it stands now, keeping the URL people already have. */
+async function refreshShare(token: string, userId: string, env: Env): Promise<Response> {
+  const share = await env.DB.prepare(
+    'SELECT draft_id FROM shares WHERE token = ? AND user_id = ? AND revoked_at IS NULL',
+  )
+    .bind(token, userId)
+    .first<{ draft_id: string }>()
+  if (!share) return json({ error: 'No such link' }, { status: 404 })
+
+  const draft = await liveDraft(userId, share.draft_id, env)
+  if (!draft) return json({ error: 'No such draft' }, { status: 404 })
+
+  const now = Date.now()
+  await env.DB.prepare('UPDATE shares SET name = ?, data = ?, updated_at = ? WHERE token = ?')
+    .bind(draft.name, draft.data, now, token)
+    .run()
+  return json({ updated: now })
+}
+
+async function revokeShare(token: string, userId: string, env: Env): Promise<Response> {
+  await env.DB.prepare(
+    'UPDATE shares SET revoked_at = ? WHERE token = ? AND user_id = ? AND revoked_at IS NULL',
+  )
+    .bind(Date.now(), token, userId)
+    .run()
+  return new Response(null, { status: 204 })
+}
+
+type PublicShare = {
+  data: string
+  expires_at: number | null
+  name: string
+  updated_at: number
+}
+
+async function publicShare(token: string, env: Env): Promise<PublicShare | null> {
+  if (!/^[0-9A-Za-z]{16,40}$/.test(token)) return null
+  const row = await env.DB.prepare(
+    `SELECT name, data, updated_at, expires_at FROM shares
+       WHERE token = ? AND revoked_at IS NULL`,
+  )
+    .bind(token)
+    .first<PublicShare>()
+  if (!row) return null
+  if (row.expires_at !== null && row.expires_at <= Date.now()) return null
+  return row
+}
+
+function countView(token: string, env: Env, ctx: ExecutionContext): void {
+  ctx.waitUntil(
+    env.DB.prepare('UPDATE shares SET views = views + 1, last_viewed_at = ? WHERE token = ?')
+      .bind(Date.now(), token)
+      .run()
+      .then(() => undefined),
+  )
 }
 
 function startGoogleAuth(request: Request, env: Env): Response {
@@ -354,7 +572,7 @@ async function finishGoogleAuth(request: Request, env: Env): Promise<Response> {
   ])
 }
 
-async function handleApi(request: Request, env: Env): Promise<Response> {
+async function handleApi(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
   const url = new URL(request.url)
   if (url.pathname === '/api/auth/google' && request.method === 'GET')
     return startGoogleAuth(request, env)
@@ -368,6 +586,19 @@ async function handleApi(request: Request, env: Env): Promise<Response> {
       status: 204,
       headers: { 'set-cookie': cookie('papertrail_session', '', request, { maxAge: 0 }) },
     })
+  }
+
+  // Public on purpose: an unguessable token is the whole credential. Everything below the
+  // session check needs a signed-in user, so a shared link has to be answered here.
+  const publicToken = /^\/api\/shared\/([^/]+)$/.exec(url.pathname)?.[1]
+  if (publicToken && request.method === 'GET') {
+    const share = await publicShare(publicToken, env)
+    if (!share) return json({ error: 'Not found' }, { status: 404 })
+    countView(publicToken, env, ctx)
+    return json(
+      { name: share.name, updated: share.updated_at, data: JSON.parse(share.data) as unknown },
+      { headers: { 'cache-control': 'private, no-store', 'x-robots-tag': 'noindex, nofollow' } },
+    )
   }
 
   const session = await sessionFor(request, env)
@@ -385,13 +616,77 @@ async function handleApi(request: Request, env: Env): Promise<Response> {
     await saveLibrary(session.id, library, env)
     return new Response(null, { status: 204 })
   }
+
+  if (url.pathname === '/api/shares') {
+    if (request.method === 'GET') return listShares(session.id, env)
+    if (request.method === 'POST') {
+      if (!isSameOrigin(request, env)) return new Response(null, { status: 403 })
+      return createShare(request, session.id, env)
+    }
+  }
+
+  const owned = /^\/api\/shares\/([^/]+?)(\/refresh)?$/.exec(url.pathname)
+  const token = owned?.[1]
+  if (token) {
+    if (!isSameOrigin(request, env)) return new Response(null, { status: 403 })
+    if (owned?.[2] && request.method === 'POST') return refreshShare(token, session.id, env)
+    if (!owned?.[2] && request.method === 'DELETE') return revokeShare(token, session.id, env)
+  }
+
   return json({ error: 'Not found' }, { status: 404 })
 }
 
+/** Gives a pasted link a real title and preview instead of the builder's own metadata. */
+function shareDocument(response: Response, share: PublicShare): Response {
+  const title = `${share.name || 'Resume'} · Papertrail`
+  return new HTMLRewriter()
+    .on('title', {
+      element(element) {
+        element.setInnerContent(title)
+      },
+    })
+    .on('head', {
+      element(element) {
+        element.append(`<meta property="og:title" content="${escapeAttribute(title)}">`, {
+          html: true,
+        })
+        element.append('<meta property="og:type" content="profile">', { html: true })
+      },
+    })
+    .transform(response)
+}
+
+function escapeAttribute(value: string): string {
+  return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;')
+}
+
+async function handleSharePage(
+  request: Request,
+  env: Env,
+  token: string | undefined,
+): Promise<Response> {
+  const url = new URL(request.url)
+  // Extensionless: the assets binding redirects /share.html to /share rather than serving it.
+  const page = await env.ASSETS.fetch(new Request(new URL('/share', url), request))
+  const headers = new Headers(page.headers)
+  headers.set('cache-control', 'private, no-store')
+  headers.set('x-robots-tag', 'noindex, nofollow')
+  const rebuilt = new Response(page.body, {
+    status: page.status,
+    statusText: page.statusText,
+    headers,
+  })
+
+  const share = token ? await publicShare(token, env) : null
+  return share ? shareDocument(rebuilt, share) : rebuilt
+}
+
 export default {
-  async fetch(request, env): Promise<Response> {
+  async fetch(request, env, ctx): Promise<Response> {
     const url = new URL(request.url)
-    if (url.pathname.startsWith('/api/')) return handleApi(request, env)
+    if (url.pathname.startsWith('/api/')) return handleApi(request, env, ctx)
+    const sharePath = /^\/s\/([^/]*)\/?$/.exec(url.pathname)
+    if (sharePath) return handleSharePage(request, env, sharePath[1])
     return env.ASSETS.fetch(request)
   },
 } satisfies ExportedHandler<Env>

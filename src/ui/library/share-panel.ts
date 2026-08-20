@@ -1,0 +1,171 @@
+import { byId, el } from '@/ui/dom/el'
+import { isSignedIn } from '@/storage/account-sync'
+import { createShare, listShares, refreshShare, revokeShare, shareUrl } from '@/storage/share-api'
+import type { Share, Uid } from '@/core/types'
+
+let shares: Share[] = []
+let busyDraftId: Uid | null = null
+let revokingToken: string | null = null
+function ignore(): void {}
+
+let redraw: () => void = ignore
+
+export function setShareRedraw(next: () => void): void {
+  redraw = next
+}
+
+export function shareFor(draftId: Uid): Share | undefined {
+  return shares.find(entry => entry.draftId === draftId)
+}
+
+/** Pulled once per sign-in; every mutation below folds its result into the same list. */
+export async function loadShares(): Promise<void> {
+  shares = isSignedIn() ? await listShares() : []
+  redraw()
+}
+
+export function forgetShares(): void {
+  shares = []
+}
+
+/** Reuses the app's status line, the same place a failed PDF export reports itself. */
+function failed(message: string): void {
+  byId('saveState').textContent = message
+}
+
+function replaceShare(next: Share): void {
+  shares = [next, ...shares.filter(entry => entry.token !== next.token)]
+}
+
+async function run(draftId: Uid, work: () => Promise<void>): Promise<void> {
+  busyDraftId = draftId
+  redraw()
+  try {
+    await work()
+  } finally {
+    busyDraftId = null
+    redraw()
+  }
+}
+
+function copyLink(input: HTMLInputElement, status: HTMLElement): void {
+  if (navigator.clipboard?.writeText) {
+    void navigator.clipboard.writeText(input.value).then(() => {
+      status.textContent = 'Copied'
+    })
+    return
+  }
+  input.select()
+  document.execCommand('copy')
+  status.textContent = 'Copied'
+}
+
+function viewsLine(share: Share): string {
+  const opened = share.views === 1 ? 'Opened once' : `Opened ${share.views} times`
+  if (!share.lastViewed) return 'Not opened yet'
+  return `${opened}, last on ${new Date(share.lastViewed).toLocaleDateString()}`
+}
+
+function stale(share: Share, draftUpdated: number): boolean {
+  return draftUpdated > share.updated
+}
+
+function linkRow(share: Share): HTMLElement {
+  const status = el('span', { class: 'backup-ok', role: 'status' })
+  const input = el('input', {
+    class: 'share-link',
+    readonly: 'readonly',
+    value: shareUrl(share.token),
+    'aria-label': 'Shareable link',
+    onfocus: (e: FocusEvent) => (e.target as HTMLInputElement).select(),
+  })
+
+  return el('div', { class: 'share-panel' }, [
+    input,
+    el('div', { class: 'share-row' }, [
+      el('button', {
+        class: 'btn small',
+        text: 'Copy link',
+        onclick: () => copyLink(input, status),
+      }),
+      status,
+    ]),
+  ])
+}
+
+/** The action that starts a share; null once one exists, because then the panel takes over. */
+export function shareAction(draftId: Uid): HTMLElement | null {
+  if (!isSignedIn() || shareFor(draftId)) return null
+  const busy = busyDraftId === draftId
+
+  const button = el('button', {
+    class: 'btn small',
+    text: busy ? 'Creating…' : 'Share',
+    onclick: () =>
+      void run(draftId, async () => {
+        const created = await createShare(draftId)
+        if (created) replaceShare(created)
+        else failed('That link could not be made. Check your connection and try again.')
+      }),
+  })
+  button.disabled = busy
+  return button
+}
+
+export function sharePanel(draftId: Uid, draftUpdated: number): HTMLElement | null {
+  const share = isSignedIn() ? shareFor(draftId) : undefined
+  if (!share) return null
+  const busy = busyDraftId === draftId
+
+  const panel = linkRow(share)
+  const update = el('button', {
+    class: 'btn small',
+    text: busy ? 'Working…' : 'Update to current version',
+    title: stale(share, draftUpdated)
+      ? 'The draft changed since this link was made'
+      : 'This link already shows the current version',
+    onclick: () =>
+      void run(draftId, async () => {
+        if (await refreshShare(share.token)) replaceShare({ ...share, updated: Date.now() })
+        else failed('That link could not be updated. Check your connection and try again.')
+      }),
+  })
+  // Only `busy` disables it. Staleness is a hint, not a gate: the drawer can be looking at an
+  // `updated` from before the last edit, and re-snapshotting an unchanged draft costs nothing.
+  update.disabled = busy
+
+  const actions = el('div', { class: 'share-row' }, [
+    update,
+    el('button', {
+      class: 'btn small ghost danger-text',
+      text: revokingToken === share.token ? 'Really turn off?' : 'Turn off',
+      onclick: () => {
+        if (revokingToken !== share.token) {
+          revokingToken = share.token
+          redraw()
+          setTimeout(() => {
+            if (revokingToken === share.token) {
+              revokingToken = null
+              redraw()
+            }
+          }, 4000)
+          return
+        }
+        revokingToken = null
+        void run(draftId, async () => {
+          await revokeShare(share.token)
+          shares = shares.filter(entry => entry.token !== share.token)
+        })
+      },
+    }),
+  ])
+
+  panel.appendChild(actions)
+  panel.appendChild(
+    el('span', {
+      class: 'share-meta',
+      text: `${viewsLine(share)}${stale(share, draftUpdated) ? ' · draft has newer edits' : ''}`,
+    }),
+  )
+  return panel
+}

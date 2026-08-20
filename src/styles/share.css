@@ -1,0 +1,24 @@
+@import './fonts.css';
+@import './base.css';
+@import './appbar.css';
+@import './sheet.css';
+@import './templates.css';
+@import './print.css';
+
+.share-stage {
+  display: flex;
+  justify-content: center;
+  padding: 28px 20px 64px;
+}
+.share-message {
+  color: var(--ink-soft);
+  font-size: 14px;
+  padding-top: 40px;
+}
+.share-message[hidden] {
+  display: none;
+}
+/* How many pages it runs to is the author's business, not the reader's. */
+body.share .fit-badge {
+  display: none;
+}

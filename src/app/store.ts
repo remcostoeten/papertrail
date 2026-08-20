@@ -1,6 +1,7 @@
 import { byId } from '@/ui/dom/el'
 import { primeHistory, recordHistory } from '@/core/history'
 import { currentDraft, migrate } from '@/core/state'
+import { mergeLibraries, recordDeletion } from '@/core/merge'
 import { LocalDraftStore } from '@/storage/local-draft-store'
 import { scheduleLibrarySync } from '@/storage/account-sync'
 import type { DraftStore } from '@/storage/draft-store'
@@ -26,16 +27,15 @@ export function switchDraft(id: Uid): void {
   primeHistory(state)
 }
 
+export function deleteDraft(id: Uid): void {
+  recordDeletion(library, id, Date.now())
+}
+
 export function mergeLibrary(remote: Library): void {
-  const localDrafts = new Map(library.drafts.map(entry => [entry.id, entry]))
-
-  remote.drafts.forEach(entry => {
-    const local = localDrafts.get(entry.id)
-    if (!local || entry.updated > local.updated) localDrafts.set(entry.id, entry)
-  })
-
-  library.drafts = [...localDrafts.values()]
-  library.currentId = localDrafts.has(library.currentId) ? library.currentId : remote.currentId
+  const merged = mergeLibraries(library, remote, Date.now())
+  library.drafts = merged.drafts
+  library.currentId = merged.currentId
+  library.deleted = merged.deleted
   state = migrate(draft().data)
   store.save(library)
 }

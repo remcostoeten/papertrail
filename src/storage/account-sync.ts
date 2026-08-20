@@ -1,4 +1,7 @@
-import { byId } from '@/ui/dom/el'
+import { byId, clear, el } from '@/ui/dom/el'
+import { ACCOUNT_KEY } from '@/core/constants'
+import { noop } from '@/shared/noop'
+import { apiRequest, apiUrl } from '@/storage/api'
 import type { Library } from '@/core/types'
 
 type Account = {
@@ -7,41 +10,99 @@ type Account = {
   picture?: string
 }
 
-const configuredApiOrigin: unknown = import.meta.env.VITE_API_ORIGIN
-const apiOrigin = typeof configuredApiOrigin === 'string' ? configuredApiOrigin : ''
+type AccountState = 'pending' | 'signed-in' | 'signed-out'
 
 let account: Account | null = null
+let state: AccountState = 'pending'
 let syncTimer: number | undefined
+let accountListener: (() => void) | undefined
 
-function apiUrl(path: string): string {
-  return `${apiOrigin}${path}`
+function readCachedAccount(): Account | null {
+  try {
+    const raw = localStorage.getItem(ACCOUNT_KEY)
+    if (!raw) return null
+    const cached = JSON.parse(raw) as Account | null
+    return cached?.email ? cached : null
+  } catch {
+    noop()
+    return null
+  }
 }
 
-function updateAccountUi(): void {
+function writeCachedAccount(next: Account | null): void {
+  try {
+    if (next) localStorage.setItem(ACCOUNT_KEY, JSON.stringify(next))
+    else localStorage.removeItem(ACCOUNT_KEY)
+  } catch {
+    noop()
+  }
+}
+
+function initials(next: Account): string {
+  const words = (next.name.trim() || next.email.trim()).split(/\s+/).filter(Boolean)
+  const first = words[0]
+  if (!first) return '?'
+  const last = words.length > 1 ? words[words.length - 1] : undefined
+  if (!last) return first.slice(0, 2).toUpperCase()
+  return `${first.slice(0, 1)}${last.slice(0, 1)}`.toUpperCase()
+}
+
+function renderAvatar(next: Account): void {
+  const node = byId('accountAvatar')
+  clear(node)
+  node.setAttribute('data-fallback', initials(next))
+  if (!next.picture) return
+
+  const img = el('img', {
+    src: next.picture,
+    alt: '',
+    referrerpolicy: 'no-referrer',
+    onerror: () => img.remove(),
+  })
+  node.appendChild(img)
+}
+
+function renderAccount(): void {
+  const chip = byId('accountChip')
   const signIn = byId<HTMLButtonElement>('signInBtn')
-  const signOut = byId<HTMLButtonElement>('signOutBtn')
-  const name = byId('accountName')
+  const signOutBtn = byId<HTMLButtonElement>('signOutBtn')
   const signedIn = account !== null
 
-  signIn.hidden = signedIn
-  signOut.hidden = !signedIn
-  name.hidden = !signedIn
-  name.textContent = account?.name ?? ''
+  byId('accountPending').hidden = state !== 'pending' || signedIn
+  signIn.hidden = state !== 'signed-out'
+  chip.hidden = !signedIn
+  signOutBtn.hidden = !signedIn
+
+  if (!account) return
+  chip.title = account.email
+  byId('accountName').textContent = account.name || account.email
+  renderAvatar(account)
 }
 
-async function request<T>(path: string, init?: RequestInit): Promise<T | null> {
-  const response = await fetch(apiUrl(path), { credentials: 'include', ...init })
-  if (!response.ok) return null
-  return (await response.json()) as T
+function setAccount(next: Account | null, nextState: AccountState): void {
+  account = next
+  state = nextState
+  writeCachedAccount(next)
+  renderAccount()
+  accountListener?.()
+}
+
+export function isSignedIn(): boolean {
+  return account !== null
+}
+
+/** Lets the library drawer redraw when signing in turns sharing on, or out turns it off. */
+export function onAccountChange(listener: () => void): void {
+  accountListener = listener
 }
 
 async function fetchLibrary(): Promise<Library | null> {
-  const result = await request<{ library: Library }>('/api/library')
+  const result = await apiRequest<{ library: Library }>('/api/library')
   return result?.library ?? null
 }
 
 async function syncLibrary(library: Library): Promise<void> {
-  const result = await request('/api/library', {
+  const result = await apiRequest('/api/library', {
     method: 'PUT',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ library }),
@@ -51,13 +112,14 @@ async function syncLibrary(library: Library): Promise<void> {
 }
 
 export function beginSignIn(): void {
+  state = 'pending'
+  renderAccount()
   window.location.assign(apiUrl('/api/auth/google'))
 }
 
 export async function signOut(): Promise<void> {
   await fetch(apiUrl('/api/auth/logout'), { method: 'POST', credentials: 'include' })
-  account = null
-  updateAccountUi()
+  setAccount(null, 'signed-out')
 }
 
 export function scheduleLibrarySync(library: Library): void {
@@ -68,15 +130,18 @@ export function scheduleLibrarySync(library: Library): void {
   }, 600)
 }
 
+/** Paints the last known account before the network confirms it, so a reload keeps the header steady. */
 export function wireAccount(): void {
-  updateAccountUi()
+  account = readCachedAccount()
+  state = 'pending'
+  renderAccount()
 }
 
 export async function initializeAccount(localLibrary: Library): Promise<Library | null> {
-  const result = await request<{ account: Account }>('/api/auth/me')
-  account = result?.account ?? null
-  updateAccountUi()
-  if (!account) return null
+  const result = await apiRequest<{ account: Account }>('/api/auth/me')
+  const next = result?.account ?? null
+  setAccount(next, next ? 'signed-in' : 'signed-out')
+  if (!next) return null
 
   const remoteLibrary = await fetchLibrary()
   if (!remoteLibrary) return null

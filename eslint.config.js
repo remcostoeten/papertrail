@@ -4,7 +4,16 @@ import prettier from 'eslint-config-prettier'
 import globals from 'globals'
 
 export default tseslint.config(
-  { ignores: ['dist', 'dist-single', 'node_modules', 'reference', 'dev-menu.config.ts'] },
+  {
+    ignores: [
+      'dist',
+      'dist-single',
+      'node_modules',
+      'reference',
+      'dev-menu.config.ts',
+      '**/.wrangler',
+    ],
+  },
   js.configs.recommended,
   tseslint.configs.recommendedTypeChecked,
   {

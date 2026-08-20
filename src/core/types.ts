@@ -163,9 +163,27 @@ export type Draft = {
   data: Resume
 }
 
+/** Records a deletion so it survives a sync instead of being undone by another device. */
+export type Tombstone = {
+  id: Uid
+  at: number
+}
+
 export type Library = {
   drafts: Draft[]
   currentId: Uid
+  deleted?: Tombstone[]
+}
+
+export type Share = {
+  token: string
+  draftId: Uid
+  name: string
+  note: string
+  created: number
+  updated: number
+  views: number
+  lastViewed: number | null
 }
 
 export type FontPair = {
