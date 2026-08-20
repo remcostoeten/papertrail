@@ -27,6 +27,15 @@ export async function refreshShare(token: string): Promise<boolean> {
   return result !== null
 }
 
+export async function relabelShare(token: string, note: string): Promise<boolean> {
+  const result = await apiRequest<{ note: string }>(`/api/shares/${token}`, {
+    method: 'PATCH',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ note }),
+  })
+  return result !== null
+}
+
 export async function revokeShare(token: string): Promise<void> {
   await apiRequest(`/api/shares/${token}`, { method: 'DELETE' })
 }

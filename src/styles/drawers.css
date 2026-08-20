@@ -228,6 +228,19 @@ input.swatch::-moz-color-swatch {
   font-family: ui-monospace, monospace;
   font-size: 11px;
 }
+.share-note {
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--panel);
+  color: var(--ink);
+  font: inherit;
+  font-size: 12px;
+}
+.share-note::placeholder {
+  color: var(--ink-soft);
+}
 .share-row {
   display: flex;
   align-items: center;

@@ -1,6 +1,13 @@
 import { byId, el } from '@/ui/dom/el'
 import { isSignedIn } from '@/storage/account-sync'
-import { createShare, listShares, refreshShare, revokeShare, shareUrl } from '@/storage/share-api'
+import {
+  createShare,
+  listShares,
+  refreshShare,
+  relabelShare,
+  revokeShare,
+  shareUrl,
+} from '@/storage/share-api'
 import type { Share, Uid } from '@/core/types'
 
 let shares: Share[] = []
@@ -70,6 +77,29 @@ function stale(share: Share, draftUpdated: number): boolean {
   return draftUpdated > share.updated
 }
 
+/**
+ * A private label so a list of links still means something a month later. Saved on change,
+ * which fires on blur and Enter, so a half-typed label never hits the network.
+ */
+function noteField(share: Share, draftId: Uid): HTMLElement {
+  return el('input', {
+    class: 'share-note',
+    type: 'text',
+    value: share.note,
+    maxlength: 200,
+    placeholder: 'Label, e.g. Bol.com, 3 Sept',
+    'aria-label': 'Label for this link',
+    onchange: (e: Event) => {
+      const note = (e.target as HTMLInputElement).value.trim()
+      if (note === share.note) return
+      void run(draftId, async () => {
+        if (await relabelShare(share.token, note)) replaceShare({ ...share, note })
+        else failed('That label could not be saved. Check your connection and try again.')
+      })
+    },
+  })
+}
+
 function linkRow(share: Share): HTMLElement {
   const status = el('span', { class: 'backup-ok', role: 'status' })
   const input = el('input', {
@@ -101,6 +131,7 @@ export function shareAction(draftId: Uid): HTMLElement | null {
   const button = el('button', {
     class: 'btn small',
     text: busy ? 'Creating…' : 'Share',
+    disabled: busy,
     onclick: () =>
       void run(draftId, async () => {
         const created = await createShare(draftId)
@@ -108,7 +139,6 @@ export function shareAction(draftId: Uid): HTMLElement | null {
         else failed('That link could not be made. Check your connection and try again.')
       }),
   })
-  button.disabled = busy
   return button
 }
 
@@ -118,9 +148,13 @@ export function sharePanel(draftId: Uid, draftUpdated: number): HTMLElement | nu
   const busy = busyDraftId === draftId
 
   const panel = linkRow(share)
+  panel.appendChild(noteField(share, draftId))
   const update = el('button', {
     class: 'btn small',
     text: busy ? 'Working…' : 'Update to current version',
+    // Only `busy` disables it. Staleness is a hint, not a gate: the drawer can be looking at an
+    // `updated` from before the last edit, and re-snapshotting an unchanged draft costs nothing.
+    disabled: busy,
     title: stale(share, draftUpdated)
       ? 'The draft changed since this link was made'
       : 'This link already shows the current version',
@@ -130,9 +164,6 @@ export function sharePanel(draftId: Uid, draftUpdated: number): HTMLElement | nu
         else failed('That link could not be updated. Check your connection and try again.')
       }),
   })
-  // Only `busy` disables it. Staleness is a hint, not a gate: the drawer can be looking at an
-  // `updated` from before the last edit, and re-snapshotting an unchanged draft costs nothing.
-  update.disabled = busy
 
   const actions = el('div', { class: 'share-row' }, [
     update,

@@ -15,7 +15,7 @@ type AccountState = 'pending' | 'signed-in' | 'signed-out'
 let account: Account | null = null
 let state: AccountState = 'pending'
 let syncTimer: number | undefined
-let accountListener: (() => void) | undefined
+const accountListeners = new Set<() => void>()
 
 function readCachedAccount(): Account | null {
   try {
@@ -84,7 +84,7 @@ function setAccount(next: Account | null, nextState: AccountState): void {
   state = nextState
   writeCachedAccount(next)
   renderAccount()
-  accountListener?.()
+  accountListeners.forEach(listener => listener())
 }
 
 export function isSignedIn(): boolean {
@@ -93,7 +93,7 @@ export function isSignedIn(): boolean {
 
 /** Lets the library drawer redraw when signing in turns sharing on, or out turns it off. */
 export function onAccountChange(listener: () => void): void {
-  accountListener = listener
+  accountListeners.add(listener)
 }
 
 async function fetchLibrary(): Promise<Library | null> {

@@ -1,13 +1,30 @@
 import { fileURLToPath, URL } from 'node:url'
-import { defineConfig } from 'vite'
+import { defineConfig, type Plugin } from 'vite'
 import { viteSingleFile } from 'vite-plugin-singlefile'
+
+/** Only the Worker routes /s/<token> to share.html; in dev this plugin stands in for it. */
+function shareRoute(): Plugin {
+  return {
+    name: 'papertrail-share-route',
+    configureServer(server) {
+      server.middlewares.use((req, _res, next) => {
+        if (req.url && /^\/s\/[^/?]*\/?(\?.*)?$/.test(req.url)) req.url = '/share.html'
+        next()
+      })
+    },
+  }
+}
 
 export default defineConfig(({ mode }) => ({
   // The portable build is opened straight off disk; the hosted one is served from the
   // Worker root and has to keep working at /s/<token>, where relative paths would not.
   base: mode === 'singlefile' ? './' : '/',
-  plugins: mode === 'singlefile' ? [viteSingleFile()] : [],
+  plugins: mode === 'singlefile' ? [viteSingleFile()] : [shareRoute()],
   server: {
+    // The Worker only accepts writes from APP_ORIGIN (localhost:5173 in worker/.dev.vars).
+    // Drifting to 5174 would make every save 403 and degrade quietly to "Saved locally".
+    port: 5173,
+    strictPort: true,
     proxy: {
       '/api': 'http://localhost:8787',
     },

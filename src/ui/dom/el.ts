@@ -14,6 +14,8 @@ function toText(value: AttrValue): string {
 /**
  * Creates an element. `text` sets textContent, `html` sets innerHTML,
  * `on*` keys register listeners, everything else becomes an attribute.
+ * `null`, `undefined` and `false` attributes are left off entirely, so
+ * `{ disabled: busy }` reads as the boolean attribute it looks like.
  */
 export function el<K extends keyof HTMLElementTagNameMap>(
   tag: K,
@@ -27,6 +29,7 @@ export function el<K extends keyof HTMLElementTagNameMap>(
       if (key === 'text') node.textContent = toText(value)
       else if (key === 'html') node.innerHTML = toText(value)
       else if (key.slice(0, 2) === 'on') node.addEventListener(key.slice(2), value as EventListener)
+      else if (value === null || value === undefined || value === false) return
       else node.setAttribute(key, toText(value))
     })
   }

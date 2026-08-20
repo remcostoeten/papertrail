@@ -4,6 +4,7 @@ type Env = {
   DB: D1Database
   GOOGLE_CLIENT_ID: string
   GOOGLE_CLIENT_SECRET: string
+  SHARED_RATE_LIMIT: RateLimit
 }
 
 type Account = {
@@ -452,6 +453,25 @@ async function refreshShare(token: string, userId: string, env: Env): Promise<Re
   return json({ updated: now })
 }
 
+/** The note is a private label for the owner ("Bol.com, 3 Sept"); the viewer never sees it. */
+async function relabelShare(
+  request: Request,
+  token: string,
+  userId: string,
+  env: Env,
+): Promise<Response> {
+  const payload = await request.json<{ note?: unknown }>()
+  if (typeof payload?.note !== 'string') return json({ error: 'Missing note' }, { status: 400 })
+  const note = payload.note.trim().slice(0, 200)
+  const result = await env.DB.prepare(
+    'UPDATE shares SET note = ? WHERE token = ? AND user_id = ? AND revoked_at IS NULL',
+  )
+    .bind(note, token, userId)
+    .run()
+  if (!result.meta.changes) return json({ error: 'No such link' }, { status: 404 })
+  return json({ note })
+}
+
 async function revokeShare(token: string, userId: string, env: Env): Promise<Response> {
   await env.DB.prepare(
     'UPDATE shares SET revoked_at = ? WHERE token = ? AND user_id = ? AND revoked_at IS NULL',
@@ -479,6 +499,16 @@ async function publicShare(token: string, env: Env): Promise<PublicShare | null>
   if (!row) return null
   if (row.expires_at !== null && row.expires_at <= Date.now()) return null
   return row
+}
+
+/**
+ * The public share route is the one unauthenticated path that reaches D1, so it is the one
+ * place a scraper could guess tokens or hammer the database from. Budget is per client IP.
+ */
+async function overSharedLimit(request: Request, env: Env): Promise<boolean> {
+  const key = request.headers.get('cf-connecting-ip') ?? 'unknown'
+  const { success } = await env.SHARED_RATE_LIMIT.limit({ key })
+  return !success
 }
 
 function countView(token: string, env: Env, ctx: ExecutionContext): void {
@@ -592,6 +622,9 @@ async function handleApi(request: Request, env: Env, ctx: ExecutionContext): Pro
   // session check needs a signed-in user, so a shared link has to be answered here.
   const publicToken = /^\/api\/shared\/([^/]+)$/.exec(url.pathname)?.[1]
   if (publicToken && request.method === 'GET') {
+    if (await overSharedLimit(request, env)) {
+      return json({ error: 'Too many requests' }, { status: 429, headers: { 'retry-after': '60' } })
+    }
     const share = await publicShare(publicToken, env)
     if (!share) return json({ error: 'Not found' }, { status: 404 })
     countView(publicToken, env, ctx)
@@ -630,6 +663,8 @@ async function handleApi(request: Request, env: Env, ctx: ExecutionContext): Pro
   if (token) {
     if (!isSameOrigin(request, env)) return new Response(null, { status: 403 })
     if (owned?.[2] && request.method === 'POST') return refreshShare(token, session.id, env)
+    if (!owned?.[2] && request.method === 'PATCH')
+      return relabelShare(request, token, session.id, env)
     if (!owned?.[2] && request.method === 'DELETE') return revokeShare(token, session.id, env)
   }
 
