@@ -13,6 +13,7 @@ as subsetted fonts. No print dialog, no server, no runtime dependencies in the s
 | `pnpm build:worker` | Build the app and verify the Cloudflare Worker deployment     |
 | `pnpm build:single` | Everything inlined into one portable `dist-single/index.html` |
 | `pnpm build:fonts`  | Regenerate `src/assets/fonts/` from the upstream releases     |
+| `pnpm build:og`     | Regenerate `public/og.png`, the share-link preview card       |
 | `pnpm preview`      | Serve the production build                                    |
 | `pnpm typecheck`    | `tsc --noEmit`                                                |
 | `pnpm lint`         | ESLint, zero warnings tolerated                               |
@@ -65,6 +66,13 @@ how often each link was opened and when it was last read.
 
 The viewer is a second entry point (`share.html` → `src/share.ts`) that reuses `renderPreview`
 and `renderPdf` without loading the editor or the draft store.
+
+A pasted link previews as the draft's name, the person and title from the snapshot, and a fixed
+card (`public/og.png`): the Worker rewrites the page's `<title>` and appends the Open Graph and
+Twitter tags per share. The image is deliberately generic — the page is unguessable and
+`noindex`, and rendering the actual resume into a preview image would put a fetchable picture of
+someone's CV behind the same token. Regenerate the card with `pnpm build:og` (headless Chrome,
+typeset in the same vendored faces as the sheet).
 
 ## Layout
 

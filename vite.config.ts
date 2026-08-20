@@ -20,6 +20,8 @@ export default defineConfig(({ mode }) => ({
   // Worker root and has to keep working at /s/<token>, where relative paths would not.
   base: mode === 'singlefile' ? './' : '/',
   plugins: mode === 'singlefile' ? [viteSingleFile()] : [shareRoute()],
+  // `public/` holds the share-link preview card, which only a server can be scraped from.
+  publicDir: mode === 'singlefile' ? false : 'public',
   server: {
     // The Worker only accepts writes from APP_ORIGIN (localhost:5173 in worker/.dev.vars).
     // Drifting to 5174 would make every save 403 and degrade quietly to "Saved locally".

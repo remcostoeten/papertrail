@@ -19,7 +19,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "build:single": "tsc --noEmit && vite build --mode singlefile",
-    "build:fonts": "node scripts/build-fonts.mjs"
+    "build:fonts": "node scripts/build-fonts.mjs",
+    "build:og": "node scripts/build-og.mjs"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20260818.1",
