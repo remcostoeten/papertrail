@@ -1,11 +1,20 @@
-import { ACCENTS, SIZES, SPACING } from '@/core/constants'
+import { ACCENTS, SIZES, spacingScale } from '@/core/constants'
 import { styleOf } from '@/core/style'
 import type { PaintKey } from '@/core/style'
 import { safeHref } from '@/shared/sanitize'
 import { inSidebar } from '@/shared/columns'
 import { tableLayout } from '@/core/table'
 import type { TableCell, TableLine } from '@/core/table'
-import type { DetailEntry, MatrixSection, Resume, Section } from '@/core/types'
+import { hasEntries } from '@/core/types'
+import type {
+  DetailEntry,
+  DetailSection,
+  LanguageEntry,
+  LanguagesSection,
+  MatrixSection,
+  Resume,
+  Section,
+} from '@/core/types'
 import { mixWhite, rgbOf } from './color'
 import {
   beginContent,
@@ -14,8 +23,10 @@ import {
   endContent,
   ensure,
   fillRect,
+  keepTogether,
   newDoc,
   openElem,
+  pageBreak,
 } from './doc'
 import type { Column, PdfDoc, TextBase } from './doc'
 import { PDF_FAMS } from './fonts'
@@ -44,6 +55,9 @@ type SectionOptions = {
   headingLevel?: string
 }
 
+/** Which of a section's entries to draw: the first one alone, or everything after it. */
+type EntryRange = 'first' | 'rest'
+
 type Cell = {
   parts: Part[]
   width: number
@@ -65,7 +79,7 @@ export function buildPdfDoc(state: Resume, photo: PdfPhoto | null, fonts: FontSe
   const st = styleOf(s.template)
   const fams = PDF_FAMS[s.font] || PDF_FAMS.serif
   const em = 11 * (SIZES[s.size] || 1)
-  const sp = SPACING[s.spacing] || 1
+  const sp = spacingScale(s.spacing)
   const accentHex = s.accent || ACCENTS[0]
   const accent = rgbOf(accentHex)
   const ink = rgbOf('#1A1A1A')
@@ -76,7 +90,9 @@ export function buildPdfDoc(state: Resume, photo: PdfPhoto | null, fonts: FontSe
   const headingColor = st.headingAccent ? accent : ink
   const nameColor = st.nameAccent ? accent : ink
   const linkColor = st.linkAccent ? accent : ink
-  const headAlign: Align = st.headAlign
+  const photoPos = state.settings.photoPos ?? 'right'
+  const withPhoto = photo && st.layout !== 'sidebar'
+  const headAlign: Align = withPhoto && photoPos === 'center' ? 'center' : st.headAlign
 
   const geo = geometryOf(s)
   const doc = newDoc(fonts, geo)
@@ -177,8 +193,13 @@ export function buildPdfDoc(state: Resume, photo: PdfPhoto | null, fonts: FontSe
 
   const headerCol: Column = { x: geo.ml, w: geo.contentW, y: geo.topY, page: 0 }
   const photoBox = em * 5.5
-  const withPhoto = photo && st.layout !== 'sidebar'
-  if (withPhoto) headerCol.w = geo.contentW - photoBox - em * 1.5
+  const photoTop = geo.topY
+  if (withPhoto && photoPos === 'center') {
+    headerCol.y -= photoBox + em * 0.8
+  } else if (withPhoto) {
+    headerCol.w = geo.contentW - photoBox - em * 1.5
+    if (photoPos === 'left') headerCol.x = geo.ml + photoBox + em * 1.5
+  }
 
   if (st.headerSplit !== 1) headerCol.w = geo.contentW * st.headerSplit
 
@@ -226,22 +247,24 @@ export function buildPdfDoc(state: Resume, photo: PdfPhoto | null, fonts: FontSe
   if (withPhoto && photo) {
     const figure = openElem(doc, 'Figure', { alt: `Photograph of ${displayName}` })
     beginContent(doc, figure, 0)
-    drawImageCover(
-      doc.page(0),
-      photo,
-      geo.ml + geo.contentW - photoBox,
-      headerTop - photoBox,
-      photoBox,
-      photoBox,
-      false,
-    )
+    const photoX =
+      photoPos === 'left'
+        ? geo.ml
+        : photoPos === 'center'
+          ? geo.ml + (geo.contentW - photoBox) / 2
+          : geo.ml + geo.contentW - photoBox
+    const top = photoPos === 'center' ? photoTop : headerTop
+    drawImageCover(doc.page(0), photo, photoX, top - photoBox, photoBox, photoBox, false)
     endContent(doc)
     closeElem(doc)
-    if (headerCol.page === 0) headerCol.y = Math.min(headerCol.y, headerTop - photoBox)
+    if (headerCol.page === 0 && photoPos !== 'center') {
+      headerCol.y = Math.min(headerCol.y, headerTop - photoBox)
+    }
   }
   closeElem(doc)
   discardIfEmpty(doc, headerElem)
   headerCol.w = geo.contentW
+  headerCol.x = geo.ml
 
   function drawHeading(col: Column, title: string, ruled: boolean, level: string): void {
     const size = em * st.headingScale
@@ -521,7 +544,7 @@ export function buildPdfDoc(state: Resume, photo: PdfPhoto | null, fonts: FontSe
     })
   }
 
-  function drawSectionBody(col: Column, sec: Section): void {
+  function drawSectionBody(col: Column, sec: Section, range?: EntryRange): void {
     if (sec.type === 'summary') {
       styledRich(col, sec.text, em * 0.95)
       return
@@ -560,120 +583,180 @@ export function buildPdfDoc(state: Resume, photo: PdfPhoto | null, fonts: FontSe
       return
     }
     if (sec.type === 'languages') {
-      sec.entries
-        .filter(x => x.lang)
-        .forEach((entry, i) => {
-          if (i) col.y -= em * 0.3
-          const label = entry.lang + (entry.level ? ` — ${entry.level}` : '')
-          tagged(col, 'P', { actual: label }, () => {
-            if (st.typesetTags) {
-              flowText(doc, col, label, body(em * 0.92))
-              return
-            }
-            drawSplitRow(
-              col,
-              [{ text: entry.lang, bold: true }],
-              entry.level ? [{ text: entry.level }] : [],
-              body(em * 0.92),
-              body(em * 0.83, faint),
-            )
-          })
-        })
+      drawLanguages(col, sec, range)
       return
     }
 
-    sec.entries.forEach((entry, i) => {
-      if (entry.hidden) return
-      const dates = [entry.start, entry.end].filter(Boolean).join(' — ')
-      const sub = [entry.org, entry.loc].filter(Boolean).join(' · ')
-      if (i) col.y -= em * st.entryGap * sp
-      ensure(doc, col, em * 2.6)
+    drawEntries(col, sec, range)
+  }
 
-      const item = openElem(doc, 'Sect')
-      const role = entry.role || 'Untitled'
+  /** Draws the block as a unit when the section asks for it, else straight into the flow. */
+  function block(col: Column, sec: Section, draw: () => void): void {
+    if (sec.keepTogether) keepTogether(doc, col, draw)
+    else draw()
+  }
 
-      if (st.entryLayout !== 'role-first') {
-        const primary = entry.org || role
-        const secondary = entry.org ? role : ''
-        const spoken = [primary, entry.loc, secondary, dates].filter(Boolean).join(', ')
+  /** The index span `range` selects from a list whose first drawable item is at `first`. */
+  function span(range: EntryRange | undefined, first: number, length: number): [number, number] {
+    if (range === 'first') return [0, Math.min(first + 1, length)]
+    if (range === 'rest') return [first + 1, length]
+    return [0, length]
+  }
 
-        tagged(col, 'H3', { actual: spoken }, () => {
-          if (st.entryLayout === 'compact') {
-            const left: Run[] = [{ text: primary, bold: true }]
-            if (entry.loc) left.push({ text: ` | ${entry.loc}`, color: muted })
-            drawSplitRow(
-              col,
-              left,
-              dates ? [{ text: dates, italic: true }] : [],
-              body(em),
-              body(em * 0.95),
-            )
-            if (secondary) {
-              const roleBase = body(em * 0.95)
-              flowLines(
-                doc,
-                col,
-                wrapParts(doc, makeParts(doc, [{ text: secondary, bold: true }], roleBase), col.w),
-                roleBase.size * 1.35,
-                roleBase.size,
-                0,
-              )
-            }
-            return
-          }
-          drawSplitRow(
-            col,
-            [{ text: primary, bold: true }],
-            entry.loc ? [{ text: entry.loc }] : [],
-            body(em),
-            body(em),
-          )
-          if (secondary || dates) {
-            drawSplitRow(
-              col,
-              secondary ? [{ text: secondary, italic: true }] : [],
-              dates ? [{ text: dates, italic: true }] : [],
-              body(em * 0.9),
-              body(em * 0.9),
-            )
-          }
-        })
-        drawEntryTail(col, entry)
-        closeElem(doc)
-        discardIfEmpty(doc, item)
+  function drawLanguages(col: Column, sec: LanguagesSection, range?: EntryRange): void {
+    const entries = sec.entries.filter(x => x.lang)
+    const [from, to] = span(range, 0, entries.length)
+    for (let i = from; i < to; i++) {
+      const entry = entries[i]
+      if (!entry) continue
+      if (i) col.y -= em * 0.3
+      block(col, sec, () => drawLanguage(col, entry))
+    }
+  }
+
+  function drawLanguage(col: Column, entry: LanguageEntry): void {
+    const label = entry.lang + (entry.level ? ` — ${entry.level}` : '')
+    tagged(col, 'P', { actual: label }, () => {
+      if (st.typesetTags) {
+        flowText(doc, col, label, body(em * 0.92))
         return
       }
-
-      tagged(col, 'H3', { actual: [role, dates].filter(Boolean).join(', ') }, () => {
-        drawSplitRow(
-          col,
-          [{ text: role, bold: true }],
-          dates ? [{ text: dates }] : [],
-          body(em),
-          body(em * 0.8, faint),
-        )
-      })
-      if (sub) {
-        tagged(col, 'P', { actual: sub }, () => {
-          const subBase = body(em * 0.92, muted)
-          flowLines(
-            doc,
-            col,
-            wrapParts(doc, makeParts(doc, [{ text: sub, italic: true }], subBase), col.w),
-            subBase.size * 1.35,
-            subBase.size,
-            0,
-          )
-        })
-      }
-      drawEntryTail(col, entry)
-      closeElem(doc)
-      discardIfEmpty(doc, item)
+      drawSplitRow(
+        col,
+        [{ text: entry.lang, bold: true }],
+        entry.level ? [{ text: entry.level }] : [],
+        body(em * 0.92),
+        body(em * 0.83, faint),
+      )
     })
   }
 
+  function drawEntries(col: Column, sec: DetailSection, range?: EntryRange): void {
+    const first = sec.entries.findIndex(entry => !entry.hidden)
+    const [from, to] = span(range, first === -1 ? sec.entries.length : first, sec.entries.length)
+    for (let i = from; i < to; i++) {
+      const entry = sec.entries[i]
+      if (!entry || entry.hidden) continue
+      if (i) col.y -= em * st.entryGap * sp
+      block(col, sec, () => drawEntry(col, entry))
+    }
+  }
+
+  function drawEntry(col: Column, entry: DetailEntry): void {
+    const dates = [entry.start, entry.end].filter(Boolean).join(' — ')
+    const sub = [entry.org, entry.loc].filter(Boolean).join(' · ')
+    ensure(doc, col, em * 2.6)
+
+    const item = openElem(doc, 'Sect')
+    const role = entry.role || 'Untitled'
+
+    if (st.entryLayout !== 'role-first') {
+      const primary = entry.org || role
+      const secondary = entry.org ? role : ''
+      const spoken = [primary, entry.loc, secondary, dates].filter(Boolean).join(', ')
+
+      tagged(col, 'H3', { actual: spoken }, () => {
+        if (st.entryLayout === 'compact') {
+          const left: Run[] = [{ text: primary, bold: true }]
+          if (entry.loc) left.push({ text: ` | ${entry.loc}`, color: muted })
+          drawSplitRow(
+            col,
+            left,
+            dates ? [{ text: dates, italic: true }] : [],
+            body(em),
+            body(em * 0.95),
+          )
+          if (secondary) {
+            const roleBase = body(em * 0.95)
+            flowLines(
+              doc,
+              col,
+              wrapParts(doc, makeParts(doc, [{ text: secondary, bold: true }], roleBase), col.w),
+              roleBase.size * 1.35,
+              roleBase.size,
+              0,
+            )
+          }
+          return
+        }
+        drawSplitRow(
+          col,
+          [{ text: primary, bold: true }],
+          entry.loc ? [{ text: entry.loc }] : [],
+          body(em),
+          body(em),
+        )
+        if (secondary || dates) {
+          drawSplitRow(
+            col,
+            secondary ? [{ text: secondary, italic: true }] : [],
+            dates ? [{ text: dates, italic: true }] : [],
+            body(em * 0.9),
+            body(em * 0.9),
+          )
+        }
+      })
+      drawEntryTail(col, entry)
+      closeElem(doc)
+      discardIfEmpty(doc, item)
+      return
+    }
+
+    tagged(col, 'H3', { actual: [role, dates].filter(Boolean).join(', ') }, () => {
+      drawSplitRow(
+        col,
+        [{ text: role, bold: true }],
+        dates ? [{ text: dates }] : [],
+        body(em),
+        body(em * 0.8, faint),
+      )
+    })
+    if (sub) {
+      tagged(col, 'P', { actual: sub }, () => {
+        const subBase = body(em * 0.92, muted)
+        flowLines(
+          doc,
+          col,
+          wrapParts(doc, makeParts(doc, [{ text: sub, italic: true }], subBase), col.w),
+          subBase.size * 1.35,
+          subBase.size,
+          0,
+        )
+      })
+    }
+    drawEntryTail(col, entry)
+    closeElem(doc)
+    discardIfEmpty(doc, item)
+  }
+
+  /**
+   * The heading plus the body, kept together as one block when asked. An entry section
+   * keeps only its first entry with the heading; the remaining entries are each kept
+   * whole on their own, so a long section can still flow across pages.
+   */
+  function drawHeadingAndBody(col: Column, sec: Section, ruled: boolean, level: string): void {
+    if (!sec.keepTogether) {
+      drawHeading(col, sec.title, ruled, level)
+      drawSectionBody(col, sec)
+      return
+    }
+    if (!hasEntries(sec)) {
+      keepTogether(doc, col, () => {
+        drawHeading(col, sec.title, ruled, level)
+        drawSectionBody(col, sec)
+      })
+      return
+    }
+    keepTogether(doc, col, () => {
+      drawHeading(col, sec.title, ruled, level)
+      drawSectionBody(col, sec, 'first')
+    })
+    drawSectionBody(col, sec, 'rest')
+  }
+
   function drawSection(col: Column, sec: Section, opts: SectionOptions = {}): void {
-    if (!opts.first) col.y -= em * st.sectionGap * sp
+    if (sec.pageBreak) pageBreak(doc, col)
+    else if (!opts.first) col.y -= em * st.sectionGap * sp
     const level = opts.headingLevel ?? 'H2'
     const section = openElem(doc, 'Sect', { title: sec.title })
 
@@ -688,7 +771,11 @@ export function buildPdfDoc(state: Resume, photo: PdfPhoto | null, fonts: FontSe
         y: col.y,
         page: col.page,
       }
-      drawSectionBody(bodyCol, sec)
+      if (sec.keepTogether && !hasEntries(sec)) {
+        keepTogether(doc, bodyCol, () => drawSectionBody(bodyCol, sec))
+      } else {
+        drawSectionBody(bodyCol, sec)
+      }
       col.y = Math.min(bodyCol.y, labelCol.page === bodyCol.page ? labelCol.y : bodyCol.y)
       col.page = bodyCol.page
       closeElem(doc)
@@ -696,8 +783,7 @@ export function buildPdfDoc(state: Resume, photo: PdfPhoto | null, fonts: FontSe
       return
     }
 
-    drawHeading(col, sec.title, !opts.plainHeading, level)
-    drawSectionBody(col, sec)
+    drawHeadingAndBody(col, sec, !opts.plainHeading, level)
     closeElem(doc)
     discardIfEmpty(doc, section)
   }

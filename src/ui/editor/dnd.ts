@@ -36,7 +36,7 @@ export function dragGrip(
     {
       class: 'drag-grip',
       draggable: 'true',
-      title: 'Drag to reorder',
+      'data-tip': 'Drag to reorder',
       'aria-hidden': 'true',
       ondragstart: (e: DragEvent) => {
         dragState = { kind, owner, index }

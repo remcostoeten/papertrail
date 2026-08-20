@@ -1,3 +1,8 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="src/assets/brand/wordmark.png" />
+  <img src="src/assets/brand/wordmark-light.png" alt="Papertrail" width="360" />
+</picture>
+
 # Papertrail
 
 A local-first resume builder. Drafts live in browser storage; **Download PDF** writes a real
@@ -13,6 +18,7 @@ as subsetted fonts. No print dialog, no server, no runtime dependencies in the s
 | `pnpm build:worker` | Build the app and verify the Cloudflare Worker deployment     |
 | `pnpm build:single` | Everything inlined into one portable `dist-single/index.html` |
 | `pnpm build:fonts`  | Regenerate `src/assets/fonts/` from the upstream releases     |
+| `pnpm build:og`     | Regenerate `public/og.png`, the share-link preview card       |
 | `pnpm preview`      | Serve the production build                                    |
 | `pnpm typecheck`    | `tsc --noEmit`                                                |
 | `pnpm lint`         | ESLint, zero warnings tolerated                               |
@@ -21,24 +27,43 @@ as subsetted fonts. No print dialog, no server, no runtime dependencies in the s
 
 CI runs typecheck, lint, format check, tests, and build on every push and pull request.
 
-## Google sign-in and sync
+## Sign-in and sync
 
-Papertrail stays usable without an account. Signing in with Google synchronizes the existing
-draft library to D1; local and cloud drafts are merged by their `updated` timestamp, so a
-local guest draft is never discarded merely by signing in.
+Papertrail stays usable without an account. Signing in synchronizes the existing draft library
+to D1; local and cloud drafts are merged by their `updated` timestamp, so a local guest draft is
+never discarded merely by signing in.
 
 Deleting a draft writes a tombstone rather than dropping the row, and the server never treats a
 draft's absence from an upload as a deletion. Without that, a device that still had the draft
 would re-upload it on its next sync and undo the delete.
 
-The Cloudflare Worker in `worker/` serves the built app, runs the Google OAuth callback, stores
-server-side sessions in D1, and exposes the authenticated draft API. Create a Google OAuth web
-client with `https://your-domain/api/auth/callback` as its authorized redirect URI, then set the
-following Worker secrets before deployment:
+**Google and GitHub** both sign you in. An account is a row in `users`; each provider is a row in
+`identities` pointing at it, so the same person reaches the same library either way. A provider
+that is new to an account links onto the account already holding that email address — safe only
+because every provider here reports an address it verified itself (Google's `email_verified`,
+GitHub's `/user/emails`). An identity that already exists keeps the account it was first attached
+to even if the provider later reports a different email, so nobody can take an account over by
+moving their address to it. Only providers with credentials configured are offered, and the
+sign-in menu is what the app builds from `/api/auth/providers`.
+
+The Cloudflare Worker in `worker/` serves the built app, runs the OAuth callbacks, stores
+server-side sessions in D1, and exposes the authenticated draft API. Create the OAuth clients with
+these redirect URIs — Google's predates the second provider, which is why the paths differ:
+
+| Provider | Redirect URI                                   |
+| -------- | ---------------------------------------------- |
+| Google   | `https://your-domain/api/auth/callback`        |
+| GitHub   | `https://your-domain/api/auth/callback/github` |
+
+Then set the Worker secrets before deployment. A GitHub OAuth app allows a single callback URL,
+so local development needs a second app pointing at `http://localhost:5173`, with its credentials
+in `worker/.dev.vars`:
 
 ```sh
 wrangler secret put GOOGLE_CLIENT_ID --config worker/wrangler.jsonc
 wrangler secret put GOOGLE_CLIENT_SECRET --config worker/wrangler.jsonc
+wrangler secret put GITHUB_CLIENT_ID --config worker/wrangler.jsonc
+wrangler secret put GITHUB_CLIENT_SECRET --config worker/wrangler.jsonc
 ```
 
 Create the D1 database, put its generated ID in `worker/wrangler.jsonc`, set `APP_ORIGIN` to the
@@ -65,6 +90,43 @@ how often each link was opened and when it was last read.
 
 The viewer is a second entry point (`share.html` → `src/share.ts`) that reuses `renderPreview`
 and `renderPdf` without loading the editor or the draft store.
+
+A reader can also take the resume as a starting point: **Open a copy in Papertrail** sends them
+to the editor with the token (`/?copy=<token>`), which asks for a sign-in and then adds the
+snapshot to their library as a new draft of their own. The request survives the sign-in round trip
+(it is parked in `localStorage` for up to an hour), and the copy has no tie back to the original —
+it is theirs to edit, and the owner's link is unaffected.
+
+A pasted link previews as the draft's name, the person and title from the snapshot, and a fixed
+card (`public/og.png`): the Worker rewrites the page's `<title>` and appends the Open Graph and
+Twitter tags per share. The image is deliberately generic — the page is unguessable and
+`noindex`, and rendering the actual resume into a preview image would put a fetchable picture of
+someone's CV behind the same token. Regenerate the card with `pnpm build:og` (headless Chrome,
+typeset in the same vendored faces as the sheet, with the mark from `src/assets/brand/`).
+
+## Tailoring
+
+**Tailor for a job…**, a card action in the drafts drawer, duplicates a draft into a variant that
+remembers where it came from (`Draft.baseId`) and what it targets (`Draft.target`), then opens the
+**Tailor** drawer (the target icon in the app bar).
+
+Paste a job description there and it is matched against the resume's own text for a quick keyword
+check — coverage (`N of M keywords found`) plus present/missing chip lists. A missing keyword can
+be added straight to the first visible Skills section with one click. The matching is entirely
+local: `src/core/keywords.ts` extracts frequency-ranked single words and repeated two-word phrases
+(special characters inside a token, like `c++`, `c#`, `node.js`, survive tokenizing) and checks
+them word-boundary-aware against `resumeText()`, which walks every visible piece of the resume and
+skips hidden entries and invisible sections.
+
+When a variant has a base draft, the drawer also shows a **Compared with base** block — entries
+newly hidden in the variant, sections added/removed/hidden, and how many shared entries changed —
+computed by the DOM-free `src/core/variant-diff.ts`, matching sections and entries by id rather
+than position.
+
+A tailored draft is an ordinary draft otherwise: it syncs, shares and deletes like any other. The
+three tailoring fields on `Draft` are optional, so an older client or draft is unaffected, and the
+Worker stores them as their own columns on `drafts` (`worker/migrations/0004_tailoring.sql`) rather
+than folding them into the resume JSON blob.
 
 ## Layout
 
@@ -171,7 +233,54 @@ Undo and redo cover the whole resume and coalesce rapid typing into single steps
 | `Esc`                  | Close panels  |
 
 The page counter under the preview is not an estimate: it lays the resume out with the real
-PDF engine, debounced, and reports the page count the exported file will have.
+PDF engine, debounced, and reports the page count the exported file will have. When it reports
+more than one page, a "Fit to one page" control appears next to it with a shortlist of settings
+tweaks — denser spacing, narrower margins, a smaller size, the compact template, or a combination —
+each one run through the same real engine so the page count it promises is the page count you get.
+
+### Page flow
+
+Every section card has a **Page flow** field with two toggles. **Start on a new page** pushes the
+section to the top of a fresh page; the preview marks the spot with a dashed "New page" line (the
+on-screen sheet is one continuous column, so the real break only happens in the PDF, in print, and
+in the `.docx`). **Keep entries whole** (or **Keep on one page** for a section without entries)
+stops an entry from being split across two pages and keeps the heading with the first entry; a
+section without entries is moved whole. A block taller than a page still splits — there is nowhere
+else for it to go. Both are off by default, so an existing draft paginates exactly as before.
+
+The PDF engine implements keep-together by drawing the block in place, and if that crossed a page
+while the block had not started at the top of one, rolling the attempt back — page operators,
+links, marked content and the structure tree alike — and drawing it again from a fresh page
+(`keepTogether` in `src/pdf/doc.ts`). In Word the same flags become `pageBreakBefore`,
+`keepNext` and `keepLines`.
+
+## Import and export
+
+### Word
+
+**Download .docx** in the Drafts panel writes the current draft as a Word document with no
+runtime dependency: `src/interchange/docx.ts` emits the WordprocessingML parts and
+`src/interchange/zip-write.ts` packs them into a stored (uncompressed) zip. The layout is one
+ATS-friendly flow — no sidebar, no skill chips, and no photo — but it carries over the template's
+fonts (mapped to Georgia/Arial, since the vendored faces are not embedded), sizes, accent colour,
+heading rules, page size and margins, so it reads as the same resume. Rich descriptions become
+real Word bullets and numbered lists with bold/italic/underline runs and live hyperlinks; a headed
+matrix becomes a real table with spanning subheads and right-aligned columns; the page-flow flags
+map onto Word's own paragraph properties. The output round-trips through Papertrail's own `.docx`
+importer, which is what `tests/docx-export.test.ts` checks.
+
+Importing a `.docx` — **Import a Word file** in the same panel — reads the text, section structure
+and tables of any Word resume into a new draft.
+
+### JSON Resume
+
+The Drafts import/export panel reads and writes [JSON Resume](https://jsonresume.org/schema/)
+(schema v1.0.0) alongside Papertrail's own format. Pasting or choosing a `.json` file that looks
+like a JSON Resume document (a `basics` object, or a `$schema` mentioning `jsonresume`) converts
+it into a new draft via `src/interchange/json-resume.ts`, which is DOM-free and reusable outside
+the editor; anything that couldn't be mapped one-to-one is listed under the import result the way
+a `.docx` import lists its notes. "Download JSON Resume" writes the current draft back out in the
+same schema, and "Download .json" writes the plain Papertrail export envelope.
 
 ## Tests
 

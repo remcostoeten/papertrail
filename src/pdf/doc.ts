@@ -193,6 +193,92 @@ export function ensure(doc: PdfDoc, col: Column, height: number): boolean {
   return true
 }
 
+/** Moves the column to the top of a fresh page, unless it is already there. */
+export function pageBreak(doc: PdfDoc, col: Column): void {
+  if (col.y >= doc.geo.topY) return
+  col.page += 1
+  doc.page(col.page)
+  col.y = doc.geo.topY
+  if (doc.marked) continueMark(doc, col.page)
+}
+
+type PageMark = {
+  ops: number
+  bg: number
+  links: number
+  nextMcid: number
+}
+
+type Snapshot = {
+  pages: PageMark[]
+  kids: number[]
+  marked: StructElem | null
+  markedPage: number
+  linkMarks: { page: number; from: number }[]
+  colY: number
+  colPage: number
+}
+
+function snapshot(doc: PdfDoc, col: Column): Snapshot {
+  return {
+    pages: doc.pages.map(page => ({
+      ops: page.ops.length,
+      bg: page.bg.length,
+      links: page.links.length,
+      nextMcid: page.nextMcid,
+    })),
+    kids: doc.open.map(elem => elem.kids.length),
+    marked: doc.marked,
+    markedPage: doc.markedPage,
+    linkMarks: doc.linkMarks.slice(),
+    colY: col.y,
+    colPage: col.page,
+  }
+}
+
+/**
+ * Undoes everything drawn since `snap`. Drawing only ever appends — to page operator
+ * lists, to link lists, and to the kids of the elements open at the time — so truncating
+ * each of those back to its recorded length is a complete rollback.
+ */
+function restore(doc: PdfDoc, col: Column, snap: Snapshot): void {
+  doc.pages.length = snap.pages.length
+  snap.pages.forEach((mark, i) => {
+    const page = doc.pages[i]
+    if (!page) return
+    page.ops.length = mark.ops
+    page.bg.length = mark.bg
+    page.links.length = mark.links
+    page.nextMcid = mark.nextMcid
+  })
+  doc.open.length = snap.kids.length
+  snap.kids.forEach((count, i) => {
+    const elem = doc.open[i]
+    if (elem) elem.kids.length = count
+  })
+  doc.marked = snap.marked
+  doc.markedPage = snap.markedPage
+  doc.linkMarks = snap.linkMarks.slice()
+  col.y = snap.colY
+  col.page = snap.colPage
+}
+
+/**
+ * Draws a block that must not straddle a page break. The block is drawn in place first;
+ * if that crossed onto a new page while the block had not started at the top of one, the
+ * attempt is rolled back and the block is drawn again from a fresh page. A block taller
+ * than a page still splits — there is nowhere else for it to go.
+ */
+export function keepTogether(doc: PdfDoc, col: Column, draw: () => void): void {
+  const atTop = col.y >= doc.geo.topY
+  const snap = snapshot(doc, col)
+  draw()
+  if (atTop || col.page === snap.colPage) return
+  restore(doc, col, snap)
+  pageBreak(doc, col)
+  draw()
+}
+
 /** Decoration carries no meaning, so it is marked as an artifact and skipped by readers. */
 export function fillRect(
   target: string[],

@@ -18,6 +18,7 @@ import type {
   LanguagesSection,
   MatrixRow,
   MatrixSection,
+  PhotoPosKey,
   Resume,
   Section,
   TableColumn,
@@ -30,6 +31,12 @@ import { isCollapsed, toggleCollapsed } from './collapse'
 import { renderNav } from './render-nav'
 
 let confirmingReset = false
+
+const PHOTO_POSITIONS: { value: PhotoPosKey; label: string }[] = [
+  { value: 'left', label: 'Left' },
+  { value: 'center', label: 'Centred' },
+  { value: 'right', label: 'Right' },
+]
 
 function applyAndRefresh(): void {
   refreshAll()
@@ -78,10 +85,34 @@ function personalCard(state: Resume): HTMLDivElement {
       : null,
   ])
 
+  const photoPos = state.settings.photoPos ?? 'right'
+  const positionSeg = el(
+    'div',
+    { class: 'seg', role: 'group', 'aria-label': 'Photo position' },
+    PHOTO_POSITIONS.map(choice =>
+      el('button', {
+        type: 'button',
+        text: choice.label,
+        'aria-pressed': String(choice.value === photoPos),
+        onclick: () => {
+          state.settings.photoPos = choice.value
+          applyAndRefresh()
+        },
+      }),
+    ),
+  )
+
   const body = el('div', { class: 'card-body' }, [
     fieldInput('Full name', p.name, bind('name')),
     fieldInput('Job title', p.title, bind('title')),
-    el('div', { class: 'field' }, [el('label', { text: 'Photo' }), photoRow]),
+    el('div', { class: 'field' }, [
+      el('label', { text: 'Photo' }),
+      photoRow,
+      p.photo ? positionSeg : null,
+      p.photo && styleOf(state.settings.template).layout === 'sidebar'
+        ? el('p', { class: 'hint', text: 'This template keeps the photo in the sidebar.' })
+        : null,
+    ]),
     el('div', { class: 'field' }, [el('label', { text: 'Contact & detail fields' })]),
   ])
 
@@ -548,6 +579,41 @@ function columnPicker(section: Section): HTMLDivElement {
   return el('div', { class: 'field' }, [el('label', { text: 'Column' }), seg])
 }
 
+/** Start-on-new-page and keep-together toggles; the PDF honours them, the preview marks them. */
+function pageFlowPicker(section: Section): HTMLDivElement {
+  const keepLabel = hasEntries(section) ? 'Keep entries whole' : 'Keep on one page'
+  const seg = el('div', { class: 'seg', role: 'group', 'aria-label': 'Page flow' }, [
+    el('button', {
+      type: 'button',
+      text: 'Start on a new page',
+      'aria-pressed': String(Boolean(section.pageBreak)),
+      onclick: () => {
+        section.pageBreak = section.pageBreak ? undefined : true
+        applyAndRefresh()
+      },
+    }),
+    el('button', {
+      type: 'button',
+      text: keepLabel,
+      'aria-pressed': String(Boolean(section.keepTogether)),
+      onclick: () => {
+        section.keepTogether = section.keepTogether ? undefined : true
+        applyAndRefresh()
+      },
+    }),
+  ])
+  return el('div', { class: 'field' }, [
+    el('label', { text: 'Page flow' }),
+    seg,
+    el('div', {
+      class: 'hint',
+      text: hasEntries(section)
+        ? 'Keeping entries whole never splits one across two pages and keeps the heading with the first.'
+        : 'Keeping the section on one page moves it down when it would straddle a page break.',
+    }),
+  ])
+}
+
 function duplicateSection(section: Section): Section {
   const copy = structuredClone(section)
   copy.id = uid()
@@ -637,6 +703,7 @@ function sectionCard(state: Resume, section: Section, index: number): HTMLDivEle
   if (styleOf(state.settings.template).layout === 'sidebar') {
     body.appendChild(columnPicker(section))
   }
+  body.appendChild(pageFlowPicker(section))
 
   if (section.type === 'summary') {
     body.appendChild(

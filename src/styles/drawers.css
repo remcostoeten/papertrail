@@ -1,10 +1,11 @@
 /* ---------- Drawers ---------- */
 .drawer {
   position: fixed;
-  top: 53px;
+  top: var(--appbar-h);
   bottom: 0;
   z-index: 40;
-  width: min(330px, 100vw);
+  width: min(330px, 86vw);
+  overscroll-behavior: contain;
   background: var(--panel);
   box-shadow: var(--shadow);
   padding: 18px;
@@ -102,29 +103,25 @@ input.swatch::-moz-color-swatch {
   color: var(--accent-ink);
 }
 
-.stepper {
+.range-row {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin-top: 8px;
+  gap: 10px;
+  margin-top: 10px;
 }
-.stepper button {
-  width: 30px;
-  height: 30px;
-  border: 1px solid var(--line);
-  border-radius: 7px;
-  background: transparent;
-  font-size: 15px;
-  line-height: 1;
-  font-weight: 600;
-}
-.stepper button:disabled {
-  opacity: 0.4;
-}
-.stepper output {
+.range-row input[type='range'] {
   flex: 1;
-  text-align: center;
-  font-size: 13px;
+  min-width: 0;
+  height: 18px;
+  padding: 0;
+  background: transparent;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+.range-row output {
+  width: 46px;
+  text-align: right;
+  font-size: 12px;
   font-variant-numeric: tabular-nums;
   color: var(--ink-soft);
 }
@@ -171,45 +168,6 @@ input.swatch::-moz-color-swatch {
   opacity: 1;
 }
 
-/* Library */
-.lib-list {
-  margin-top: 14px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-.lib-item {
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  padding: 10px 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-.lib-item.current {
-  border-color: var(--accent);
-}
-.lib-item .lib-top {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px;
-}
-.lib-item .lib-top strong {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.lib-item time {
-  font-size: 11px;
-  color: var(--ink-soft);
-  white-space: nowrap;
-}
-.lib-actions {
-  display: flex;
-  gap: 6px;
-  flex-wrap: wrap;
-}
 .share-panel {
   display: flex;
   flex-direction: column;
@@ -306,6 +264,36 @@ input.swatch::-moz-color-swatch {
   font-size: 13px;
   color: var(--ink-soft);
 }
+/* A drawer covers most of a phone screen, so the strip left beside it is a poor dismiss
+   target. The scrim gives the outside-click handler something worth tapping. */
+@media (max-width: 640px) {
+  body:has(.drawer.open)::before {
+    content: '';
+    position: fixed;
+    inset: var(--appbar-h) 0 0 0;
+    z-index: 39;
+    background: rgba(0, 0, 0, 0.42);
+  }
+  .drawer {
+    padding-bottom: max(18px, env(safe-area-inset-bottom));
+  }
+  .swatch {
+    width: 34px;
+    height: 34px;
+  }
+  .seg button {
+    padding: 10px 4px;
+  }
+  .shortcuts {
+    grid-template-columns: 1fr;
+    gap: 2px 0;
+  }
+  .shortcuts dt {
+    justify-content: flex-start;
+    margin-top: 8px;
+  }
+}
+
 kbd {
   display: inline-block;
   min-width: 22px;

@@ -136,7 +136,7 @@
   overflow-wrap: break-word;
 }
 .rich-box:focus {
-  outline: 2px solid var(--accent);
+  outline: 1.5px solid var(--ring);
   outline-offset: -1px;
 }
 .rich-box ul,
@@ -311,4 +311,59 @@
 }
 .card-body > .field .seg {
   width: 100%;
+}
+
+@media (max-width: 640px) {
+  .card {
+    margin-bottom: 10px;
+  }
+  .card-body {
+    padding: 4px 10px 12px;
+  }
+  .entry {
+    padding: 2px 8px 10px;
+  }
+  .field-row {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .contact-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 5px;
+  }
+  .contact-row .row-actions {
+    grid-row: 1;
+    grid-column: 2;
+    justify-content: flex-end;
+  }
+  .contact-row input:not(.row-label) {
+    grid-column: 1 / -1;
+  }
+  .link-row {
+    flex-wrap: wrap;
+  }
+  .link-row input {
+    flex-basis: 100%;
+  }
+}
+
+/* Hover-revealed affordances never appear on a touch screen, and 28px squares are below
+   the comfortable tap target, so coarse pointers get larger permanent controls. */
+@media (pointer: coarse) {
+  .icon-btn {
+    width: 36px;
+    height: 36px;
+  }
+  .rich-toolbar button {
+    min-width: 34px;
+    height: 34px;
+  }
+  .drag-grip {
+    width: 28px;
+    height: 34px;
+  }
+  .add-entry,
+  .nav-add {
+    padding: 12px 10px;
+  }
 }

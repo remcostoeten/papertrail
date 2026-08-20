@@ -1,17 +1,20 @@
 {
   "name": "papertrail",
-  "private": true,
+  "private": false,
   "version": "0.1.0",
   "type": "module",
   "packageManager": "pnpm@11.17.0",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
-    "build:worker": "pnpm build && wrangler deploy --config worker/wrangler.jsonc --dry-run",
+    "build:worker": "pnpm build && wrangler deploy --config worker/wrangler.jsonc --env production --dry-run",
+    "migrate:prod": "wrangler d1 migrations apply papertrail --remote --env production --config worker/wrangler.jsonc",
+    "deploy": "pnpm build && pnpm migrate:prod && wrangler deploy --config worker/wrangler.jsonc --env production",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "typecheck:worker": "tsc -p worker/tsconfig.json",
     "test": "vitest run",
+    "test:worker": "vitest run --config worker/vitest.config.ts",
     "test:watch": "vitest",
     "test:update-golden": "UPDATE_GOLDEN=1 vitest run tests/golden.test.ts",
     "lint": "eslint . --max-warnings 0",
@@ -19,9 +22,11 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "build:single": "tsc --noEmit && vite build --mode singlefile",
-    "build:fonts": "node scripts/build-fonts.mjs"
+    "build:fonts": "node scripts/build-fonts.mjs",
+    "build:og": "node scripts/build-og.mjs"
   },
   "devDependencies": {
+    "@cloudflare/vitest-pool-workers": "^0.22.0",
     "@cloudflare/workers-types": "^5.20260818.1",
     "@eslint/js": "^10.0.1",
     "@types/jsdom": "^30.0.0",

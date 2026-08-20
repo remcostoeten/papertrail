@@ -65,9 +65,9 @@ export function marginMm(margin: MarginValue): number {
   return Math.round(marginBox(margin).x / PT_PER_MM)
 }
 
-/** Nudges a margin by whole millimetres, returning points for storage. */
-export function stepMargin(margin: MarginValue, deltaMm: number): number {
-  return clampMm(marginMm(margin) + deltaMm) * PT_PER_MM
+/** Converts a millimetre margin to the points a custom margin is stored in. */
+export function marginFromMm(mm: number): number {
+  return clampMm(mm) * PT_PER_MM
 }
 
 export function pageGeometry(size: PageSizeKey, margin: MarginValue): PageGeometry {

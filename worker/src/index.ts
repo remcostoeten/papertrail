@@ -1,10 +1,27 @@
-type Env = {
+export type Env = {
   APP_ORIGIN: string
   ASSETS: Fetcher
   DB: D1Database
-  GOOGLE_CLIENT_ID: string
-  GOOGLE_CLIENT_SECRET: string
+  GITHUB_CLIENT_ID?: string
+  GITHUB_CLIENT_SECRET?: string
+  GOOGLE_CLIENT_ID?: string
+  GOOGLE_CLIENT_SECRET?: string
   SHARED_RATE_LIMIT: RateLimit
+}
+
+export type Provider = 'google' | 'github'
+
+/** What a provider tells us about the person, once its own checks have passed. */
+export type Profile = {
+  email: string
+  name: string
+  picture?: string
+  subject: string
+}
+
+type OAuthClient = {
+  id: string
+  secret: string
 }
 
 type Account = {
@@ -28,8 +45,17 @@ type GoogleClaims = {
   sub: string
 }
 
-type GoogleTokenResponse = {
-  id_token?: string
+type GithubUser = {
+  avatar_url?: string
+  id: number
+  login: string
+  name?: string | null
+}
+
+type GithubEmail = {
+  email: string
+  primary: boolean
+  verified: boolean
 }
 
 type JwtHeader = {
@@ -46,6 +72,9 @@ type LibraryDraft = {
   name: string
   updated: number
   data: unknown
+  baseId?: string
+  target?: string
+  jobText?: string
 }
 
 type Tombstone = {
@@ -83,8 +112,12 @@ type DraftRow = {
   id: string
   name: string
   updated_at: number
+  base_id: string | null
+  target: string | null
+  job_text: string | null
 }
 
+const knownProviders: Provider[] = ['google', 'github']
 const sessionLifetime = 30 * 24 * 60 * 60 * 1000
 const tombstoneLifetime = 90 * 24 * 60 * 60 * 1000
 const shareLimit = 20
@@ -152,13 +185,16 @@ function googleKeys(value: unknown): GoogleJwk[] {
   return (value as { keys: GoogleJwk[] }).keys
 }
 
-function googleTokens(value: unknown): GoogleTokenResponse | null {
+function tokenField(value: unknown, field: 'id_token' | 'access_token'): string | null {
   if (!value || typeof value !== 'object') return null
-  const idToken = (value as { id_token?: unknown }).id_token
-  return typeof idToken === 'string' ? { id_token: idToken } : null
+  const token = (value as Record<string, unknown>)[field]
+  return typeof token === 'string' && token ? token : null
 }
 
-async function verifyGoogleIdToken(idToken: string, env: Env): Promise<GoogleClaims | null> {
+async function verifyGoogleIdToken(
+  idToken: string,
+  client: OAuthClient,
+): Promise<GoogleClaims | null> {
   const [encodedHeader, encodedClaims, encodedSignature, ...extra] = idToken.split('.')
   if (!encodedHeader || !encodedClaims || !encodedSignature || extra.length > 0) return null
 
@@ -173,7 +209,7 @@ async function verifyGoogleIdToken(idToken: string, env: Env): Promise<GoogleCla
 
   if (header.alg !== 'RS256' || !header.kid) return null
   if (!['accounts.google.com', 'https://accounts.google.com'].includes(claims.iss)) return null
-  if (claims.aud !== env.GOOGLE_CLIENT_ID || claims.exp * 1000 <= Date.now()) return null
+  if (claims.aud !== client.id || claims.exp * 1000 <= Date.now()) return null
   if (!claims.sub || !claims.email || !claims.email_verified) return null
 
   const keysResponse = await fetch('https://www.googleapis.com/oauth2/v3/certs')
@@ -248,7 +284,10 @@ function isLibrary(value: unknown): value is Library {
       typeof draft.updated === 'number' &&
       Number.isFinite(draft.updated) &&
       draft.data !== null &&
-      typeof draft.data === 'object'
+      typeof draft.data === 'object' &&
+      (draft.baseId === undefined || typeof draft.baseId === 'string') &&
+      (draft.target === undefined || typeof draft.target === 'string') &&
+      (draft.jobText === undefined || typeof draft.jobText === 'string')
     )
   })
 }
@@ -262,7 +301,7 @@ function libraryFromPayload(value: unknown): Library | null {
 async function readLibrary(userId: string, env: Env): Promise<Library> {
   const [draftResult, state] = await env.DB.batch([
     env.DB.prepare(
-      'SELECT id, name, updated_at, data, deleted_at FROM drafts WHERE user_id = ?',
+      'SELECT id, name, updated_at, data, deleted_at, base_id, target, job_text FROM drafts WHERE user_id = ?',
     ).bind(userId),
     env.DB.prepare('SELECT current_draft_id FROM library_state WHERE user_id = ?').bind(userId),
   ])
@@ -276,6 +315,9 @@ async function readLibrary(userId: string, env: Env): Promise<Library> {
       name: row.name,
       updated: row.updated_at,
       data: JSON.parse(row.data) as unknown,
+      baseId: row.base_id ?? undefined,
+      target: row.target ?? undefined,
+      jobText: row.job_text ?? undefined,
     })),
     deleted: rows
       .filter(row => row.deleted_at !== null)
@@ -301,15 +343,27 @@ async function saveLibrary(userId: string, library: Library, env: Env): Promise<
     if (buried !== undefined && buried >= draft.updated) return
     statements.push(
       env.DB.prepare(
-        `INSERT INTO drafts (user_id, id, name, updated_at, data, deleted_at)
-           VALUES (?, ?, ?, ?, ?, NULL)
+        `INSERT INTO drafts (user_id, id, name, updated_at, data, deleted_at, base_id, target, job_text)
+           VALUES (?, ?, ?, ?, ?, NULL, ?, ?, ?)
            ON CONFLICT(user_id, id) DO UPDATE SET
              name = excluded.name,
              updated_at = excluded.updated_at,
              data = excluded.data,
-             deleted_at = NULL
+             deleted_at = NULL,
+             base_id = excluded.base_id,
+             target = excluded.target,
+             job_text = excluded.job_text
            WHERE excluded.updated_at >= drafts.updated_at`,
-      ).bind(userId, draft.id, draft.name, draft.updated, JSON.stringify(draft.data)),
+      ).bind(
+        userId,
+        draft.id,
+        draft.name,
+        draft.updated,
+        JSON.stringify(draft.data),
+        draft.baseId ?? null,
+        draft.target ?? null,
+        draft.jobText ?? null,
+      ),
     )
   })
 
@@ -520,81 +574,228 @@ function countView(token: string, env: Env, ctx: ExecutionContext): void {
   )
 }
 
-function startGoogleAuth(request: Request, env: Env): Response {
-  const state = crypto.randomUUID()
-  const callback = appUrl(env, '/api/auth/callback').toString()
-  const authorize = new URL('https://accounts.google.com/o/oauth2/v2/auth')
-  authorize.searchParams.set('client_id', env.GOOGLE_CLIENT_ID)
-  authorize.searchParams.set('redirect_uri', callback)
-  authorize.searchParams.set('response_type', 'code')
-  authorize.searchParams.set('scope', 'openid email profile')
+function isProvider(value: string): value is Provider {
+  return (knownProviders as string[]).includes(value)
+}
+
+function clientFor(provider: Provider, env: Env): OAuthClient | null {
+  const id = provider === 'google' ? env.GOOGLE_CLIENT_ID : env.GITHUB_CLIENT_ID
+  const secret = provider === 'google' ? env.GOOGLE_CLIENT_SECRET : env.GITHUB_CLIENT_SECRET
+  return id && secret ? { id, secret } : null
+}
+
+/** A provider with no credentials configured is not offered, so the UI cannot lead into a dead end. */
+function configuredProviders(env: Env): Provider[] {
+  return knownProviders.filter(provider => clientFor(provider, env) !== null)
+}
+
+/**
+ * Google's redirect URI was registered before there was a second provider and is left alone;
+ * new providers get the per-provider path their own consoles default to.
+ */
+function callbackUrl(provider: Provider, env: Env): string {
+  return appUrl(
+    env,
+    provider === 'google' ? '/api/auth/callback' : `/api/auth/callback/${provider}`,
+  ).toString()
+}
+
+function authorizeUrl(provider: Provider, client: OAuthClient, state: string, env: Env): string {
+  const authorize = new URL(
+    provider === 'google'
+      ? 'https://accounts.google.com/o/oauth2/v2/auth'
+      : 'https://github.com/login/oauth/authorize',
+  )
+  authorize.searchParams.set('client_id', client.id)
+  authorize.searchParams.set('redirect_uri', callbackUrl(provider, env))
   authorize.searchParams.set('state', state)
-  authorize.searchParams.set('prompt', 'select_account')
-  return redirect(authorize.toString(), {
-    'set-cookie': cookie('papertrail_oauth_state', state, request, { maxAge: 600 }),
+  authorize.searchParams.set(
+    'scope',
+    provider === 'google' ? 'openid email profile' : 'read:user user:email',
+  )
+  if (provider === 'google') {
+    authorize.searchParams.set('response_type', 'code')
+    authorize.searchParams.set('prompt', 'select_account')
+  }
+  return authorize.toString()
+}
+
+/** The cookie carries the provider as well as the nonce, so the callback knows who is answering. */
+function startAuth(provider: Provider, request: Request, env: Env): Response {
+  const client = clientFor(provider, env)
+  if (!client) return redirect(appUrl(env, '/').toString())
+
+  const nonce = crypto.randomUUID()
+  return redirect(authorizeUrl(provider, client, nonce, env), {
+    'set-cookie': cookie('papertrail_oauth_state', `${provider}:${nonce}`, request, {
+      maxAge: 600,
+    }),
   })
 }
 
-async function finishGoogleAuth(request: Request, env: Env): Promise<Response> {
-  const url = new URL(request.url)
-  const code = url.searchParams.get('code')
-  const state = url.searchParams.get('state')
-  const expectedState = parseCookies(request).get('papertrail_oauth_state')
-  const clearState = cookie('papertrail_oauth_state', '', request, { maxAge: 0 })
-
-  if (!code || !state || !expectedState || state !== expectedState) {
-    return redirect(appUrl(env, '/').toString(), { 'set-cookie': clearState })
-  }
-
-  const callback = appUrl(env, '/api/auth/callback').toString()
+async function googleProfile(code: string, client: OAuthClient, env: Env): Promise<Profile | null> {
   const tokenResponse = await fetch('https://oauth2.googleapis.com/token', {
     method: 'POST',
     headers: { 'content-type': 'application/x-www-form-urlencoded' },
     body: new URLSearchParams({
-      client_id: env.GOOGLE_CLIENT_ID,
-      client_secret: env.GOOGLE_CLIENT_SECRET,
+      client_id: client.id,
+      client_secret: client.secret,
       code,
       grant_type: 'authorization_code',
-      redirect_uri: callback,
+      redirect_uri: callbackUrl('google', env),
     }),
   })
-  if (!tokenResponse.ok) return redirect(appUrl(env, '/').toString(), { 'set-cookie': clearState })
+  if (!tokenResponse.ok) return null
 
-  const tokens = googleTokens(await tokenResponse.json())
-  if (!tokens?.id_token) return redirect(appUrl(env, '/').toString(), { 'set-cookie': clearState })
-  const claims = await verifyGoogleIdToken(tokens.id_token, env)
-  if (!claims) return redirect(appUrl(env, '/').toString(), { 'set-cookie': clearState })
+  const idToken = tokenField(await tokenResponse.json(), 'id_token')
+  if (!idToken) return null
+  const claims = await verifyGoogleIdToken(idToken, client)
+  if (!claims) return null
+
+  return {
+    subject: claims.sub,
+    email: claims.email,
+    name: claims.name ?? claims.email,
+    picture: claims.picture,
+  }
+}
+
+async function githubApi<T>(path: string, token: string): Promise<T | null> {
+  const response = await fetch(`https://api.github.com${path}`, {
+    headers: {
+      accept: 'application/vnd.github+json',
+      authorization: `Bearer ${token}`,
+      'user-agent': 'papertrail',
+    },
+  })
+  return response.ok ? await response.json() : null
+}
+
+/**
+ * GitHub hands back no identity token, so the account comes from two calls. The email has to be
+ * one GitHub itself marked verified: linking an unverified address to an existing account would
+ * hand that account to whoever typed the address in.
+ */
+async function githubProfile(code: string, client: OAuthClient, env: Env): Promise<Profile | null> {
+  const tokenResponse = await fetch('https://github.com/login/oauth/access_token', {
+    method: 'POST',
+    headers: { accept: 'application/json', 'content-type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({
+      client_id: client.id,
+      client_secret: client.secret,
+      code,
+      redirect_uri: callbackUrl('github', env),
+    }),
+  })
+  if (!tokenResponse.ok) return null
+
+  const token = tokenField(await tokenResponse.json(), 'access_token')
+  if (!token) return null
+
+  const user = await githubApi<GithubUser>('/user', token)
+  if (!user || typeof user.id !== 'number') return null
+
+  const emails = await githubApi<GithubEmail[]>('/user/emails', token)
+  if (!Array.isArray(emails)) return null
+  const chosen =
+    emails.find(entry => entry.primary && entry.verified) ?? emails.find(entry => entry.verified)
+  if (!chosen?.email) return null
+
+  return {
+    subject: String(user.id),
+    email: chosen.email,
+    name: user.name || user.login,
+    picture: user.avatar_url,
+  }
+}
+
+function profileFor(
+  provider: Provider,
+  code: string,
+  client: OAuthClient,
+  env: Env,
+): Promise<Profile | null> {
+  return provider === 'google' ? googleProfile(code, client, env) : githubProfile(code, client, env)
+}
+
+/**
+ * Signing in with a second provider lands on the account that already owns the email rather than
+ * starting an empty one — safe only because every profile that reaches here carries an address the
+ * provider verified. An identity that already exists keeps the user it was first attached to, even
+ * if the provider now reports some other email: re-pointing it would move the account to whoever
+ * owns that address.
+ */
+export async function linkIdentity(
+  provider: Provider,
+  profile: Profile,
+  env: Env,
+): Promise<string | null> {
+  const now = Date.now()
+  const email = profile.email.trim().toLowerCase()
+  const picture = profile.picture ?? null
+
+  const known = await env.DB.prepare(
+    'SELECT user_id FROM identities WHERE provider = ? AND subject = ?',
+  )
+    .bind(provider, profile.subject)
+    .first<{ user_id: string }>()
+  if (known) {
+    await env.DB.prepare('UPDATE users SET name = ?, picture = ?, updated_at = ? WHERE id = ?')
+      .bind(profile.name, picture, now, known.user_id)
+      .run()
+    return known.user_id
+  }
+
+  const user = await env.DB.prepare(
+    `INSERT INTO users (id, email, name, picture, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?)
+       ON CONFLICT(email) DO UPDATE SET
+         name = excluded.name,
+         picture = excluded.picture,
+         updated_at = excluded.updated_at
+       RETURNING id`,
+  )
+    .bind(crypto.randomUUID(), email, profile.name, picture, now, now)
+    .first<{ id: string }>()
+  if (!user) return null
+
+  await env.DB.prepare(
+    `INSERT INTO identities (provider, subject, user_id, created_at) VALUES (?, ?, ?, ?)
+       ON CONFLICT (provider, subject) DO NOTHING`,
+  )
+    .bind(provider, profile.subject, user.id, now)
+    .run()
+  return user.id
+}
+
+async function finishAuth(request: Request, env: Env): Promise<Response> {
+  const url = new URL(request.url)
+  const code = url.searchParams.get('code')
+  const state = url.searchParams.get('state')
+  const [provider, nonce] = (parseCookies(request).get('papertrail_oauth_state') ?? '').split(':')
+  const clearState = cookie('papertrail_oauth_state', '', request, { maxAge: 0 })
+  const home = redirect(appUrl(env, '/').toString(), { 'set-cookie': clearState })
+
+  if (!code || !state || !nonce || state !== nonce) return home
+  if (!provider || !isProvider(provider)) return home
+  const client = clientFor(provider, env)
+  if (!client) return home
+
+  const profile = await profileFor(provider, code, client, env)
+  if (!profile) return home
+  const id = await linkIdentity(provider, profile, env)
+  if (!id) return home
 
   const now = Date.now()
-  const userId = crypto.randomUUID()
-  const user = await env.DB.prepare('SELECT id FROM users WHERE google_subject = ?')
-    .bind(claims.sub)
-    .first<{ id: string }>()
-  const id = user?.id ?? userId
-  await env.DB.batch([
-    env.DB.prepare(
-      `INSERT INTO users (id, google_subject, email, name, picture, created_at, updated_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?)
-         ON CONFLICT(google_subject) DO UPDATE SET
-           email = excluded.email,
-           name = excluded.name,
-           picture = excluded.picture,
-           updated_at = excluded.updated_at`,
-    ).bind(
-      id,
-      claims.sub,
-      claims.email,
-      claims.name ?? claims.email,
-      claims.picture ?? null,
-      now,
-      now,
-    ),
-    env.DB.prepare('DELETE FROM sessions WHERE expires_at <= ?').bind(now),
-  ])
   const sessionId = crypto.randomUUID()
-  await env.DB.prepare('INSERT INTO sessions (id, user_id, expires_at) VALUES (?, ?, ?)')
-    .bind(sessionId, id, now + sessionLifetime)
-    .run()
+  await env.DB.batch([
+    env.DB.prepare('DELETE FROM sessions WHERE expires_at <= ?').bind(now),
+    env.DB.prepare('INSERT INTO sessions (id, user_id, expires_at) VALUES (?, ?, ?)').bind(
+      sessionId,
+      id,
+      now + sessionLifetime,
+    ),
+  ])
 
   return redirectWithCookies(appUrl(env, '/').toString(), [
     clearState,
@@ -604,10 +805,14 @@ async function finishGoogleAuth(request: Request, env: Env): Promise<Response> {
 
 async function handleApi(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
   const url = new URL(request.url)
-  if (url.pathname === '/api/auth/google' && request.method === 'GET')
-    return startGoogleAuth(request, env)
-  if (url.pathname === '/api/auth/callback' && request.method === 'GET')
-    return finishGoogleAuth(request, env)
+  if (url.pathname === '/api/auth/providers' && request.method === 'GET')
+    return json({ providers: configuredProviders(env) })
+
+  const startPath = /^\/api\/auth\/([a-z]+)$/.exec(url.pathname)?.[1]
+  if (startPath && isProvider(startPath) && request.method === 'GET')
+    return startAuth(startPath, request, env)
+  if (/^\/api\/auth\/callback(\/[a-z]+)?$/.test(url.pathname) && request.method === 'GET')
+    return finishAuth(request, env)
   if (url.pathname === '/api/auth/logout' && request.method === 'POST') {
     if (!isSameOrigin(request, env)) return new Response(null, { status: 403 })
     const id = parseCookies(request).get('papertrail_session')
@@ -671,9 +876,78 @@ async function handleApi(request: Request, env: Env, ctx: ExecutionContext): Pro
   return json({ error: 'Not found' }, { status: 404 })
 }
 
+/**
+ * The person behind the snapshot, when the stored draft still looks like one. A share is a
+ * frozen copy of whatever schema was current when it was minted, so nothing here may assume
+ * a shape: a card built from a stale draft has to degrade to the generic wording instead of
+ * throwing on the request path.
+ */
+function sharedPerson(share: PublicShare): { name: string; title: string } {
+  const fallback = { name: '', title: '' }
+  let parsed: unknown
+  try {
+    parsed = JSON.parse(share.data)
+  } catch {
+    return fallback
+  }
+  const personal = (parsed as { personal?: { name?: unknown; title?: unknown } } | null)?.personal
+  return {
+    name: typeof personal?.name === 'string' ? personal.name.trim() : '',
+    title: typeof personal?.title === 'string' ? personal.title.trim() : '',
+  }
+}
+
+/** Under a link preview's own truncation, so scrapers cut nothing mid-sentence. */
+function clamp(value: string, limit: number): string {
+  return value.length <= limit ? value : `${value.slice(0, limit - 1).trimEnd()}…`
+}
+
+function shareTitle(share: PublicShare): string {
+  return `${share.name || 'Resume'} · Papertrail`
+}
+
+function shareDescription(share: PublicShare): string {
+  const { name, title } = sharedPerson(share)
+  const who = [name, title].filter(Boolean).join(' · ')
+  const line = who ? `${who} — resume shared from Papertrail.` : 'A resume shared from Papertrail.'
+  return clamp(line, 180)
+}
+
+/**
+ * The tags a pasted link is previewed with. `og:image` is a fixed card rather than a render of
+ * this resume: the page itself is `noindex` and unguessable, and a per-share image would put a
+ * fetchable picture of someone's CV behind the same token.
+ */
+export function shareMetaTags(share: PublicShare, pageUrl: URL): string[] {
+  const title = shareTitle(share)
+  const description = shareDescription(share)
+  const image = new URL('/og.png', pageUrl).toString()
+  const tags: [string, string, ('name' | 'property')?][] = [
+    ['description', description, 'name'],
+    ['og:title', title],
+    ['og:description', description],
+    ['og:type', 'profile'],
+    ['og:site_name', 'Papertrail'],
+    ['og:url', new URL(pageUrl.pathname, pageUrl).toString()],
+    ['og:image', image],
+    ['og:image:type', 'image/png'],
+    ['og:image:width', '1200'],
+    ['og:image:height', '630'],
+    ['og:image:alt', 'A resume typeset by Papertrail'],
+    ['twitter:card', 'summary_large_image', 'name'],
+    ['twitter:title', title, 'name'],
+    ['twitter:description', description, 'name'],
+    ['twitter:image', image, 'name'],
+  ]
+  return tags.map(
+    ([key, value, attribute = 'property']) =>
+      `<meta ${attribute}="${key}" content="${escapeAttribute(value)}">`,
+  )
+}
+
 /** Gives a pasted link a real title and preview instead of the builder's own metadata. */
-function shareDocument(response: Response, share: PublicShare): Response {
-  const title = `${share.name || 'Resume'} · Papertrail`
+function shareDocument(response: Response, share: PublicShare, pageUrl: URL): Response {
+  const title = shareTitle(share)
   return new HTMLRewriter()
     .on('title', {
       element(element) {
@@ -682,10 +956,7 @@ function shareDocument(response: Response, share: PublicShare): Response {
     })
     .on('head', {
       element(element) {
-        element.append(`<meta property="og:title" content="${escapeAttribute(title)}">`, {
-          html: true,
-        })
-        element.append('<meta property="og:type" content="profile">', { html: true })
+        shareMetaTags(share, pageUrl).forEach(tag => element.append(tag, { html: true }))
       },
     })
     .transform(response)
@@ -713,7 +984,7 @@ async function handleSharePage(
   })
 
   const share = token ? await publicShare(token, env) : null
-  return share ? shareDocument(rebuilt, share) : rebuilt
+  return share ? shareDocument(rebuilt, share, url) : rebuilt
 }
 
 export default {

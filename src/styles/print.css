@@ -7,9 +7,14 @@
   .editor,
   .section-nav,
   .drawer,
+  .library-view,
   .mobile-tabs,
   .edit-hint,
-  .fit-badge {
+  .sheet-meta,
+  .stage-tools,
+  .tour,
+  .fit-badge,
+  .tighten-offer {
     display: none !important;
   }
   .workspace {
@@ -21,7 +26,9 @@
     overflow: visible;
     display: block;
   }
+  .stage-inner,
   .sheet-wrap {
+    display: block;
     max-width: none;
   }
   .sheet {
@@ -36,6 +43,13 @@
   .r-section,
   .r-entry {
     break-inside: avoid;
+  }
+  .r-section.r-break-before {
+    break-before: page;
+    padding-top: 0;
+  }
+  .r-break-marker {
+    display: none;
   }
   .r-edit,
   .r-edit.is-editing {

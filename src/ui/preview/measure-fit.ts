@@ -5,6 +5,7 @@ import { fetchFontBytes } from '@/pdf/font-assets'
 import { PDF_FAMS, createFontSet, familiesFor, loadFamilies } from '@/pdf/fonts'
 import { geometryOf } from '@/pdf/page'
 import { noop } from '@/shared/noop'
+import { renderTightenOffer } from '@/ui/preview/tighten'
 import type { Resume } from '@/core/types'
 
 const EXACT_DELAY = 220
@@ -65,6 +66,7 @@ function scheduleExactCount(state: Resume): void {
         if (mine !== generation) return
         const pages = buildPdfDoc(state, null, createFontSet()).pages.length
         setBadge(pages, true)
+        renderTightenOffer(state, pages)
         const sheet = byId('sheet')
         const geo = geometryOf(state.settings)
         const pageHeight = sheet.clientWidth * (geo.h / geo.w)
@@ -83,6 +85,7 @@ export function measureFit(state: Resume): void {
     const width = sheet.clientWidth
     if (!width) {
       byId('fitBadge').hidden = true
+      renderTightenOffer(state, 1)
       return
     }
     const geo = geometryOf(state.settings)

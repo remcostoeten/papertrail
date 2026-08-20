@@ -34,6 +34,16 @@ function table(rows: string[][]): string {
   return `<w:tbl>${body}</w:tbl>`
 }
 
+/** A table whose cells are given as raw XML, for nesting and for picture bullets. */
+function band(rows: string[][]): string {
+  const body = rows
+    .map(cells => `<w:tr>${cells.map(cell => `<w:tc>${cell}</w:tc>`).join('')}</w:tr>`)
+    .join('')
+  return `<w:tbl>${body}</w:tbl>`
+}
+
+const MARKER = '<w:p><w:r><w:drawing/></w:r></w:p>'
+
 function importXml(body: string, rels = new Map<string, string>()): Resume {
   return blocksToResume(parseDocument(doc(body), rels)).resume
 }
@@ -87,6 +97,103 @@ describe('reading the document', () => {
   it('treats a row with one filled cell and one blank as layout', () => {
     const blocks = parseDocument(doc(table([['Work experience', '']])))
     expect(blocks[0]?.kind).toBe('p')
+  })
+
+  it('splices a nested grid into its outer row rather than fusing it into one cell', () => {
+    const inner = table([
+      ['Master Finance', 'Tilburg University', '2016'],
+      ['Vwo', 'Frencken College', '2011'],
+    ])
+    const blocks = parseDocument(
+      doc(
+        band([
+          [para('Educations'), para('Education'), para('Institution'), para('Year')],
+          ['', inner],
+        ]),
+      ),
+    )
+    expect(blocks[0]).toEqual({
+      kind: 'table',
+      rows: [
+        ['Educations', 'Education', 'Institution', 'Year'],
+        ['', 'Master Finance', 'Tilburg University', '2016'],
+        ['', 'Vwo', 'Frencken College', '2011'],
+      ],
+    })
+  })
+
+  it('trims a spliced row of leading blanks so it lines up under the plain rows', () => {
+    const blocks = parseDocument(
+      doc(
+        band([
+          ['', para('Level'), para('Experience')],
+          [para('Focus'), table([['', 'Senior', '6+ years']])],
+        ]),
+      ),
+    )
+    expect(blocks[0]).toEqual({
+      kind: 'table',
+      rows: [
+        ['', 'Level', 'Experience'],
+        ['Focus', 'Senior', '6+ years'],
+      ],
+    })
+  })
+
+  it('reads a picture-bulleted table as bullets', () => {
+    const blocks = parseDocument(
+      doc(
+        band([
+          [MARKER, para('One')],
+          [MARKER, para('Two')],
+        ]),
+      ),
+    )
+    expect(blocks).toMatchObject([
+      { text: 'One', bullet: true },
+      { text: 'Two', bullet: true },
+    ])
+  })
+
+  it('walks a label band through, keeping the label as a line of its own', () => {
+    const list = band([
+      [MARKER, para('Analytical')],
+      [MARKER, para('Team player')],
+    ])
+    const blocks = parseDocument(doc(band([[para('Strengths'), list]])))
+    expect(blocks).toMatchObject([
+      { text: 'Strengths', bullet: false },
+      { text: 'Analytical', bullet: true },
+      { text: 'Team player', bullet: true },
+    ])
+  })
+
+  it('walks a two-column band of body copy through, bullets and marks intact', () => {
+    const left = para(
+      'A paragraph long enough that nobody would mistake it for a data cell, running on ' +
+        'well past the point where a column label would have stopped.',
+    )
+    const right =
+      para('The role included:', { bold: true }) + band([[MARKER, para('Setting things up')]])
+    const blocks = parseDocument(doc(band([[left, right]])))
+    expect(blocks).toMatchObject([
+      { kind: 'p', bullet: false },
+      { kind: 'p', text: 'The role included:', bullet: false },
+      { kind: 'p', text: 'Setting things up', bullet: true },
+    ])
+    expect((blocks[1] as { runs: { bold: boolean }[] }).runs[0]?.bold).toBe(true)
+  })
+
+  it('keeps a two-column table of short cells as data', () => {
+    const blocks = parseDocument(
+      doc(
+        table([
+          ['Skills', 'TypeScript, Go'],
+          ['Tools', 'Vite, Vitest'],
+        ]),
+      ),
+    )
+    expect(blocks[0]?.kind).toBe('table')
   })
 
   it('resolves a hyperlink through the relationships file', () => {
@@ -239,6 +346,46 @@ describe('mapping to a resume', () => {
     expect(section.columns.map(c => c.label)).toEqual(['Skill', 'Level', 'Experience'])
     expect(section.rows[0]).toMatchObject({ kind: 'subhead', cells: ['Process knowledge'] })
     expect(section.rows[1]?.cells).toEqual(['SAP IBP', 'Senior', '6+ years'])
+  })
+
+  it('keeps its own heading when the table names columns rather than itself', () => {
+    const resume = importXml(
+      para('Sam') +
+        para('Dev') +
+        para('Knowledge matrix', { bold: true }) +
+        table([
+          ['', 'Level', 'Experience'],
+          ['SAP IBP', 'Senior', '6+ years'],
+        ]),
+    )
+    expect(resume.sections.find(s => s.type === 'matrix')?.title).toBe('Knowledge matrix')
+  })
+
+  it('drops a matrix column that is blank from its header down', () => {
+    const resume = importXml(
+      para('Sam') +
+        para('Dev') +
+        para('Knowledge matrix', { bold: true }) +
+        table([
+          ['Skill', '', 'Level'],
+          ['SAP IBP', '', 'Senior'],
+        ]),
+    )
+    const section = resume.sections.find(s => s.type === 'matrix') as MatrixSection
+    expect(section.columns.map(c => c.label)).toEqual(['Skill', 'Level'])
+    expect(section.rows[0]?.cells).toEqual(['SAP IBP', 'Senior'])
+  })
+
+  it('drops a line that only repeats a contact already in the header', () => {
+    const resume = importXml(
+      para('Sam de Vries') +
+        para('Developer') +
+        para('LinkedIn https://www.linkedin.com/in/samdevries') +
+        para('Work experience', { bold: true }) +
+        para('Developer', { bold: true }),
+    )
+    expect(resume.personal.contacts.map(c => c.label)).toContain('LinkedIn')
+    expect(resume.sections.some(s => s.type === 'summary')).toBe(false)
   })
 
   it('reads an education table into dated entries', () => {

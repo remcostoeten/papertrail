@@ -5,12 +5,17 @@ import type {
   FontPair,
   SizeKey,
   SpacingKey,
+  SpacingValue,
   Template,
 } from '@/core/types'
 
 export const LIB_KEY = 'papertrail-library-v2'
 export const OLD_KEY = 'papertrail-resume-v1'
 export const ACCOUNT_KEY = 'papertrail-account-v1'
+export const TOUR_KEY = 'papertrail-tour-v1'
+export const PENDING_COPY_KEY = 'papertrail-pending-copy-v1'
+/** Query parameter the share viewer sends a reader to the editor with, carrying the share token. */
+export const COPY_PARAM = 'copy'
 
 export const ACCENTS = ['#0E7569', '#1F4E79', '#7A3B69', '#8A5A19', '#4A4A4A', '#284B3C'] as const
 
@@ -23,6 +28,17 @@ export const FONTS: Record<FontKey, FontPair> = {
 export const SIZES: Record<SizeKey, number> = { s: 0.92, m: 1, l: 1.1 }
 
 export const SPACING: Record<SpacingKey, number> = { compact: 0.82, normal: 1, relaxed: 1.18 }
+
+/** How far a custom density may be dragged, as a multiplier of the normal preset. */
+export const SPACING_RANGE = { min: 0.6, max: 1.6, step: 0.02 }
+
+/** Resolves a stored density — preset name or custom multiplier — to a multiplier. */
+export function spacingScale(spacing: SpacingValue): number {
+  if (typeof spacing === 'number' && Number.isFinite(spacing)) {
+    return Math.min(SPACING_RANGE.max, Math.max(SPACING_RANGE.min, spacing))
+  }
+  return SPACING[spacing as SpacingKey] ?? SPACING.normal
+}
 
 export const ENTRY_LABELS: Record<DetailSectionType, EntryLabels> = {
   experience: { role: 'Job title', org: 'Company', newTitle: 'New role' },

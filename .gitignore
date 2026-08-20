@@ -10,3 +10,5 @@ dev-menu.config.ts
 .dev.vars
 worker/.dev.vars
 set-oauth.sh
+.env
+.vercel

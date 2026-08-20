@@ -1,30 +1,80 @@
 import { persist, replaceState } from '@/app/store'
 import { byId } from '@/ui/dom/el'
-import { beginSignIn, signOut, wireAccount } from '@/storage/account-sync'
+import { signOut, wireAccount } from '@/storage/account-sync'
 import { canRedo, canUndo, redo, setHistoryListener, undo } from '@/core/history'
 import { exportPdf } from '@/pdf/export-pdf'
-import { refreshAll } from '@/app/refresh'
+import { refreshAll, refreshPreview } from '@/app/refresh'
+import { startTour } from '@/ui/tour/tour'
+import { loadNextExample, newDraft, startImport } from '@/ui/library/render-library'
 
 type View = 'edit' | 'preview'
 
 export function setView(view: View): void {
+  const previous = document.body.getAttribute('data-view')
   document.body.setAttribute('data-view', view)
   byId('tabEdit').setAttribute('aria-selected', String(view === 'edit'))
   byId('tabPreview').setAttribute('aria-selected', String(view === 'preview'))
+  // The stage is display:none in the edit view, so the sheet measured 0px wide and the
+  // page guides were never drawn. Measure again now that it has a width.
+  if (view === 'preview' && previous !== 'preview') refreshPreview()
+}
+
+const menus: [trigger: string, menu: string][] = [
+  ['accountBtn', 'accountMenu'],
+  ['signInBtn', 'signInMenu'],
+  ['newBtn', 'newMenu'],
+]
+
+function closeMenus(): void {
+  menus.forEach(([trigger, menu]) => {
+    byId(menu).hidden = true
+    byId(trigger).setAttribute('aria-expanded', 'false')
+  })
 }
 
 function closeDrawers(): void {
-  ;['drawer', 'libraryDrawer', 'shortcutsDrawer'].forEach(id => {
+  ;['drawer', 'libraryDrawer', 'shortcutsDrawer', 'tailorDrawer'].forEach(id => {
     byId(id).classList.remove('open')
   })
-  ;['customizeBtn', 'libraryBtn'].forEach(id => {
+  ;['customizeBtn', 'libraryBtn', 'tailorBtn'].forEach(id => {
     byId(id).setAttribute('aria-expanded', 'false')
+  })
+  closeMenus()
+}
+
+function wireMenu(triggerId: string, menuId: string): void {
+  const trigger = byId(triggerId)
+  const menu = byId(menuId)
+
+  trigger.addEventListener('click', e => {
+    e.stopPropagation()
+    const open = menu.hidden
+    closeDrawers()
+    menu.hidden = !open
+    trigger.setAttribute('aria-expanded', String(open))
+  })
+
+  document.addEventListener('click', e => {
+    const target = e.target as Node | null
+    if (menu.hidden || !target) return
+    if (!menu.contains(target) && !trigger.contains(target)) closeMenus()
+  })
+}
+
+// The click must not reach the document listeners in wireDrawer: they decided during capture
+// that this click landed outside every drawer, so they would close whatever `run` just opened.
+function wireMenuAction(itemId: string, run: () => void): void {
+  byId(itemId).addEventListener('click', e => {
+    e.stopPropagation()
+    closeMenus()
+    run()
   })
 }
 
 function wireDrawer(drawerId: string, btnId: string): void {
   const drawer = byId(drawerId)
   const btn = byId(btnId)
+  let startedInside = false
 
   btn.addEventListener('click', () => {
     const wasOpen = drawer.classList.contains('open')
@@ -34,13 +84,22 @@ function wireDrawer(drawerId: string, btnId: string): void {
     btn.setAttribute('aria-expanded', 'true')
   })
 
-  document.addEventListener('click', e => {
-    const target = e.target as Node | null
-    if (!target) return
-    if (drawer.classList.contains('open') && !drawer.contains(target) && !btn.contains(target)) {
-      drawer.classList.remove('open')
-      btn.setAttribute('aria-expanded', 'false')
-    }
+  // Drawer buttons redraw their own list, which detaches the clicked node before the
+  // event reaches document. Decide containment during capture, while it is still attached.
+  document.addEventListener(
+    'click',
+    e => {
+      const target = e.target as Node | null
+      startedInside = !!target && (drawer.contains(target) || btn.contains(target))
+    },
+    true,
+  )
+
+  document.addEventListener('click', () => {
+    if (startedInside) return
+    if (!drawer.classList.contains('open')) return
+    drawer.classList.remove('open')
+    btn.setAttribute('aria-expanded', 'false')
   })
 }
 
@@ -119,6 +178,7 @@ function wireShortcuts(): void {
 export function wireChrome(): void {
   wireDrawer('drawer', 'customizeBtn')
   wireDrawer('libraryDrawer', 'libraryBtn')
+  wireDrawer('tailorDrawer', 'tailorBtn')
 
   byId('printBtn').addEventListener('click', () => window.print())
   byId('pdfBtn').addEventListener('click', () => void exportPdf())
@@ -129,8 +189,30 @@ export function wireChrome(): void {
   byId('undoBtn').addEventListener('click', () => applyHistory(undo()))
   byId('redoBtn').addEventListener('click', () => applyHistory(redo()))
   byId('shortcutsClose').addEventListener('click', closeDrawers)
-  byId('signInBtn').addEventListener('click', beginSignIn)
-  byId('signOutBtn').addEventListener('click', () => void signOut())
+  byId('tourBtn').addEventListener('click', () => {
+    closeDrawers()
+    startTour()
+  })
+  wireMenuAction('menuLibraryBtn', () => byId('libraryBtn').click())
+  wireMenuAction('menuTailorBtn', () => byId('tailorBtn').click())
+  wireMenuAction('menuCustomizeBtn', () => byId('customizeBtn').click())
+  wireMenuAction('menuThemeBtn', toggleTheme)
+  wireMenuAction('menuShortcutsBtn', () => {
+    closeDrawers()
+    byId('shortcutsDrawer').classList.add('open')
+  })
+  wireMenuAction('menuTourBtn', () => {
+    closeDrawers()
+    startTour()
+  })
+  wireMenuAction('menuBlankBtn', newDraft)
+  wireMenuAction('menuExampleBtn', loadNextExample)
+  wireMenuAction('menuPdfImportBtn', () => startImport('pdf'))
+  wireMenuAction('menuDocxImportBtn', () => startImport('docx'))
+  wireMenuAction('menuJsonImportBtn', () => startImport('json'))
+  wireMenuAction('menuPasteImportBtn', () => startImport('paste'))
+  wireMenuAction('signOutBtn', () => void signOut())
+  menus.forEach(([trigger, menu]) => wireMenu(trigger, menu))
 
   wireAccount()
   setHistoryListener(syncHistoryButtons)
