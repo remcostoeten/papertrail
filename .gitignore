@@ -7,3 +7,5 @@ dist-single
 .font-cache
 dev-menu.config.ts
 .wrangler/
+.dev.vars
+worker/.dev.vars

@@ -50,25 +50,30 @@ pnpm build:worker
 
 ```
 src/
-  main.ts        bootstrap
-  app.ts         live resume state + persistence
-  state.ts       defaults, blank, schema migration
-  history.ts     undo/redo over resume snapshots
-  types.ts       discriminated unions + narrowing guards
-  constants.ts   accents, fonts, sizes, templates
-  chrome.ts      top bar, drawers, view tabs, keyboard shortcuts
-  render.ts      render orchestrator
-  assets/fonts/  the vendored subsetted faces, checked in
-  dom/           el() builder, icons
-  font/          TrueType parser, subsetter, WOFF reader
-  shared/        uid, noop, HTML sanitizer, column rules
-  storage/       DraftStore interface + localStorage implementation
-  editor/        left pane
-  preview/       on-screen sheet + page-fit measurement
-  library/       drafts drawer
-  drawer/        appearance drawer
-  pdf/           the PDF writer
-  styles/        CSS, one file per concern
+  main.ts          bootstrap
+  core/            the domain model, no DOM anywhere
+    types.ts       discriminated unions + narrowing guards
+    constants.ts   accents, fonts, sizes, templates
+    state.ts       defaults, blank, schema migration
+    history.ts     undo/redo over resume snapshots
+  app/             application wiring
+    store.ts       live resume state + persistence
+    render.ts      render orchestrator
+    refresh.ts     indirection that breaks the render import cycle
+    chrome.ts      top bar, drawers, view tabs, keyboard shortcuts
+  ui/              the DOM surfaces
+    dom/           el() builder, icons
+    editor/        left pane
+    preview/       on-screen sheet + page-fit measurement
+    library/       drafts drawer
+    drawer/        appearance drawer
+  pdf/             the PDF writer
+  font/            TrueType parser, subsetter, WOFF reader
+  shared/          uid, noop, HTML sanitizer, column rules
+  storage/         DraftStore interface, localStorage + account sync
+  assets/fonts/    the vendored subsetted faces, checked in
+  styles/          CSS, one file per concern
+worker/            Cloudflare Worker + D1 schema for account sync
 ```
 
 ## Fonts
