@@ -1,9 +1,9 @@
-import { persist, replaceState } from '@/app'
-import { byId } from '@/dom/el'
+import { persist, replaceState } from '@/app/store'
+import { byId } from '@/ui/dom/el'
 import { beginSignIn, signOut, wireAccount } from '@/storage/account-sync'
-import { canRedo, canUndo, redo, setHistoryListener, undo } from '@/history'
+import { canRedo, canUndo, redo, setHistoryListener, undo } from '@/core/history'
 import { exportPdf } from '@/pdf/export-pdf'
-import { refreshAll } from '@/refresh'
+import { refreshAll } from '@/app/refresh'
 
 type View = 'edit' | 'preview'
 

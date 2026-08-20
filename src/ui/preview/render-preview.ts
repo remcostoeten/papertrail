@@ -1,9 +1,9 @@
-import { FONTS, SIZES, SPACING } from '@/constants'
-import { byId, el } from '@/dom/el'
+import { FONTS, SIZES, SPACING } from '@/core/constants'
+import { byId, el } from '@/ui/dom/el'
 import { geometryOf } from '@/pdf/page'
 import { inSidebar } from '@/shared/columns'
 import { safeHref, toRichHtml } from '@/shared/sanitize'
-import type { DetailEntry, Resume, Section } from '@/types'
+import type { DetailEntry, Resume, Section } from '@/core/types'
 import { measureFit } from './measure-fit'
 
 const STANDARD_LABELS = new Set([

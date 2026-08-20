@@ -1,4 +1,4 @@
-import type { Resume } from '@/types'
+import type { Resume } from '@/core/types'
 
 /**
  * Undo/redo over whole-resume snapshots. The editors mutate the live resume in place,

@@ -1,4 +1,4 @@
-import type { Uid } from '@/types'
+import type { Uid } from '@/core/types'
 
 let counter = 0
 

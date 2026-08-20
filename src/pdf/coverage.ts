@@ -1,6 +1,6 @@
 import { toRichHtml } from '@/shared/sanitize'
-import { hasEntries, isTagSection } from '@/types'
-import type { Resume } from '@/types'
+import { hasEntries, isTagSection } from '@/core/types'
+import type { Resume } from '@/core/types'
 import { unsupportedIn } from './fonts'
 import type { Face } from './fonts'
 

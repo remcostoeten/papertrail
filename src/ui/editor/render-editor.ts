@@ -1,11 +1,11 @@
-import { getState, persist, replaceState } from '@/app'
-import { ENTRY_LABELS, QUICK_FIELDS } from '@/constants'
-import { byId, el } from '@/dom/el'
-import { IC, iconBtn } from '@/dom/icons'
-import { refreshAll, refreshPreview } from '@/refresh'
-import { defaultResume } from '@/state'
+import { getState, persist, replaceState } from '@/app/store'
+import { ENTRY_LABELS, QUICK_FIELDS } from '@/core/constants'
+import { byId, el } from '@/ui/dom/el'
+import { IC, iconBtn } from '@/ui/dom/icons'
+import { refreshAll, refreshPreview } from '@/app/refresh'
+import { defaultResume } from '@/core/state'
 import { uid } from '@/shared/uid'
-import { hasEntries } from '@/types'
+import { hasEntries } from '@/core/types'
 import type {
   ColumnKey,
   DetailEntry,
@@ -17,7 +17,7 @@ import type {
   Resume,
   Section,
   Uid,
-} from '@/types'
+} from '@/core/types'
 import { dragGrip, dropTarget, move } from './dnd'
 import { fieldInput, richField, setPhotoFromFile } from './fields'
 import { SECTION_PRESETS, buildSection } from './presets'

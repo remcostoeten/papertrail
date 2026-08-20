@@ -1,10 +1,10 @@
-import { byId } from '@/dom/el'
-import { primeHistory, recordHistory } from '@/history'
-import { currentDraft, migrate } from '@/state'
+import { byId } from '@/ui/dom/el'
+import { primeHistory, recordHistory } from '@/core/history'
+import { currentDraft, migrate } from '@/core/state'
 import { LocalDraftStore } from '@/storage/local-draft-store'
 import { scheduleLibrarySync } from '@/storage/account-sync'
 import type { DraftStore } from '@/storage/draft-store'
-import type { Draft, Library, Resume, Uid } from '@/types'
+import type { Draft, Library, Resume, Uid } from '@/core/types'
 
 export const store: DraftStore = new LocalDraftStore()
 

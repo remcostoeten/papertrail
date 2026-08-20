@@ -1,4 +1,4 @@
-import type { Draft, Library, Uid } from '@/types'
+import type { Draft, Library, Uid } from '@/core/types'
 
 /**
  * Persistence seam for the draft library.

@@ -5,7 +5,7 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { buildPdfDoc } from '@/pdf/build-doc'
 import { createFontSet } from '@/pdf/fonts'
 import { serializePdf } from '@/pdf/serialize'
-import type { Settings } from '@/types'
+import type { Settings } from '@/core/types'
 import { fixture, withRichText } from './helpers/fixture'
 import { loadTestFonts } from './helpers/fonts'
 

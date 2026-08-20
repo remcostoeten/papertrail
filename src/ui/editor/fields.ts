@@ -1,6 +1,6 @@
-import { getState, persist } from '@/app'
-import { el } from '@/dom/el'
-import { refreshAll, refreshPreview } from '@/refresh'
+import { getState, persist } from '@/app/store'
+import { el } from '@/ui/dom/el'
+import { refreshAll, refreshPreview } from '@/app/refresh'
 import { escapeHtml, safeHref, sanitizeHtml, toRichHtml } from '@/shared/sanitize'
 
 type FieldOptions = {

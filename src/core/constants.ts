@@ -6,7 +6,7 @@ import type {
   SizeKey,
   SpacingKey,
   Template,
-} from '@/types'
+} from '@/core/types'
 
 export const LIB_KEY = 'papertrail-library-v2'
 export const OLD_KEY = 'papertrail-resume-v1'

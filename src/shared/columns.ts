@@ -1,4 +1,4 @@
-import type { Section } from '@/types'
+import type { Section } from '@/core/types'
 
 /** Section types that default to the sidebar when the author has not chosen. */
 const SIDEBAR_BY_DEFAULT = new Set(['skills', 'languages', 'interests'])

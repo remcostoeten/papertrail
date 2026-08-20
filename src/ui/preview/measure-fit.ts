@@ -1,11 +1,11 @@
-import { byId, el } from '@/dom/el'
+import { byId, el } from '@/ui/dom/el'
 import { buildPdfDoc } from '@/pdf/build-doc'
 import { missingCharacters } from '@/pdf/coverage'
 import { fetchFontBytes } from '@/pdf/font-assets'
 import { PDF_FAMS, createFontSet, familiesFor, loadFamilies } from '@/pdf/fonts'
 import { geometryOf } from '@/pdf/page'
 import { noop } from '@/shared/noop'
-import type { Resume } from '@/types'
+import type { Resume } from '@/core/types'
 
 const EXACT_DELAY = 220
 let exactTimer: number | undefined

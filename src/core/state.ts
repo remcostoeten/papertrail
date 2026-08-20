@@ -1,7 +1,7 @@
-import { ACCENTS } from '@/constants'
+import { ACCENTS } from '@/core/constants'
 import { uid } from '@/shared/uid'
-import { hasEntries, isTagSection } from '@/types'
-import type { ContactField, Library, Personal, Resume, Section } from '@/types'
+import { hasEntries, isTagSection } from '@/core/types'
+import type { ContactField, Library, Personal, Resume, Section } from '@/core/types'
 
 type LegacyPersonal = Personal & {
   email?: string

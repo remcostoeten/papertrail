@@ -1,7 +1,7 @@
-import { persist } from '@/app'
-import { el } from '@/dom/el'
-import { IC, icon } from '@/dom/icons'
-import { refreshAll } from '@/refresh'
+import { persist } from '@/app/store'
+import { el } from '@/ui/dom/el'
+import { IC, icon } from '@/ui/dom/icons'
+import { refreshAll } from '@/app/refresh'
 
 type DragState = {
   kind: string

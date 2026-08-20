@@ -1,4 +1,4 @@
-import type { MarginKey, PageSizeKey, Settings } from '@/types'
+import type { MarginKey, PageSizeKey, Settings } from '@/core/types'
 
 export type PageSize = {
   label: string

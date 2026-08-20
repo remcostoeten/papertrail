@@ -1,8 +1,8 @@
-import { LIB_KEY, OLD_KEY } from '@/constants'
+import { LIB_KEY, OLD_KEY } from '@/core/constants'
 import { noop } from '@/shared/noop'
 import { uid } from '@/shared/uid'
-import type { Draft, Library, Resume, Uid } from '@/types'
-import { defaultResume, migrate } from '@/state'
+import type { Draft, Library, Resume, Uid } from '@/core/types'
+import { defaultResume, migrate } from '@/core/state'
 import type { DraftStore } from './draft-store'
 
 function freshLibrary(): Library {

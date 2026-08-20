@@ -1,7 +1,7 @@
-import { ACCENTS, SIZES, SPACING } from '@/constants'
+import { ACCENTS, SIZES, SPACING } from '@/core/constants'
 import { safeHref } from '@/shared/sanitize'
 import { inSidebar } from '@/shared/columns'
-import type { Resume, Section } from '@/types'
+import type { Resume, Section } from '@/core/types'
 import { mixWhite, rgbOf } from './color'
 import {
   beginContent,

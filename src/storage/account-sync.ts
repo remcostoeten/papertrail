@@ -1,5 +1,5 @@
-import { byId } from '@/dom/el'
-import type { Library } from '@/types'
+import { byId } from '@/ui/dom/el'
+import type { Library } from '@/core/types'
 
 type Account = {
   email: string

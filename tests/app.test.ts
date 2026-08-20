@@ -18,12 +18,12 @@ async function boot() {
   vi.resetModules()
   mountDocument()
 
-  const refresh = await import('@/refresh')
-  const render = await import('@/render')
-  const app = await import('@/app')
-  const drawer = await import('@/drawer/render-drawer-state')
-  const chrome = await import('@/chrome')
-  const history = await import('@/history')
+  const refresh = await import('@/app/refresh')
+  const render = await import('@/app/render')
+  const app = await import('@/app/store')
+  const drawer = await import('@/ui/drawer/render-drawer-state')
+  const chrome = await import('@/app/chrome')
+  const history = await import('@/core/history')
 
   refresh.setRefreshers({ all: render.renderAll, preview: render.renderPreviewOnly })
   chrome.wireChrome()
@@ -62,7 +62,7 @@ describe('the editor boots', () => {
 
   it('offers every section preset as an add button', async () => {
     await boot()
-    const { SECTION_PRESETS } = await import('@/editor/presets')
+    const { SECTION_PRESETS } = await import('@/ui/editor/presets')
     const cards = document.querySelectorAll('#editor .card')
     const addCard = cards[cards.length - 1]
     expect(addCard?.querySelector('.card-title-static')?.textContent).toBe('Add a section')

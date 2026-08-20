@@ -1,12 +1,12 @@
 import '@/styles/index.css'
 
-import { getState, library, mergeLibrary, persist } from '@/app'
-import { wireChrome } from '@/chrome'
-import { wireDrawerControls } from '@/drawer/render-drawer-state'
-import { primeHistory } from '@/history'
-import { wireLibrary } from '@/library/render-library'
-import { setRefreshers } from '@/refresh'
-import { renderAll, renderPreviewOnly } from '@/render'
+import { getState, library, mergeLibrary, persist } from '@/app/store'
+import { wireChrome } from '@/app/chrome'
+import { wireDrawerControls } from '@/ui/drawer/render-drawer-state'
+import { primeHistory } from '@/core/history'
+import { wireLibrary } from '@/ui/library/render-library'
+import { setRefreshers } from '@/app/refresh'
+import { renderAll, renderPreviewOnly } from '@/app/render'
 import { initializeAccount } from '@/storage/account-sync'
 
 setRefreshers({ all: renderAll, preview: renderPreviewOnly })

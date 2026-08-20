@@ -1,9 +1,14 @@
-import { draft as currentDraft, library, persist, switchDraft as setCurrentDraft } from '@/app'
-import { byId, el } from '@/dom/el'
-import { refreshAll } from '@/refresh'
+import {
+  draft as currentDraft,
+  library,
+  persist,
+  switchDraft as setCurrentDraft,
+} from '@/app/store'
+import { byId, el } from '@/ui/dom/el'
+import { refreshAll } from '@/app/refresh'
 import { uid } from '@/shared/uid'
-import { blankResume, defaultResume, migrate } from '@/state'
-import type { Draft, Resume } from '@/types'
+import { blankResume, defaultResume, migrate } from '@/core/state'
+import type { Draft, Resume } from '@/core/types'
 
 let deletingId: string | null = null
 let copyTimer: number | undefined

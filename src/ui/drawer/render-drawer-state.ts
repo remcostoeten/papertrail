@@ -1,7 +1,7 @@
-import { getState, persist } from '@/app'
-import { ACCENTS, TEMPLATES } from '@/constants'
-import { byId, el } from '@/dom/el'
-import { refreshPreview } from '@/refresh'
+import { getState, persist } from '@/app/store'
+import { ACCENTS, TEMPLATES } from '@/core/constants'
+import { byId, el } from '@/ui/dom/el'
+import { refreshPreview } from '@/app/refresh'
 import type {
   FontKey,
   MarginKey,
@@ -10,7 +10,7 @@ import type {
   Settings,
   SizeKey,
   SpacingKey,
-} from '@/types'
+} from '@/core/types'
 
 const SEGMENT_IDS = ['fontSeg', 'sizeSeg', 'spaceSeg', 'pageSeg', 'marginSeg'] as const
 

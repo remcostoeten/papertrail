@@ -1,7 +1,7 @@
 import { parseTtf } from '@/font/parse'
 import type { TtfFont } from '@/font/parse'
 import { woffToSfnt } from '@/font/woff'
-import type { FontKey } from '@/types'
+import type { FontKey } from '@/core/types'
 
 export type FamilySlug = 'source-serif-4' | 'public-sans' | 'fraunces' | 'source-sans-3'
 

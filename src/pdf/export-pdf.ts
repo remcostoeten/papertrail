@@ -1,12 +1,12 @@
-import { byId } from '@/dom/el'
-import { draft, getState } from '@/app'
+import { byId } from '@/ui/dom/el'
+import { draft, getState } from '@/app/store'
 import { buildPdfDoc } from './build-doc'
 import { fetchFontBytes } from './font-assets'
 import { createFontSet, familiesFor, loadFamilies } from './fonts'
 import { fileNameFor, loadPhoto } from './photo'
 import { serializePdf } from './serialize'
 import type { PdfMeta } from './serialize'
-import type { Resume } from '@/types'
+import type { Resume } from '@/core/types'
 
 const IDLE_LABEL = ' Download PDF '
 let labelTimer: number | undefined

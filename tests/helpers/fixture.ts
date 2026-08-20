@@ -1,5 +1,5 @@
-import { defaultResume } from '@/state'
-import type { Resume, Settings } from '@/types'
+import { defaultResume } from '@/core/state'
+import type { Resume, Settings } from '@/core/types'
 
 /**
  * The default resume with settings pinned, so a golden file only changes when the PDF

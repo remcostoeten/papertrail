@@ -1,5 +1,5 @@
 import { uid } from '@/shared/uid'
-import type { Section, SectionType } from '@/types'
+import type { Section, SectionType } from '@/core/types'
 
 export type SectionPreset = {
   label: string
