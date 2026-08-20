@@ -9,3 +9,4 @@ dev-menu.config.ts
 .wrangler/
 .dev.vars
 worker/.dev.vars
+set-oauth.sh

@@ -10,11 +10,37 @@
     {
       "binding": "DB",
       "database_name": "papertrail",
-      "database_id": "replace-with-your-d1-database-id",
+      "database_id": "fd2ba13a-91ab-474b-a13b-416bfd41515f",
       "migrations_dir": "migrations",
     },
   ],
   "vars": {
     "APP_ORIGIN": "http://localhost:8787",
+  },
+  "env": {
+    "production": {
+      "routes": [
+        {
+          "pattern": "resume-creator.remcostoeten.nl",
+          "custom_domain": true,
+        },
+      ],
+      "assets": {
+        "directory": "../dist",
+        "binding": "ASSETS",
+      },
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "papertrail",
+          "database_id": "fd2ba13a-91ab-474b-a13b-416bfd41515f",
+          "migrations_dir": "migrations",
+        },
+      ],
+      "vars": {
+        "APP_ORIGIN": "https://resume-creator.remcostoeten.nl",
+        "GOOGLE_CLIENT_ID": "674464382428-o6eh7btla9juifvmg5p8kvr962e54dcr.apps.googleusercontent.com",
+      },
+    },
   },
 }
