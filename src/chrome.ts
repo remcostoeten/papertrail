@@ -1,5 +1,6 @@
 import { persist, replaceState } from '@/app'
 import { byId } from '@/dom/el'
+import { beginSignIn, signOut, wireAccount } from '@/storage/account-sync'
 import { canRedo, canUndo, redo, setHistoryListener, undo } from '@/history'
 import { exportPdf } from '@/pdf/export-pdf'
 import { refreshAll } from '@/refresh'
@@ -128,7 +129,10 @@ export function wireChrome(): void {
   byId('undoBtn').addEventListener('click', () => applyHistory(undo()))
   byId('redoBtn').addEventListener('click', () => applyHistory(redo()))
   byId('shortcutsClose').addEventListener('click', closeDrawers)
+  byId('signInBtn').addEventListener('click', beginSignIn)
+  byId('signOutBtn').addEventListener('click', () => void signOut())
 
+  wireAccount()
   setHistoryListener(syncHistoryButtons)
   syncHistoryButtons()
   wireShortcuts()

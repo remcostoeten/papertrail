@@ -35,6 +35,14 @@
   font-size: 12px;
   color: var(--ink-soft);
 }
+.account-name {
+  font-size: 12px;
+  color: var(--ink-soft);
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .btn {
   display: inline-flex;
   align-items: center;

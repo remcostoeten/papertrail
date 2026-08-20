@@ -10,6 +10,7 @@ as subsetted fonts. No print dialog, no server, no runtime dependencies in the s
 | ------------------- | ------------------------------------------------------------- |
 | `pnpm dev`          | Dev server with HMR                                           |
 | `pnpm build`        | Typecheck, then production build to `dist/`                   |
+| `pnpm build:worker` | Build the app and verify the Cloudflare Worker deployment     |
 | `pnpm build:single` | Everything inlined into one portable `dist-single/index.html` |
 | `pnpm build:fonts`  | Regenerate `src/assets/fonts/` from the upstream releases     |
 | `pnpm preview`      | Serve the production build                                    |
@@ -19,6 +20,31 @@ as subsetted fonts. No print dialog, no server, no runtime dependencies in the s
 | `pnpm test`         | Vitest, including the golden-file PDF comparisons             |
 
 CI runs typecheck, lint, format check, tests, and build on every push and pull request.
+
+## Google sign-in and sync
+
+Papertrail stays usable without an account. Signing in with Google synchronizes the existing
+draft library to D1; local and cloud drafts are merged by their `updated` timestamp, so a
+local guest draft is never discarded merely by signing in.
+
+The Cloudflare Worker in `worker/` serves the built app, runs the Google OAuth callback, stores
+server-side sessions in D1, and exposes the authenticated draft API. Create a Google OAuth web
+client with `https://your-domain/api/auth/callback` as its authorized redirect URI, then set the
+following Worker secrets before deployment:
+
+```sh
+wrangler secret put GOOGLE_CLIENT_ID --config worker/wrangler.jsonc
+wrangler secret put GOOGLE_CLIENT_SECRET --config worker/wrangler.jsonc
+```
+
+Create the D1 database, put its generated ID in `worker/wrangler.jsonc`, set `APP_ORIGIN` to the
+deployed app origin, and apply the migration:
+
+```sh
+wrangler d1 create papertrail
+wrangler d1 migrations apply papertrail --remote --config worker/wrangler.jsonc
+pnpm build:worker
+```
 
 ## Layout
 

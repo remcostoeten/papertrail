@@ -6,3 +6,4 @@ dist-single
 .vite
 .font-cache
 dev-menu.config.ts
+.wrangler/
