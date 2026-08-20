@@ -2,9 +2,10 @@ import { getState, persist } from '@/app/store'
 import { ACCENTS, TEMPLATES } from '@/core/constants'
 import { byId, el } from '@/ui/dom/el'
 import { refreshPreview } from '@/app/refresh'
+import { MARGIN_MM_RANGE, marginMm, stepMargin } from '@/pdf/page'
 import type {
   FontKey,
-  MarginKey,
+  MarginValue,
   PageSizeKey,
   Resume,
   Settings,
@@ -33,7 +34,18 @@ function assignSetting(settings: Settings, key: SettingsKey, value: string): voi
   else if (key === 'size') settings.size = value as SizeKey
   else if (key === 'spacing') settings.spacing = value as SpacingKey
   else if (key === 'pageSize') settings.pageSize = value as PageSizeKey
-  else settings.margin = value as MarginKey
+  else settings.margin = value as MarginValue
+}
+
+function renderMarginStep(margin: MarginValue): void {
+  const mm = marginMm(margin)
+  byId('marginValue').textContent = `${mm} mm`
+  Array.from(byId('marginStep').children).forEach(child => {
+    const button = child as HTMLButtonElement
+    const step = Number(button.dataset.step ?? 0)
+    if (!step) return
+    button.disabled = step < 0 ? mm <= MARGIN_MM_RANGE.min : mm >= MARGIN_MM_RANGE.max
+  })
 }
 
 export function renderDrawerState(state: Resume): void {
@@ -69,9 +81,16 @@ export function renderDrawerState(state: Resume): void {
     if (!key) return
     const values = segmentValues(seg)
     Array.from(seg.children).forEach((child, i) => {
-      child.setAttribute('aria-pressed', String(values[i] === state.settings[key]))
+      const value = values[i]
+      const active =
+        key === 'margin'
+          ? marginMm(value as MarginValue) === marginMm(state.settings.margin)
+          : value === state.settings[key]
+      child.setAttribute('aria-pressed', String(active))
     })
   })
+
+  renderMarginStep(state.settings.margin)
 
   const lang = byId<HTMLInputElement>('langInput')
   if (lang.value !== state.settings.lang) lang.value = state.settings.lang
@@ -145,6 +164,16 @@ export function wireDrawerControls(): void {
         assignSetting(getState().settings, key, value)
         applySetting()
       })
+    })
+  })
+
+  Array.from(byId('marginStep').children).forEach(child => {
+    const step = Number((child as HTMLElement).dataset.step ?? 0)
+    if (!step) return
+    child.addEventListener('click', () => {
+      const settings = getState().settings
+      settings.margin = stepMargin(settings.margin, step)
+      applySetting()
     })
   })
 

@@ -32,6 +32,27 @@ export type LanguageEntry = {
   level: string
 }
 
+export type CellAlign = 'left' | 'right'
+
+/** One column of a matrix section, sized relative to its siblings. */
+export type TableColumn = {
+  id: Uid
+  label: string
+  /** Share of the row width against the other weights. Treated as 1 when unset. */
+  weight?: number
+  align?: CellAlign
+}
+
+/**
+ * One line of a matrix section. A `subhead` spans the full width and labels the rows
+ * beneath it; a `row` fills one cell per column.
+ */
+export type MatrixRow = {
+  id: Uid
+  kind?: 'row' | 'subhead'
+  cells: string[]
+}
+
 export type Entry = DetailEntry | LanguageEntry
 
 /** Which column a section lands in on the two-column templates. */
@@ -66,6 +87,17 @@ export type LanguagesSection = SectionBase & {
   entries: LanguageEntry[]
 }
 
+/**
+ * A table. With no columns declared it renders as the labelled two-column list it has
+ * always been: a bold label, and a comma-separated set of values beside it. Declaring
+ * columns switches it to a headed table of that width.
+ */
+export type MatrixSection = SectionBase & {
+  type: 'matrix'
+  columns: TableColumn[]
+  rows: MatrixRow[]
+}
+
 export type ExperienceSection = SectionBase & {
   type: 'experience'
   entries: DetailEntry[]
@@ -88,6 +120,7 @@ export type Section =
   | SkillsSection
   | InterestsSection
   | LanguagesSection
+  | MatrixSection
   | ExperienceSection
   | EducationSection
   | CustomSection
@@ -99,9 +132,11 @@ export type EntrySection = LanguagesSection | DetailSection
 export type FontKey = 'serif' | 'sans' | 'mix'
 export type SizeKey = 's' | 'm' | 'l'
 export type SpacingKey = 'compact' | 'normal' | 'relaxed'
-export type TemplateKey = 'classic' | 'split' | 'ledger' | 'plain'
+export type TemplateKey = 'classic' | 'split' | 'ledger' | 'plain' | 'latex' | 'compact'
 export type PageSizeKey = 'a4' | 'letter'
 export type MarginKey = 'narrow' | 'normal' | 'wide'
+/** A named preset, or a custom horizontal margin in PostScript points. */
+export type MarginValue = MarginKey | number
 
 export type Settings = {
   accent: string
@@ -110,7 +145,7 @@ export type Settings = {
   spacing: SpacingKey
   template: TemplateKey
   pageSize: PageSizeKey
-  margin: MarginKey
+  margin: MarginValue
   /** BCP 47 tag written to the PDF, so a screen reader picks the right voice. */
   lang: string
 }
@@ -152,7 +187,17 @@ export type EntryLabels = {
 
 /** Narrows a section to the variants that carry an `entries` array. */
 export function hasEntries(section: Section): section is EntrySection {
-  return section.type !== 'summary' && section.type !== 'skills' && section.type !== 'interests'
+  return (
+    section.type === 'languages' ||
+    section.type === 'experience' ||
+    section.type === 'education' ||
+    section.type === 'custom'
+  )
+}
+
+/** Narrows a section to the labelled two-column list. */
+export function isMatrixSection(section: Section): section is MatrixSection {
+  return section.type === 'matrix'
 }
 
 /** Narrows a section to the variants rendered as comma-separated tag lists. */

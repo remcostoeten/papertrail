@@ -1,7 +1,15 @@
 import { ACCENTS } from '@/core/constants'
 import { uid } from '@/shared/uid'
-import { hasEntries, isTagSection } from '@/core/types'
-import type { ContactField, Library, Personal, Resume, Section } from '@/core/types'
+import { hasEntries, isMatrixSection, isTagSection } from '@/core/types'
+import type {
+  ContactField,
+  Library,
+  MatrixRow,
+  MatrixSection,
+  Personal,
+  Resume,
+  Section,
+} from '@/core/types'
 
 type LegacyPersonal = Personal & {
   email?: string
@@ -123,9 +131,29 @@ export function blankResume(): Resume {
   resume.sections.forEach((section: Section) => {
     if (section.type === 'summary') section.text = ''
     if (isTagSection(section)) section.skills = ''
+    if (isMatrixSection(section)) {
+      section.rows = []
+      section.columns = []
+    }
     if (hasEntries(section)) section.entries = []
   })
   return resume
+}
+
+type LegacyMatrixRow = MatrixRow & {
+  label?: string
+  values?: string
+}
+
+/** Folds the pre-table matrix row — a fixed label/values pair — into the cell array. */
+function migrateMatrix(section: MatrixSection): void {
+  if (!Array.isArray(section.columns)) section.columns = []
+  section.rows.forEach(row => {
+    const legacy = row as LegacyMatrixRow
+    if (!Array.isArray(row.cells)) row.cells = [legacy.label ?? '', legacy.values ?? '']
+    delete legacy.label
+    delete legacy.values
+  })
 }
 
 export function migrate(data: Resume): Resume {
@@ -155,6 +183,10 @@ export function migrate(data: Resume): Resume {
     delete personal.linkedin
     delete personal.extra
   }
+
+  data.sections.forEach(section => {
+    if (isMatrixSection(section)) migrateMatrix(section)
+  })
   return data
 }
 

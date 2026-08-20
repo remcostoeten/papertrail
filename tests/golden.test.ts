@@ -6,7 +6,7 @@ import { buildPdfDoc } from '@/pdf/build-doc'
 import { createFontSet } from '@/pdf/fonts'
 import { serializePdf } from '@/pdf/serialize'
 import type { Settings } from '@/core/types'
-import { fixture, withRichText } from './helpers/fixture'
+import { fixture, withMatrix, withRichText, withTable } from './helpers/fixture'
 import { loadTestFonts } from './helpers/fonts'
 
 /**
@@ -19,6 +19,8 @@ type Case = {
   name: string
   settings: Partial<Settings>
   rich?: boolean
+  matrix?: boolean
+  table?: boolean
 }
 
 const CASES: Case[] = [
@@ -45,11 +47,43 @@ const CASES: Case[] = [
     settings: { template: 'plain', font: 'serif', size: 'm', spacing: 'normal' },
     rich: true,
   },
+  {
+    name: 'latex-serif-medium-normal',
+    settings: { template: 'latex', font: 'serif', size: 'm', spacing: 'normal' },
+    rich: true,
+  },
+  {
+    name: 'compact-sans-small-compact',
+    settings: { template: 'compact', font: 'sans', size: 's', spacing: 'compact' },
+    rich: true,
+  },
+  {
+    name: 'classic-matrix-section',
+    settings: { template: 'classic', font: 'serif', size: 'm', spacing: 'normal' },
+    matrix: true,
+  },
+  {
+    name: 'latex-matrix-section',
+    settings: { template: 'latex', font: 'serif', size: 'm', spacing: 'normal' },
+    matrix: true,
+  },
+  {
+    name: 'classic-table-section',
+    settings: { template: 'classic', font: 'serif', size: 'm', spacing: 'normal' },
+    table: true,
+  },
+  {
+    name: 'compact-table-section',
+    settings: { template: 'compact', font: 'sans', size: 's', spacing: 'compact' },
+    table: true,
+  },
 ]
 
 function render(testCase: Case): Uint8Array {
   const base = fixture(testCase.settings)
-  const state = testCase.rich ? withRichText(base) : base
+  const withRich = testCase.rich ? withRichText(base) : base
+  const withCells = testCase.matrix ? withMatrix(withRich) : withRich
+  const state = testCase.table ? withTable(withCells) : withCells
   const fonts = createFontSet()
   return serializePdf(buildPdfDoc(state, null, fonts), null, {
     title: 'Sam de Vries — Frontend Developer',

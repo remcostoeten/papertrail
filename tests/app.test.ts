@@ -23,15 +23,21 @@ async function boot() {
   const app = await import('@/app/store')
   const drawer = await import('@/ui/drawer/render-drawer-state')
   const chrome = await import('@/app/chrome')
+  const inlineEdit = await import('@/ui/preview/inline-edit')
   const history = await import('@/core/history')
 
-  refresh.setRefreshers({ all: render.renderAll, preview: render.renderPreviewOnly })
+  refresh.setRefreshers({
+    all: render.renderAll,
+    preview: render.renderPreviewOnly,
+    editor: render.renderEditorOnly,
+  })
   chrome.wireChrome()
   drawer.wireDrawerControls()
+  inlineEdit.wireInlineEdit()
   render.renderAll()
   history.primeHistory(app.getState())
 
-  return { app, render, drawer, chrome, refresh, history }
+  return { app, render, drawer, chrome, refresh, history, inlineEdit }
 }
 
 beforeEach(() => {
@@ -159,5 +165,120 @@ describe('appearance controls', () => {
     input.dispatchEvent(new Event('input'))
     expect(app.getState().settings.lang).toBe('nl')
     expect(document.getElementById('sheet')?.getAttribute('lang')).toBe('nl')
+  })
+})
+
+describe('inline editing on the preview', () => {
+  /** Double-clicks a node, retypes it, and commits the way a blur would. */
+  function retype(node: HTMLElement, text: string): void {
+    node.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }))
+    node.textContent = text
+    node.dispatchEvent(new FocusEvent('focusout', { bubbles: true }))
+  }
+
+  function press(node: HTMLElement, key: string): void {
+    node.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }))
+  }
+
+  it('marks the values on the sheet as editable', async () => {
+    await boot()
+    const name = document.querySelector<HTMLElement>('.r-name')
+    expect(name?.classList.contains('r-edit')).toBe(true)
+    expect(name?.getAttribute('title')).toBe('Double-click to edit your name')
+  })
+
+  it('opens a value for editing on double-click only', async () => {
+    await boot()
+    const name = document.querySelector<HTMLElement>('.r-name')
+    expect(name?.getAttribute('contenteditable')).toBeNull()
+
+    name?.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }))
+    expect(name?.getAttribute('contenteditable')).toBe('true')
+    expect(name?.classList.contains('is-editing')).toBe(true)
+  })
+
+  it('writes the typed name back into the resume and the editor panel', async () => {
+    const { app } = await boot()
+    const name = document.querySelector<HTMLElement>('.r-name')
+    if (name) retype(name, 'Nina Kowalski')
+
+    expect(app.getState().personal.name).toBe('Nina Kowalski')
+    expect(name?.getAttribute('contenteditable')).toBeNull()
+    const field = document.querySelector<HTMLInputElement>('#editor input')
+    expect(field?.value).toBe('Nina Kowalski')
+  })
+
+  it('edits an entry role, a date and a section title in place', async () => {
+    const { app } = await boot()
+    const sheet = document.getElementById('sheet')
+
+    const role = sheet?.querySelector<HTMLElement>('.r-entry strong')
+    if (role) retype(role, 'Staff Engineer')
+
+    const start = sheet?.querySelector<HTMLElement>('.r-dates span')
+    if (start) retype(start, '2021')
+
+    const experience = app.getState().sections[1]
+    expect(experience && 'entries' in experience && experience.entries[0]).toMatchObject({
+      role: 'Staff Engineer',
+      start: '2021',
+    })
+
+    const heading = sheet?.querySelector<HTMLElement>('.r-section h3')
+    if (heading) retype(heading, 'Profile & goals')
+    expect(app.getState().sections[0]?.title).toBe('Profile & goals')
+  })
+
+  it('replaces a single skill without disturbing the rest of the list', async () => {
+    const { app } = await boot()
+    const skill = document.querySelectorAll<HTMLElement>('.r-skills li')[1]
+    if (skill) retype(skill, 'Preact')
+
+    const skills = app.getState().sections.find(sec => sec.type === 'skills')
+    expect(skills && 'skills' in skills && skills.skills).toBe(
+      'TypeScript, Preact, Node.js, CSS, Accessibility, Testing, CI/CD',
+    )
+  })
+
+  it('drops a list item that is emptied out', async () => {
+    const { app } = await boot()
+    const skill = document.querySelectorAll<HTMLElement>('.r-skills li')[0]
+    if (skill) retype(skill, '  ')
+
+    const skills = app.getState().sections.find(sec => sec.type === 'skills')
+    expect(skills && 'skills' in skills && skills.skills).toBe(
+      'React, Node.js, CSS, Accessibility, Testing, CI/CD',
+    )
+  })
+
+  it('commits on Enter and abandons the edit on Escape', async () => {
+    const { app } = await boot()
+    const before = app.getState().personal.title
+
+    const title = document.querySelector<HTMLElement>('.r-title')
+    title?.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }))
+    if (title) title.textContent = 'Design Engineer'
+    if (title) press(title, 'Enter')
+    expect(app.getState().personal.title).toBe('Design Engineer')
+
+    const name = document.querySelector<HTMLElement>('.r-name')
+    name?.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }))
+    if (name) name.textContent = 'Discarded'
+    if (name) press(name, 'Escape')
+    expect(app.getState().personal.name).not.toBe('Discarded')
+    expect(name?.getAttribute('contenteditable')).toBeNull()
+
+    expect(before).not.toBe('Design Engineer')
+  })
+
+  it('records an inline edit in the undo history', async () => {
+    const { app, history } = await boot()
+    const name = document.querySelector<HTMLElement>('.r-name')
+    if (name) retype(name, 'Nina Kowalski')
+
+    const undone = history.undo()
+    expect(undone?.personal.name).not.toBe('Nina Kowalski')
+    if (undone) app.replaceState(undone)
+    expect(app.getState().personal.name).not.toBe('Nina Kowalski')
   })
 })

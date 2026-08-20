@@ -5,8 +5,10 @@
   }
   .appbar,
   .editor,
+  .section-nav,
   .drawer,
   .mobile-tabs,
+  .edit-hint,
   .fit-badge {
     display: none !important;
   }
@@ -34,6 +36,12 @@
   .r-section,
   .r-entry {
     break-inside: avoid;
+  }
+  .r-edit,
+  .r-edit.is-editing {
+    background: none;
+    box-shadow: none;
+    outline: none;
   }
   @page {
     margin: 16mm 17mm;

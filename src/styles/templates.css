@@ -1,33 +1,29 @@
-/* --- Template: split (sidebar) --- */
-.sheet[data-template='split'] .r-cols {
+/* Everything a template varies by number or colour arrives from `src/core/style.ts` as a
+   custom property on the sheet. What is left here is structure: the arrangements that
+   change the box tree rather than a value, keyed by the layout tokens and never by a
+   template name. */
+
+/* --- Layout: sidebar --- */
+.sheet[data-layout='sidebar'] .r-cols {
   display: grid;
   grid-template-columns: 31% 1fr;
   gap: calc(var(--sp, 1) * 2.2em);
-  margin-top: calc(var(--sp, 1) * 1.6em);
+  margin-top: calc(var(--sp, 1) * var(--r-section-gap, 1.6) * 1em);
   align-items: start;
 }
-.sheet[data-template='split'] .r-side {
+.sheet[data-layout='sidebar'] .r-side {
   background: color-mix(in srgb, var(--r-accent, #0e7569) 6%, #fff);
   border-radius: 6px;
   padding: 1.1em 1em;
 }
-.sheet[data-template='split'] .r-side .r-section:first-child {
+.sheet[data-layout='sidebar'] .r-side .r-section:first-child,
+.sheet[data-layout='sidebar'] .r-main .r-section:first-child {
   margin-top: 0;
 }
-.sheet[data-template='split'] .r-main .r-section:first-child {
-  margin-top: 0;
-}
-.sheet[data-template='split'] .r-side h3 {
-  border-bottom: none;
-  padding-bottom: 0;
-}
-.sheet[data-template='split'] .r-skills li {
-  background: #fff;
-}
-.sheet[data-template='split'] .r-contact {
+.sheet[data-layout='sidebar'] .r-contact {
   margin-top: 0.7em;
 }
-.sheet[data-template='split'] .r-side .r-photo {
+.sheet[data-layout='sidebar'] .r-side .r-photo {
   display: block;
   width: 6em;
   height: 6em;
@@ -35,40 +31,84 @@
   margin: 0 auto 1.2em;
 }
 
-/* --- Template: ledger (headings in the margin) --- */
-.sheet[data-template='ledger'] .r-name {
-  color: #1a1a1a;
-}
-.sheet[data-template='ledger'] .r-header {
-  border-bottom: 2.5px solid var(--r-accent, #0e7569);
-  padding-bottom: calc(var(--sp, 1) * 1.1em);
-}
-.sheet[data-template='ledger'] .r-section {
+/* --- Layout: ledger (headings in the margin) --- */
+.sheet[data-layout='ledger'] .r-section {
   display: grid;
   grid-template-columns: 26% 1fr;
   gap: 1.4em;
-  margin-top: calc(var(--sp, 1) * 1.5em);
 }
-.sheet[data-template='ledger'] .r-section h3 {
-  border-bottom: none;
-  padding-bottom: 0;
-  margin: 0;
-  color: var(--r-accent, #0e7569);
-}
-.sheet[data-template='ledger'] .r-section .r-sec-body {
+.sheet[data-layout='ledger'] .r-section .r-sec-body {
   min-width: 0;
 }
 
-/* --- Template: plain (ATS) --- */
-.sheet[data-template='plain'] .r-name {
-  color: #1a1a1a;
+/* A heading is ruled only where it spans the text it introduces; in the margin and in
+   the sidebar it labels a column instead, which is how the PDF draws it too. */
+.sheet[data-layout='ledger'] .r-section h3,
+.r-side h3 {
+  border-bottom: none;
+  padding-bottom: 0;
+  margin-bottom: 0;
 }
-.sheet[data-template='plain'] .r-section h3 {
-  color: #1a1a1a;
-  letter-spacing: 0.08em;
-  border-bottom: 1px solid #1a1a1a;
+
+/* --- Contacts: aside (a right-hand block beside the name) --- */
+.sheet[data-contacts='aside'] .r-header {
+  display: flex;
+  align-items: flex-start;
 }
-.sheet[data-template='plain'] .r-desc a,
-.sheet[data-template='plain'] .r-summary a {
+.sheet[data-contacts='aside'] .r-head-text {
+  width: calc(var(--r-header-split, 1) * 100%);
+}
+.sheet[data-contacts='aside'] .r-contact {
+  width: calc(var(--r-aside-width, 0) * 100%);
+  flex-direction: column;
+  align-items: flex-end;
+  text-align: right;
+  gap: 0.2em;
+  margin-top: 0.1em;
+}
+
+/* --- Header alignment --- */
+.sheet[data-head-align='center'] .r-header {
+  text-align: center;
+}
+.sheet[data-head-align='center'] .r-contact {
+  justify-content: center;
+  gap: 0.2em 1.1em;
+}
+
+/* --- Entry layout: organisation first, role beneath --- */
+.sheet[data-entry-layout='org-first'] .r-entry-sub {
+  font-size: 0.9em;
+  margin-top: 0.02em;
+}
+.sheet[data-entry-layout='org-first'] .r-entry-sub em {
+  font-style: italic;
+}
+.sheet[data-entry-layout='org-first'] .r-dates,
+.sheet[data-entry-layout='compact'] .r-dates {
   color: #1a1a1a;
+  font-size: 0.95em;
+}
+.sheet[data-entry-layout='org-first'] .r-entry-sub .r-dates {
+  font-style: italic;
+}
+
+/* --- Entry layout: compact (organisation and location on one line) --- */
+.sheet[data-entry-layout='compact'] .r-dates {
+  font-style: italic;
+}
+.sheet[data-entry-layout='compact'] .r-loc {
+  margin-left: 0.3em;
+  color: #4f5b66;
+  font-weight: 400;
+}
+.sheet[data-entry-layout='compact'] .r-role {
+  font-weight: 700;
+  font-size: 0.95em;
+}
+
+/* The one value with no counterpart in the PDF writer: the exporter sets leading per
+   text run, so this compensates for the browser applying one leading to the whole sheet. */
+.sheet[data-template='compact'] {
+  line-height: 1.42;
 }

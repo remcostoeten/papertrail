@@ -1,28 +1,34 @@
 import { getState, persist, replaceState } from '@/app/store'
 import { ENTRY_LABELS, QUICK_FIELDS } from '@/core/constants'
+import { styleOf } from '@/core/style'
 import { byId, el } from '@/ui/dom/el'
 import { IC, iconBtn } from '@/ui/dom/icons'
 import { refreshAll, refreshPreview } from '@/app/refresh'
 import { defaultResume } from '@/core/state'
 import { uid } from '@/shared/uid'
-import { hasEntries } from '@/core/types'
+import { hasEntries, isMatrixSection } from '@/core/types'
+import { emptyCells, isSubhead, tableMode } from '@/core/table'
 import type {
+  CellAlign,
   ColumnKey,
   DetailEntry,
   DetailSection,
   EntryLabels,
-  EntrySection,
   LanguageEntry,
   LanguagesSection,
+  MatrixRow,
+  MatrixSection,
   Resume,
   Section,
+  TableColumn,
   Uid,
 } from '@/core/types'
 import { dragGrip, dropTarget, move } from './dnd'
 import { fieldInput, richField, setPhotoFromFile } from './fields'
 import { SECTION_PRESETS, buildSection } from './presets'
+import { isCollapsed, toggleCollapsed } from './collapse'
+import { renderNav } from './render-nav'
 
-const collapsed: Record<string, boolean> = {}
 let confirmingReset = false
 
 function applyAndRefresh(): void {
@@ -178,7 +184,7 @@ function personalCard(state: Resume): HTMLDivElement {
     }),
   )
 
-  return el('div', { class: 'card' }, [
+  return el('div', { class: 'card', 'data-nav-id': 'personal' }, [
     el('div', { class: 'card-head' }, [
       el('div', { class: 'card-title-static', text: 'Personal details' }),
     ]),
@@ -187,7 +193,7 @@ function personalCard(state: Resume): HTMLDivElement {
 }
 
 function entryToolbar<T extends { id: Uid; hidden?: boolean }>(
-  section: EntrySection,
+  section: { id: Uid },
   entries: T[],
   entry: T,
   index: number,
@@ -306,6 +312,215 @@ function languageEditor(
   return node
 }
 
+/** Resizes one row to the section's cell count, keeping whatever was typed. */
+function reshapeRow(section: MatrixSection, row: MatrixRow): void {
+  const width = emptyCells(section).length
+  row.cells = Array.from({ length: width }, (_unused, i) => row.cells[i] ?? '')
+}
+
+/** Restores the invariant that every row carries exactly one cell per column. */
+function reshapeRows(section: MatrixSection): void {
+  section.rows.forEach(row => reshapeRow(section, row))
+}
+
+const ROW_KINDS: { value: 'row' | 'subhead'; label: string }[] = [
+  { value: 'row', label: 'Row' },
+  { value: 'subhead', label: 'Subheading' },
+]
+
+function rowKindPicker(section: MatrixSection, row: MatrixRow): HTMLDivElement {
+  const current = row.kind ?? 'row'
+  const seg = el(
+    'div',
+    { class: 'seg', role: 'group', 'aria-label': 'Row type' },
+    ROW_KINDS.map(choice =>
+      el('button', {
+        type: 'button',
+        text: choice.label,
+        'aria-pressed': String(choice.value === current),
+        onclick: () => {
+          if (current === choice.value) return
+          row.kind = choice.value
+          reshapeRow(section, row)
+          applyAndRefresh()
+        },
+      }),
+    ),
+  )
+  return el('div', { class: 'field' }, [el('label', { text: 'Row type' }), seg])
+}
+
+function cellLabel(section: MatrixSection, index: number): string {
+  if (tableMode(section) === 'list') return index === 0 ? 'Label' : 'Values'
+  const label = section.columns[index]?.label.trim()
+  return label ? label : `Column ${index + 1}`
+}
+
+function cellOptions(list: boolean, index: number): { placeholder?: string; hint?: string } {
+  if (!list) return {}
+  return index === 0 ? { placeholder: 'e.g. Frontend' } : { hint: 'Separate items with commas.' }
+}
+
+function matrixEditor(section: MatrixSection, row: MatrixRow, index: number): HTMLDivElement {
+  const node = el('div', { class: 'entry' })
+  dropTarget(node, 'entry', section.id, index, section.rows)
+
+  node.appendChild(entryToolbar(section, section.rows, row, index, node, false))
+  node.appendChild(rowKindPicker(section, row))
+
+  if (isSubhead(row)) {
+    node.appendChild(
+      fieldInput('Subheading', row.cells[0] ?? '', v => {
+        row.cells[0] = v
+      }),
+    )
+    return node
+  }
+
+  const list = tableMode(section) === 'list'
+  const count = list ? 2 : section.columns.length
+  node.appendChild(
+    el(
+      'div',
+      { class: 'field-row' },
+      Array.from({ length: count }, (_unused, i) =>
+        fieldInput(
+          cellLabel(section, i),
+          row.cells[i] ?? '',
+          v => {
+            row.cells[i] = v
+          },
+          cellOptions(list, i),
+        ),
+      ),
+    ),
+  )
+  return node
+}
+
+const ALIGN_CHOICES: { value: CellAlign; label: string }[] = [
+  { value: 'left', label: 'Left' },
+  { value: 'right', label: 'Right' },
+]
+
+function addColumn(section: MatrixSection): void {
+  section.columns.push({ id: uid(), label: '' })
+  reshapeRows(section)
+  applyAndRefresh()
+}
+
+function removeColumn(section: MatrixSection, index: number): void {
+  section.columns.splice(index, 1)
+  if (section.columns.length) section.rows.forEach(row => row.cells.splice(index, 1))
+  reshapeRows(section)
+  applyAndRefresh()
+}
+
+function seedColumns(section: MatrixSection): void {
+  const width = Math.max(2, ...section.rows.map(row => row.cells.length))
+  section.columns = Array.from({ length: width }, () => ({ id: uid(), label: '' }))
+  reshapeRows(section)
+  applyAndRefresh()
+}
+
+function columnRow(section: MatrixSection, column: TableColumn, index: number): HTMLDivElement {
+  const nameInput = el('input', {
+    class: 'row-label',
+    'aria-label': `Column ${index + 1} name`,
+    placeholder: `Column ${index + 1}`,
+    oninput: (e: Event) => {
+      column.label = (e.target as HTMLInputElement).value
+      refreshPreview()
+      persist()
+    },
+  })
+  nameInput.value = column.label
+
+  const weightInput = el('input', {
+    class: 'row-label',
+    type: 'number',
+    min: '1',
+    step: '1',
+    'aria-label': `Column ${index + 1} width`,
+    oninput: (e: Event) => {
+      const next = Number((e.target as HTMLInputElement).value)
+      column.weight = Number.isFinite(next) && next > 0 ? next : 1
+      refreshPreview()
+      persist()
+    },
+  })
+  weightInput.value = String(column.weight ?? 1)
+
+  const alignSeg = el(
+    'div',
+    { class: 'seg', role: 'group', 'aria-label': `Column ${index + 1} alignment` },
+    ALIGN_CHOICES.map(choice =>
+      el('button', {
+        type: 'button',
+        text: choice.label,
+        'aria-pressed': String(choice.value === (column.align ?? 'left')),
+        onclick: () => {
+          column.align = choice.value
+          applyAndRefresh()
+        },
+      }),
+    ),
+  )
+
+  return el('div', { class: 'contact-row' }, [
+    nameInput,
+    el('div', { class: 'photo-row' }, [weightInput, alignSeg]),
+    el('div', { class: 'row-actions' }, [
+      iconBtn(
+        IC.trash,
+        `Delete column ${index + 1}`,
+        () => {
+          removeColumn(section, index)
+        },
+        { danger: true },
+      ),
+    ]),
+  ])
+}
+
+/** Declares the table shape: no columns is the labelled list, columns make a headed table. */
+function columnManager(section: MatrixSection): HTMLDivElement {
+  const box = el('div', { class: 'field' }, [el('label', { text: 'Columns' })])
+
+  if (tableMode(section) === 'list') {
+    box.appendChild(
+      el('div', { class: 'add-section-row' }, [
+        el('button', {
+          class: 'btn small',
+          text: '+ Add columns',
+          onclick: () => seedColumns(section),
+        }),
+      ]),
+    )
+    box.appendChild(
+      el('div', {
+        class: 'hint',
+        text: 'Rows print as a bold label with its values beside it. Add columns to turn this section into a headed table.',
+      }),
+    )
+    return box
+  }
+
+  section.columns.forEach((column, ci) => box.appendChild(columnRow(section, column, ci)))
+  box.appendChild(
+    el('div', { class: 'add-section-row' }, [
+      el('button', { class: 'btn small', text: '+ Add column', onclick: () => addColumn(section) }),
+    ]),
+  )
+  box.appendChild(
+    el('div', {
+      class: 'hint',
+      text: 'Width is a share of the row, so 2 is twice as wide as 1. Names left blank print no header; remove every column to go back to the labelled list.',
+    }),
+  )
+  return box
+}
+
 const COLUMN_CHOICES: { value: ColumnKey; label: string }[] = [
   { value: 'auto', label: 'Auto' },
   { value: 'main', label: 'Main' },
@@ -340,13 +555,18 @@ function duplicateSection(section: Section): Section {
   if (hasEntries(copy)) {
     for (const entry of copy.entries) entry.id = uid()
   }
+  if (isMatrixSection(copy)) {
+    for (const row of copy.rows) row.id = uid()
+    for (const column of copy.columns) column.id = uid()
+  }
   return copy
 }
 
 function sectionCard(state: Resume, section: Section, index: number): HTMLDivElement {
-  const isCollapsed = !!collapsed[section.id]
+  const folded = isCollapsed(section.id)
   const card = el('div', {
-    class: `card${section.visible ? '' : ' hidden-section'}${isCollapsed ? ' collapsed' : ''}`,
+    class: `card${section.visible ? '' : ' hidden-section'}${folded ? ' collapsed' : ''}`,
+    'data-nav-id': section.id,
   })
 
   const titleInput = el('input', {
@@ -365,8 +585,8 @@ function sectionCard(state: Resume, section: Section, index: number): HTMLDivEle
   card.appendChild(
     el('div', { class: 'card-head' }, [
       dragGrip('section', 'sections', index, card),
-      iconBtn(IC.chev, isCollapsed ? 'Expand section' : 'Collapse section', () => {
-        collapsed[section.id] = !isCollapsed
+      iconBtn(IC.chev, folded ? 'Expand section' : 'Collapse section', () => {
+        toggleCollapsed(section.id)
         renderEditor(getState())
       }),
       titleInput,
@@ -414,7 +634,9 @@ function sectionCard(state: Resume, section: Section, index: number): HTMLDivEle
 
   const body = el('div', { class: 'card-body' })
 
-  if (state.settings.template === 'split') body.appendChild(columnPicker(section))
+  if (styleOf(state.settings.template).layout === 'sidebar') {
+    body.appendChild(columnPicker(section))
+  }
 
   if (section.type === 'summary') {
     body.appendChild(
@@ -432,6 +654,21 @@ function sectionCard(state: Resume, section: Section, index: number): HTMLDivEle
         },
         { textarea: true, hint: 'Separate items with commas.' },
       ),
+    )
+  } else if (section.type === 'matrix') {
+    body.appendChild(columnManager(section))
+    section.rows.forEach((row, ri) => {
+      body.appendChild(matrixEditor(section, row, ri))
+    })
+    body.appendChild(
+      el('button', {
+        class: 'add-entry',
+        text: '+ Add row',
+        onclick: () => {
+          section.rows.push({ id: uid(), cells: emptyCells(section) })
+          applyAndRefresh()
+        },
+      }),
     )
   } else if (section.type === 'languages') {
     section.entries.forEach((entry, ei) => {
@@ -488,7 +725,7 @@ function addSectionCard(state: Resume): HTMLDivElement {
     })
   }
 
-  return el('div', { class: 'card' }, [
+  return el('div', { class: 'card', 'data-nav-id': 'add-section' }, [
     el('div', { class: 'card-head' }, [
       el('div', { class: 'card-title-static', text: 'Add a section' }),
     ]),
@@ -505,6 +742,7 @@ function addSectionCard(state: Resume): HTMLDivElement {
 export function renderEditor(state: Resume): void {
   const editor = byId('editor')
   editor.innerHTML = ''
+  renderNav(state)
   editor.appendChild(personalCard(state))
   state.sections.forEach((section, i) => {
     editor.appendChild(sectionCard(state, section, i))

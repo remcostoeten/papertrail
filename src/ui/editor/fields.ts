@@ -1,15 +1,13 @@
 import { getState, persist } from '@/app/store'
 import { el } from '@/ui/dom/el'
 import { refreshAll, refreshPreview } from '@/app/refresh'
-import { escapeHtml, safeHref, sanitizeHtml, toRichHtml } from '@/shared/sanitize'
+import { escapeHtml, isEmptyRich, safeHref, sanitizeHtml, toRichHtml } from '@/shared/sanitize'
 
 type FieldOptions = {
   placeholder?: string
   hint?: string
   textarea?: boolean
 }
-
-const EMPTY_RICH = /^(\s|<br>|<div><\/div>|<div><br><\/div>|<p><\/p>|<p><br><\/p>)*$/i
 
 function commit(onChange: (value: string) => void, value: string): void {
   onChange(value)
@@ -74,7 +72,7 @@ export function richField(
     oninput: () => commit(onChange, box.innerHTML),
     onblur: () => {
       let cleaned = sanitizeHtml(box.innerHTML)
-      if (EMPTY_RICH.test(cleaned)) cleaned = ''
+      if (isEmptyRich(cleaned)) cleaned = ''
       if (cleaned !== box.innerHTML) box.innerHTML = cleaned
       commit(onChange, cleaned)
     },

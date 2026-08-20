@@ -52,9 +52,15 @@
         </svg>
         Drafts
       </button>
-      <span class="account-name" id="accountName" hidden></span>
-      <button class="btn" id="signInBtn">Sign in with Google</button>
-      <button class="btn ghost" id="signOutBtn" hidden>Sign out</button>
+      <div class="account">
+        <span class="account-pending" id="accountPending" aria-hidden="true"></span>
+        <button class="btn" id="signInBtn" hidden>Sign in with Google</button>
+        <span class="account-chip" id="accountChip" hidden>
+          <span class="avatar" id="accountAvatar" aria-hidden="true"></span>
+          <span class="account-name" id="accountName"></span>
+        </span>
+        <button class="btn ghost" id="signOutBtn" hidden>Sign out</button>
+      </div>
       <button class="btn ghost" id="themeBtn" aria-label="Switch theme">
         <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
           <path d="M8 1.5a6.5 6.5 0 1 0 0 13V1.5Z" fill="currentColor" />
@@ -106,12 +112,14 @@
     </div>
 
     <div class="workspace">
+      <nav class="section-nav" id="sectionNav" aria-label="Resume sections"></nav>
       <main class="editor" id="editor" aria-label="Resume editor"></main>
       <section class="stage" aria-label="Resume preview">
         <div class="sheet-wrap">
           <div class="fit-badge" id="fitBadge" role="status" hidden>
             <span id="fitBadgeText"></span>
           </div>
+          <p class="edit-hint">Double-click any value on the page to edit it here.</p>
           <p class="glyph-warning" id="glyphWarning" role="status" hidden></p>
           <div class="sheet-stack">
             <article class="sheet" id="sheet"></article>
@@ -181,7 +189,22 @@
         <div class="backup-row">
           <button class="btn small" id="importBtn">Import as new draft</button>
         </div>
+        <div class="backup-row">
+          <input
+            type="file"
+            id="docxInput"
+            accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+            hidden
+            aria-label="Import a Word file"
+          />
+          <button class="btn small" id="docxBtn">Import a Word file</button>
+        </div>
+        <div class="hint">
+          Imports the text of a .docx into a new draft. Check the result — layout and styling do not
+          survive.
+        </div>
         <div class="backup-error" id="importError" role="alert"></div>
+        <div class="hint" id="importNote" role="status"></div>
       </div>
       <div class="group hint">
         Drafts live in this browser’s local storage. Keep one draft per job you’re applying to and
@@ -231,6 +254,11 @@
         <div class="seg" id="marginSeg" data-key="margin" data-values="narrow,normal,wide">
           <button aria-pressed="false">Narrow</button><button aria-pressed="true">Normal</button
           ><button aria-pressed="false">Wide</button>
+        </div>
+        <div class="stepper" id="marginStep">
+          <button type="button" data-step="-1" aria-label="Decrease margins">−</button>
+          <output id="marginValue" for="marginStep">17 mm</output>
+          <button type="button" data-step="1" aria-label="Increase margins">+</button>
         </div>
       </div>
       <div class="group">

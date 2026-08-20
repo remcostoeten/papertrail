@@ -10,6 +10,7 @@ import type {
 
 export const LIB_KEY = 'papertrail-library-v2'
 export const OLD_KEY = 'papertrail-resume-v1'
+export const ACCOUNT_KEY = 'papertrail-account-v1'
 
 export const ACCENTS = ['#0E7569', '#1F4E79', '#7A3B69', '#8A5A19', '#4A4A4A', '#284B3C'] as const
 
@@ -85,6 +86,50 @@ export const TEMPLATES: Template[] = [
       'acc top:45%;left:8%;width:20%;height:3%',
       'top:45%;left:36%;width:56%;height:2.5%',
       'top:51%;left:36%;width:40%;height:2.5%',
+    ],
+  },
+  {
+    key: 'latex',
+    label: 'LaTeX',
+    thumb: [
+      'top:8%;left:8%;width:38%;height:6%',
+      'top:9%;left:62%;width:30%;height:2.5%',
+      'top:15%;left:8%;width:24%;height:2.5%',
+      'top:15%;left:66%;width:26%;height:2.5%',
+      'top:26%;left:8%;width:26%;height:3%',
+      'top:31%;left:8%;width:84%;height:1%',
+      'top:37%;left:8%;width:40%;height:2.5%',
+      'top:37%;left:74%;width:18%;height:2.5%',
+      'top:43%;left:11%;width:34%;height:2.2%',
+      'top:43%;left:70%;width:22%;height:2.2%',
+      'top:50%;left:11%;width:81%;height:2.2%',
+      'top:56%;left:11%;width:66%;height:2.2%',
+      'top:66%;left:8%;width:26%;height:3%',
+      'top:71%;left:8%;width:84%;height:1%',
+      'top:77%;left:8%;width:40%;height:2.5%',
+      'top:77%;left:74%;width:18%;height:2.5%',
+    ],
+  },
+  {
+    key: 'compact',
+    label: 'Compact',
+    thumb: [
+      'top:7%;left:28%;width:44%;height:5.5%',
+      'top:14%;left:34%;width:32%;height:2.8%',
+      'top:19%;left:24%;width:52%;height:2.2%',
+      'top:25%;left:8%;width:84%;height:0.7%;opacity:.35',
+      'acc top:31%;left:8%;width:22%;height:2.2%',
+      'top:34.5%;left:8%;width:84%;height:0.7%;opacity:.35',
+      'top:39%;left:8%;width:44%;height:2.4%',
+      'top:39%;left:76%;width:16%;height:2.4%',
+      'top:44%;left:8%;width:32%;height:2.4%',
+      'top:49%;left:10%;width:82%;height:2%',
+      'top:53.5%;left:10%;width:74%;height:2%',
+      'top:58%;left:10%;width:80%;height:2%',
+      'acc top:66%;left:8%;width:22%;height:2.2%',
+      'top:69.5%;left:8%;width:84%;height:0.7%;opacity:.35',
+      'top:74%;left:8%;width:44%;height:2.4%',
+      'top:74%;left:76%;width:16%;height:2.4%',
     ],
   },
   {

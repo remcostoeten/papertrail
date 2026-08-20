@@ -15,3 +15,7 @@ export function renderAll(): void {
 export function renderPreviewOnly(): void {
   renderPreview(getState())
 }
+
+export function renderEditorOnly(): void {
+  renderEditor(getState())
+}

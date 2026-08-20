@@ -8,6 +8,8 @@ import { byId, el } from '@/ui/dom/el'
 import { refreshAll } from '@/app/refresh'
 import { uid } from '@/shared/uid'
 import { blankResume, defaultResume, migrate } from '@/core/state'
+import { importDocx } from '@/import/index'
+import { noop } from '@/shared/noop'
 import type { Draft, Resume } from '@/core/types'
 
 let deletingId: string | null = null
@@ -167,6 +169,49 @@ function handleImport(): void {
   switchDraft(imported.id)
 }
 
+function showImportWarnings(warnings: string[]): void {
+  const importNote = byId('importNote')
+  importNote.appendChild(el('div', { text: 'Imported. Check these:' }))
+  importNote.appendChild(
+    el(
+      'ul',
+      null,
+      warnings.map(warning => el('li', { text: warning })),
+    ),
+  )
+}
+
+async function handleDocxImport(file: File): Promise<void> {
+  const importError = byId('importError')
+  const importNote = byId('importNote')
+  const docxBtn = byId<HTMLButtonElement>('docxBtn')
+  const label = docxBtn.textContent ?? ''
+
+  importError.textContent = ''
+  importNote.textContent = ''
+  docxBtn.disabled = true
+  docxBtn.textContent = 'Reading…'
+
+  try {
+    const result = await importDocx(await file.arrayBuffer())
+    const imported: Draft = {
+      id: uid(),
+      name: result.name,
+      updated: Date.now(),
+      data: result.resume,
+    }
+    library.drafts.push(imported)
+    switchDraft(imported.id)
+    if (result.warnings.length) showImportWarnings(result.warnings)
+  } catch (err) {
+    importError.textContent =
+      err instanceof Error ? err.message : 'That Word file could not be read.'
+  } finally {
+    docxBtn.disabled = false
+    docxBtn.textContent = label
+  }
+}
+
 export function wireLibrary(): void {
   const draftNameInput = byId<HTMLInputElement>('draftNameInput')
   const draftNameLabel = byId('draftNameLabel')
@@ -220,4 +265,12 @@ export function wireLibrary(): void {
   })
 
   byId('importBtn').addEventListener('click', handleImport)
+
+  const docxInput = byId<HTMLInputElement>('docxInput')
+  byId('docxBtn').addEventListener('click', () => docxInput.click())
+  docxInput.addEventListener('change', () => {
+    const file = docxInput.files?.[0]
+    docxInput.value = ''
+    if (file) handleDocxImport(file).catch(noop)
+  })
 }

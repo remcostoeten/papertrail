@@ -1,4 +1,4 @@
-import type { MarginKey, PageSizeKey, Settings } from '@/core/types'
+import type { MarginKey, MarginValue, PageSizeKey, Settings } from '@/core/types'
 
 export type PageSize = {
   label: string
@@ -36,9 +36,43 @@ export const MARGINS: Record<MarginKey, Margin> = {
   wide: { label: 'Wide', x: 64, y: 60 },
 }
 
-export function pageGeometry(size: PageSizeKey, margin: MarginKey): PageGeometry {
+const PT_PER_MM = 72 / 25.4
+
+/** Vertical margins run slightly tighter than horizontal ones, as in the presets. */
+const MARGIN_Y_RATIO = MARGINS.normal.y / MARGINS.normal.x
+
+/** How far a custom margin may be nudged, in millimetres. */
+export const MARGIN_MM_RANGE = { min: 8, max: 36 }
+
+function clampMm(mm: number): number {
+  return Math.min(MARGIN_MM_RANGE.max, Math.max(MARGIN_MM_RANGE.min, mm))
+}
+
+/**
+ * Resolves a stored margin — preset name or custom point value — to a
+ * horizontal/vertical pair in PostScript points.
+ */
+export function marginBox(margin: MarginValue): Margin {
+  if (typeof margin === 'number' && Number.isFinite(margin)) {
+    const x = clampMm(margin / PT_PER_MM) * PT_PER_MM
+    return { label: 'Custom', x, y: x * MARGIN_Y_RATIO }
+  }
+  return MARGINS[margin as MarginKey] ?? MARGINS.normal
+}
+
+/** The horizontal margin of a stored value, in whole millimetres. */
+export function marginMm(margin: MarginValue): number {
+  return Math.round(marginBox(margin).x / PT_PER_MM)
+}
+
+/** Nudges a margin by whole millimetres, returning points for storage. */
+export function stepMargin(margin: MarginValue, deltaMm: number): number {
+  return clampMm(marginMm(margin) + deltaMm) * PT_PER_MM
+}
+
+export function pageGeometry(size: PageSizeKey, margin: MarginValue): PageGeometry {
   const page = PAGE_SIZES[size] ?? PAGE_SIZES.a4
-  const m = MARGINS[margin] ?? MARGINS.normal
+  const m = marginBox(margin)
   return {
     w: page.w,
     h: page.h,

@@ -1,5 +1,6 @@
 import { toRichHtml } from '@/shared/sanitize'
-import { hasEntries, isTagSection } from '@/core/types'
+import { hasEntries, isMatrixSection, isTagSection } from '@/core/types'
+import { tableText } from '@/core/table'
 import type { Resume } from '@/core/types'
 import { unsupportedIn } from './fonts'
 import type { Face } from './fonts'
@@ -19,7 +20,9 @@ export function resumeText(state: Resume): string {
     parts.push(section.title)
     if (section.type === 'summary') parts.push(stripHtml(section.text))
     else if (isTagSection(section)) parts.push(section.skills)
-    else if (hasEntries(section)) {
+    else if (isMatrixSection(section)) {
+      tableText(section).forEach(text => parts.push(text))
+    } else if (hasEntries(section)) {
       section.entries.forEach(entry => {
         if ('lang' in entry) {
           parts.push(entry.lang, entry.level)

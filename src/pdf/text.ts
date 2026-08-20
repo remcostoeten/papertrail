@@ -25,6 +25,7 @@ export type Run = {
   italic?: boolean
   underline?: boolean
   href?: string | null
+  color?: string
 }
 
 export type Line = {
@@ -113,7 +114,7 @@ export function makeParts(doc: PdfDoc, runs: Run[], base: TextBase): Part[] {
         makePart(doc, chunk, base, si, {
           underline: !!(run.underline || run.href),
           href: run.href ?? null,
-          color: run.href && base.linkColor ? base.linkColor : base.color,
+          color: run.href && base.linkColor ? base.linkColor : (run.color ?? base.color),
         }),
       )
     })

@@ -1,9 +1,22 @@
 import { FONTS, SIZES, SPACING } from '@/core/constants'
+import { styleOf } from '@/core/style'
+import type { PaintKey, Style } from '@/core/style'
 import { byId, el } from '@/ui/dom/el'
 import { geometryOf } from '@/pdf/page'
 import { inSidebar } from '@/shared/columns'
 import { safeHref, toRichHtml } from '@/shared/sanitize'
-import type { DetailEntry, Resume, Section } from '@/core/types'
+import { listValueText, tableLayout } from '@/core/table'
+import type {
+  CellAlign,
+  DetailEntry,
+  LanguageEntry,
+  MatrixRow,
+  MatrixSection,
+  Resume,
+  Section,
+  TagSection,
+} from '@/core/types'
+import { type EditTarget, editSpan, editable } from './editable'
 import { measureFit } from './measure-fit'
 
 const STANDARD_LABELS = new Set([
@@ -17,49 +30,364 @@ const STANDARD_LABELS = new Set([
   '',
 ])
 
-function splitList(raw: string, separator: string): string[] {
+const INK = '#1a1a1a'
+const HAIRLINE = '#c4cbd3'
+/** Font-size multipliers the stylesheet applies, needed to convert a base-em gap to a local one. */
+const CONTACT_SCALE = 0.82
+const MATRIX_SCALE = 0.92
+
+/**
+ * Publishes the style tokens as custom properties, so the stylesheet reads the same
+ * numbers the PDF writer does instead of repeating them per template.
+ */
+function applyStyleTokens(sheet: HTMLElement, style: Style, sp: number): void {
+  const paints: Record<PaintKey, string> = {
+    accent: 'var(--r-accent)',
+    ink: INK,
+    hairline: HAIRLINE,
+  }
+
+  function set(name: string, value: string | number): void {
+    sheet.style.setProperty(name, String(value))
+  }
+
+  set('--r-name-scale', style.nameScale)
+  set('--r-name-color', style.nameAccent ? paints.accent : INK)
+  set('--r-title-gap', style.titleGap)
+  set('--r-title-color', style.titleMuted ? '#444' : INK)
+  set('--r-title-weight', style.titleStrong ? 700 : 400)
+  set('--r-title-font', style.titleStrong ? 'var(--r-head)' : 'var(--r-body)')
+  set('--r-contact-scale', CONTACT_SCALE)
+  set('--r-contact-gap', style.contactGap)
+  set('--r-contact-color', style.contactInk ? INK : '#555')
+  set('--r-header-split', style.headerSplit)
+  set('--r-aside-width', style.headerAsideWidth)
+  set('--r-header-rule-weight', style.headerRule === 'none' ? 0 : style.headerRuleWeight)
+  set(
+    '--r-header-rule-color',
+    style.headerRule === 'none' ? 'transparent' : paints[style.headerRule],
+  )
+  set('--r-header-rule-gap', style.headerRuleGap * (style.headerRuleSpaced ? sp : 1))
+  set('--r-heading-scale', style.headingScale)
+  set('--r-heading-tracking', style.headingTracking)
+  set('--r-heading-weight', style.headingBold ? 700 : 400)
+  set('--r-heading-after', style.headingAfter)
+  set('--r-heading-color', style.headingAccent ? paints.accent : INK)
+  set('--r-rule-gap', style.ruleGap)
+  set('--r-rule-weight', style.ruleWeight)
+  set('--r-rule-color', paints[style.ruleColor])
+  set('--r-section-gap', style.sectionGap)
+  set('--r-entry-gap', style.entryGap)
+  set('--r-desc-scale', style.descScale)
+  set('--r-desc-gap', style.descGap)
+  set('--r-link-color', style.linkAccent ? paints.accent : INK)
+  set(
+    '--r-chip-fill',
+    style.chipFill === 'white' ? '#fff' : 'color-mix(in srgb, var(--r-accent) 7%, #fff)',
+  )
+  set('--r-hairline', paints.hairline)
+  set('--r-matrix-scale', MATRIX_SCALE)
+  set('--r-matrix-gap', style.matrixGap)
+  set('--r-matrix-row-gap', style.matrixRowGap)
+
+  sheet.setAttribute('data-layout', style.layout)
+  sheet.setAttribute('data-entry-layout', style.entryLayout)
+  sheet.setAttribute('data-head-align', style.headAlign)
+  sheet.setAttribute('data-contacts', style.contacts)
+}
+
+function splitList(raw: string, separator: string | RegExp): string[] {
   return raw
     .split(separator)
     .map(x => x.trim())
     .filter(Boolean)
 }
 
-function entryNode(entry: DetailEntry): HTMLElement {
-  const dates = [entry.start, entry.end].filter(Boolean).join(' — ')
-  const sub = [entry.org, entry.loc].filter(Boolean).join(' · ')
+/** Renders the parts that have a value, separated the way the PDF joins them. */
+function joinNodes(separator: string, parts: (Node | null)[]): Node[] {
+  const out: Node[] = []
+  parts.forEach(part => {
+    if (!part) return
+    if (out.length) out.push(document.createTextNode(separator))
+    out.push(part)
+  })
+  return out
+}
+
+type DetailField = 'role' | 'org' | 'loc' | 'start' | 'end'
+
+function entryNode(entry: DetailEntry, style: Style): HTMLElement {
   const href = safeHref(entry.link ?? '')
+
+  function part(label: string, key: DetailField): HTMLSpanElement | null {
+    if (!entry[key]) return null
+    return editSpan(entry[key], {
+      label,
+      get: () => entry[key],
+      set: value => {
+        entry[key] = value
+      },
+    })
+  }
+
+  function roleNode(tag: 'strong' | 'em' | 'span'): HTMLElement {
+    return editable(el(tag, { text: entry.role || 'Untitled' }), {
+      label: 'the role',
+      get: () => entry.role,
+      set: value => {
+        entry.role = value
+      },
+    })
+  }
+
+  const dates = joinNodes(' — ', [part('the start date', 'start'), part('the end date', 'end')])
+  const sub = joinNodes(' · ', [part('the organisation', 'org'), part('the location', 'loc')])
+
+  const link = href
+    ? el('div', { class: 'r-link' }, [
+        editable(el('a', { href, text: (entry.link ?? '').replace(/^https?:\/\//, '') }), {
+          label: 'the link',
+          reflow: true,
+          get: () => entry.link ?? '',
+          set: value => {
+            entry.link = value
+          },
+        }),
+      ])
+    : null
+
+  const desc = entry.desc
+    ? editable(el('div', { class: 'r-desc', html: toRichHtml(entry.desc) }), {
+        label: 'the description',
+        rich: true,
+        get: () => entry.desc,
+        set: value => {
+          entry.desc = value
+        },
+      })
+    : null
+
+  if (style.entryLayout !== 'role-first') {
+    const org = part('the organisation', 'org')
+    const loc = part('the location', 'loc')
+
+    if (style.entryLayout === 'compact') {
+      return el('div', { class: 'r-entry' }, [
+        el('div', { class: 'r-entry-head' }, [
+          el('span', { class: 'r-org-line' }, [
+            org ? el('strong', null, [org]) : roleNode('strong'),
+            loc ? el('span', { class: 'r-loc' }, [document.createTextNode('| '), loc]) : null,
+          ]),
+          dates.length ? el('span', { class: 'r-dates' }, dates) : null,
+        ]),
+        org ? el('div', { class: 'r-role' }, [roleNode('span')]) : null,
+        link,
+        desc,
+      ])
+    }
+
+    return el('div', { class: 'r-entry' }, [
+      el('div', { class: 'r-entry-head' }, [
+        org ? el('strong', null, [org]) : roleNode('strong'),
+        loc ? el('span', { class: 'r-dates' }, [loc]) : null,
+      ]),
+      org || dates.length
+        ? el('div', { class: 'r-entry-head r-entry-sub' }, [
+            org ? roleNode('em') : el('em'),
+            dates.length ? el('span', { class: 'r-dates' }, dates) : null,
+          ])
+        : null,
+      link,
+      desc,
+    ])
+  }
 
   return el('div', { class: 'r-entry' }, [
     el('div', { class: 'r-entry-head' }, [
-      el('strong', { text: entry.role || 'Untitled' }),
-      dates ? el('span', { class: 'r-dates', text: dates }) : null,
+      roleNode('strong'),
+      dates.length ? el('span', { class: 'r-dates' }, dates) : null,
     ]),
-    sub ? el('div', { class: 'r-sub', text: sub }) : null,
-    href
-      ? el('div', { class: 'r-link' }, [
-          el('a', { href, text: (entry.link ?? '').replace(/^https?:\/\//, '') }),
-        ])
+    sub.length ? el('div', { class: 'r-sub' }, sub) : null,
+    link,
+    desc,
+  ])
+}
+
+/** A single comma-separated item, edited by position in the raw list. */
+function tagTarget(sec: TagSection, index: number): EditTarget {
+  return {
+    label: 'this item',
+    get: () => splitList(sec.skills, ',')[index] ?? '',
+    set: value => {
+      const items = splitList(sec.skills, ',')
+      const typed = value.trim()
+      if (typed) items[index] = typed
+      else items.splice(index, 1)
+      sec.skills = items.join(', ')
+    },
+  }
+}
+
+function alignClass(base: string, align: CellAlign): string {
+  return align === 'right' ? `${base} r-align-right` : base
+}
+
+function cellTarget(row: MatrixRow, index: number): EditTarget {
+  return {
+    label: 'the cell',
+    get: () => row.cells[index] ?? '',
+    set: value => {
+      row.cells[index] = value
+    },
+  }
+}
+
+function labelTarget(row: MatrixRow): EditTarget {
+  return {
+    label: 'the row label',
+    get: () => row.cells[0] ?? '',
+    set: value => {
+      row.cells[0] = value
+    },
+  }
+}
+
+function valuesTarget(row: MatrixRow): EditTarget {
+  return {
+    label: 'the row values',
+    get: () => listValueText(row.cells[1] ?? ''),
+    set: value => {
+      row.cells[1] = splitList(value, /[,·]/).join(', ')
+    },
+  }
+}
+
+function subheadTarget(row: MatrixRow): EditTarget {
+  return {
+    label: 'the subheading',
+    get: () => row.cells[0] ?? '',
+    set: value => {
+      row.cells[0] = value
+    },
+  }
+}
+
+/** Renders a matrix section from the shared resolver, in either its list or table mode. */
+function matrixNode(sec: MatrixSection): HTMLElement {
+  const layout = tableLayout(sec)
+  if (!layout.lines.length) return el('p', { class: 'r-empty', text: 'Add a row in the editor' })
+
+  const tracks = layout.weights.map(weight => `minmax(0, ${weight}fr)`).join(' ')
+  const grid =
+    layout.mode === 'table'
+      ? el('div', {
+          class: 'r-matrix',
+          'data-mode': 'table',
+          style: `grid-template-columns: ${tracks}`,
+        })
+      : el('div', { class: 'r-matrix' })
+
+  ;(layout.header ?? []).forEach((label, i) => {
+    grid.appendChild(
+      el('strong', { class: alignClass('r-matrix-head', layout.aligns[i] ?? 'left'), text: label }),
+    )
+  })
+
+  layout.lines.forEach(line => {
+    if (line.subhead) {
+      grid.appendChild(
+        editable(
+          el('strong', { class: 'r-matrix-subhead', text: line.cells[0]?.text ?? '' }),
+          subheadTarget(line.row),
+        ),
+      )
+      return
+    }
+
+    if (layout.mode === 'list') {
+      grid.appendChild(
+        editable(
+          el('strong', { class: 'r-matrix-label', text: line.cells[0]?.text ?? '' }),
+          labelTarget(line.row),
+        ),
+      )
+      grid.appendChild(
+        el('span', { class: 'r-matrix-values' }, [
+          editSpan(line.cells[1]?.text ?? '', valuesTarget(line.row)),
+        ]),
+      )
+      return
+    }
+
+    line.cells.forEach((cell, i) => {
+      grid.appendChild(
+        editable(
+          el('span', { class: alignClass('r-matrix-cell', cell.align), text: cell.text }),
+          cellTarget(line.row, i),
+        ),
+      )
+    })
+  })
+
+  return grid
+}
+
+function langParts(entry: LanguageEntry): Node[] {
+  return joinNodes(' — ', [
+    editSpan(entry.lang, {
+      label: 'the language',
+      get: () => entry.lang,
+      set: value => {
+        entry.lang = value
+      },
+    }),
+    entry.level
+      ? editSpan(entry.level, {
+          label: 'the level',
+          get: () => entry.level,
+          set: value => {
+            entry.level = value
+          },
+        })
       : null,
-    entry.desc ? el('div', { class: 'r-desc', html: toRichHtml(entry.desc) }) : null,
   ])
 }
 
 function sectionNode(sec: Section, state: Resume): HTMLElement {
   const body = el('div', { class: 'r-sec-body' })
+  const style = styleOf(state.settings.template)
 
   if (sec.type === 'summary') {
-    body.appendChild(el('div', { class: 'r-summary', html: toRichHtml(sec.text) }))
+    body.appendChild(
+      editable(el('div', { class: 'r-summary', html: toRichHtml(sec.text) }), {
+        label: 'the summary',
+        rich: true,
+        get: () => sec.text,
+        set: value => {
+          sec.text = value
+        },
+      }),
+    )
   } else if (sec.type === 'skills') {
     const items = splitList(sec.skills, ',')
     if (items.length) {
-      if (state.settings.template === 'plain') {
-        body.appendChild(el('p', { class: 'r-inline-list', text: items.join(', ') }))
+      if (style.typesetTags) {
+        body.appendChild(
+          el(
+            'p',
+            { class: 'r-inline-list' },
+            joinNodes(
+              ', ',
+              items.map((skill, i) => editSpan(skill, tagTarget(sec, i))),
+            ),
+          ),
+        )
       } else {
         body.appendChild(
           el(
             'ul',
             { class: 'r-skills' },
-            items.map(skill => el('li', { text: skill })),
+            items.map((skill, i) => editable(el('li', { text: skill }), tagTarget(sec, i))),
           ),
         )
       }
@@ -70,28 +398,46 @@ function sectionNode(sec: Section, state: Resume): HTMLElement {
     const bits = splitList(sec.skills, ',')
     body.appendChild(
       bits.length
-        ? el('p', { class: 'r-inline-list', text: bits.join(' · ') })
+        ? el(
+            'p',
+            { class: 'r-inline-list' },
+            joinNodes(
+              ' · ',
+              bits.map((bit, i) => editSpan(bit, tagTarget(sec, i))),
+            ),
+          )
         : el('p', { class: 'r-empty', text: 'Add items in the editor' }),
     )
+  } else if (sec.type === 'matrix') {
+    body.appendChild(matrixNode(sec))
   } else if (sec.type === 'languages') {
     const langs = sec.entries.filter(x => x.lang)
     if (!langs.length) {
       body.appendChild(el('p', { class: 'r-empty', text: 'Add a language in the editor' }))
     }
     langs.forEach(entry => {
-      if (state.settings.template === 'plain') {
-        body.appendChild(
-          el('p', {
-            class: 'r-inline-list',
-            text: entry.lang + (entry.level ? ` — ${entry.level}` : ''),
-          }),
-        )
+      if (style.typesetTags) {
+        body.appendChild(el('p', { class: 'r-inline-list' }, langParts(entry)))
         return
       }
       body.appendChild(
         el('div', { class: 'r-lang' }, [
-          el('strong', { text: entry.lang }),
-          entry.level ? el('em', { text: entry.level }) : null,
+          editable(el('strong', { text: entry.lang }), {
+            label: 'the language',
+            get: () => entry.lang,
+            set: value => {
+              entry.lang = value
+            },
+          }),
+          entry.level
+            ? editable(el('em', { text: entry.level }), {
+                label: 'the level',
+                get: () => entry.level,
+                set: value => {
+                  entry.level = value
+                },
+              })
+            : null,
         ]),
       )
     })
@@ -100,23 +446,34 @@ function sectionNode(sec: Section, state: Resume): HTMLElement {
     if (!entries.length) {
       body.appendChild(el('p', { class: 'r-empty', text: 'Add an entry in the editor' }))
     }
-    entries.forEach(entry => body.appendChild(entryNode(entry)))
+    entries.forEach(entry => body.appendChild(entryNode(entry, style)))
   }
 
-  return el('section', { class: 'r-section' }, [el('h3', { text: sec.title || ' ' }), body])
+  const heading = editable(el('h3', { text: sec.title || ' ' }), {
+    label: 'the section title',
+    get: () => sec.title,
+    set: value => {
+      sec.title = value
+    },
+  })
+
+  return el('section', { class: 'r-section' }, [heading, body])
 }
 
 export function renderPreview(state: Resume): void {
   const sheet = byId('sheet')
   const s = state.settings
+  const style = styleOf(s.template)
   const fonts = FONTS[s.font] || FONTS.serif
   const geo = geometryOf(s)
 
+  const sp = SPACING[s.spacing] || 1
   sheet.style.setProperty('--r-accent', s.accent)
   sheet.style.setProperty('--r-head', fonts.head)
   sheet.style.setProperty('--r-body', fonts.body)
   sheet.style.setProperty('--fs', String(SIZES[s.size] || 1))
-  sheet.style.setProperty('--sp', String(SPACING[s.spacing] || 1))
+  sheet.style.setProperty('--sp', String(sp))
+  applyStyleTokens(sheet, style, sp)
   // Percentage padding resolves against width, so both axes divide by the page width.
   sheet.style.setProperty('--pad-x', `${(geo.ml / geo.w) * 100}%`)
   sheet.style.setProperty('--pad-y', `${(geo.mt / geo.w) * 100}%`)
@@ -129,8 +486,26 @@ export function renderPreview(state: Resume): void {
 
   const header = el('header', { class: 'r-header' })
   const headText = el('div', { class: 'r-head-text' })
-  headText.appendChild(el('h1', { class: 'r-name', text: p.name || 'Your Name' }))
-  if (p.title) headText.appendChild(el('p', { class: 'r-title', text: p.title }))
+  headText.appendChild(
+    editable(el('h1', { class: 'r-name', text: p.name || 'Your Name' }), {
+      label: 'your name',
+      get: () => p.name,
+      set: value => {
+        p.name = value
+      },
+    }),
+  )
+  if (p.title) {
+    headText.appendChild(
+      editable(el('p', { class: 'r-title', text: p.title }), {
+        label: 'your job title',
+        get: () => p.title,
+        set: value => {
+          p.title = value
+        },
+      }),
+    )
+  }
   header.appendChild(headText)
 
   const contactBits = p.contacts.filter(c => c.value)
@@ -139,16 +514,24 @@ export function renderPreview(state: Resume): void {
         'div',
         { class: 'r-contact' },
         contactBits.map(c => {
-          const labelKey = c.label.trim().toLowerCase()
-          const text = STANDARD_LABELS.has(labelKey) ? c.value : `${c.label.trim()}: ${c.value}`
-          return el('span', { text })
+          const label = c.label.trim()
+          const value = editSpan(c.value, {
+            label: label.toLowerCase() || 'this field',
+            get: () => c.value,
+            set: next => {
+              c.value = next
+            },
+          })
+          return STANDARD_LABELS.has(label.toLowerCase())
+            ? el('span', null, [value])
+            : el('span', null, [el('span', { text: `${label}: ` }), value])
         }),
       )
     : null
 
   const visible = state.sections.filter(sec => sec.visible)
 
-  if ((s.template || 'classic') === 'split') {
+  if (style.layout === 'sidebar') {
     sheet.appendChild(header)
     const side = el('aside', { class: 'r-side' })
     const main = el('div', { class: 'r-main' })
@@ -171,6 +554,10 @@ export function renderPreview(state: Resume): void {
       ;(inSidebar(sec) ? side : main).appendChild(sectionNode(sec, state))
     })
     sheet.appendChild(el('div', { class: 'r-cols' }, [side, main]))
+  } else if (style.contacts === 'aside') {
+    if (contact) header.appendChild(contact)
+    sheet.appendChild(header)
+    visible.forEach(sec => sheet.appendChild(sectionNode(sec, state)))
   } else {
     if (contact) headText.appendChild(contact)
     if (p.photo) {

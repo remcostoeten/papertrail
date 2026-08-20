@@ -21,6 +21,13 @@ export function safeHref(href: string | null): string {
   return ''
 }
 
+const EMPTY_RICH = /^(\s|<br>|<div><\/div>|<div><br><\/div>|<p><\/p>|<p><br><\/p>)*$/i
+
+/** True when rich markup carries no text, so an emptied field stores '' rather than stray tags. */
+export function isEmptyRich(html: string): boolean {
+  return EMPTY_RICH.test(html)
+}
+
 export function escapeHtml(s: string): string {
   return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 }

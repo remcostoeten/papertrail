@@ -1,7 +1,7 @@
 /* ---------- Layout ---------- */
 .workspace {
   display: grid;
-  grid-template-columns: minmax(340px, 460px) 1fr;
+  grid-template-columns: 208px minmax(320px, 440px) 1fr;
   height: calc(100vh - 53px);
 }
 .editor {

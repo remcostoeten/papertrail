@@ -7,6 +7,8 @@ export type SectionPreset = {
   title: string
   /** Overrides the entry field labels, so "Certifications" asks for an issuer. */
   hint?: string
+  /** Column headings for a matrix preset. Absent or empty keeps it a labelled list. */
+  columns?: string[]
 }
 
 /**
@@ -27,6 +29,8 @@ export const SECTION_PRESETS: SectionPreset[] = [
   { label: 'Volunteering', type: 'custom', title: 'Volunteering' },
   { label: 'Courses', type: 'custom', title: 'Courses & training' },
   { label: 'Conferences', type: 'custom', title: 'Talks & conferences' },
+  { label: 'Skill matrix', type: 'matrix', title: 'Skills' },
+  { label: 'Table', type: 'matrix', title: 'Table', columns: ['Skill', 'Level', 'Years'] },
   { label: 'Interests', type: 'interests', title: 'Interests' },
   { label: 'References', type: 'custom', title: 'References' },
   { label: 'Text block', type: 'summary', title: 'About' },
@@ -39,6 +43,11 @@ export function buildSection(preset: SectionPreset): Section {
   if (preset.type === 'skills') return { ...base, type: 'skills', skills: '' }
   if (preset.type === 'interests') return { ...base, type: 'interests', skills: '' }
   if (preset.type === 'languages') return { ...base, type: 'languages', entries: [] }
+  if (preset.type === 'matrix') {
+    const columns = (preset.columns ?? []).map(label => ({ id: uid(), label }))
+    const rows = columns.length ? [{ id: uid(), cells: columns.map(() => '') }] : []
+    return { ...base, type: 'matrix', columns, rows }
+  }
   if (preset.type === 'experience') return { ...base, type: 'experience', entries: [] }
   if (preset.type === 'education') return { ...base, type: 'education', entries: [] }
   return { ...base, type: 'custom', entries: [] }
