@@ -12,7 +12,7 @@ import type {
 export const LIB_KEY = 'papertrail-library-v2'
 export const OLD_KEY = 'papertrail-resume-v1'
 export const ACCOUNT_KEY = 'papertrail-account-v1'
-export const TOUR_KEY = 'papertrail-tour-v1'
+export const TOUR_KEY = 'papertrail-tour-v2'
 export const PENDING_COPY_KEY = 'papertrail-pending-copy-v1'
 /** Query parameter the share viewer sends a reader to the editor with, carrying the share token. */
 export const COPY_PARAM = 'copy'
@@ -151,6 +151,12 @@ export const TEMPLATES: Template[] = [
   {
     key: 'plain',
     label: 'Plain (ATS)',
+    hint: {
+      badge: 'Recommended',
+      reason:
+        'Built for applicant tracking systems: one column, no colour or photo, skills as running ' +
+        'text, and any table read out one row per line so nothing is split apart.',
+    },
     thumb: [
       'top:8%;left:8%;width:50%;height:7%',
       'top:20%;left:8%;width:84%;height:3%',

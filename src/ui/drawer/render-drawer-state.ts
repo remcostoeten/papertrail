@@ -126,8 +126,13 @@ export function mountTemplateGrid(grid: HTMLElement): void {
           applySetting()
         },
       },
-      [thumb, el('span', { text: tpl.label })],
+      [
+        thumb,
+        el('span', { text: tpl.label }),
+        tpl.hint ? el('em', { class: 'tpl-hint', text: tpl.hint.badge }) : null,
+      ],
     )
+    if (tpl.hint) button.setAttribute('data-tip', tpl.hint.reason)
     button.dataset.tpl = tpl.key
     grid.appendChild(button)
   })

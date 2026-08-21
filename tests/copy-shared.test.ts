@@ -1,9 +1,8 @@
 // @vitest-environment jsdom
-import { readFileSync } from 'node:fs'
-import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { COPY_PARAM, PENDING_COPY_KEY } from '@/core/constants'
 import { blankResume } from '@/core/state'
+import { bootApp } from './helpers/app'
 
 let signedIn = false
 
@@ -12,26 +11,11 @@ vi.mock('@/storage/account-sync', () => ({
   scheduleLibrarySync: () => undefined,
 }))
 
-function mountDocument(): void {
-  const html = readFileSync(join(process.cwd(), 'index.html'), 'utf8')
-  const body = /<body>([\s\S]*)<\/body>/.exec(html)?.[1] ?? ''
-  document.body.innerHTML = body
-}
-
 async function boot() {
-  vi.resetModules()
-  mountDocument()
-  const refresh = await import('@/app/refresh')
-  const render = await import('@/app/render')
-  const app = await import('@/app/store')
-  const copy = await import('@/app/copy-shared')
-  refresh.setRefreshers({
-    all: render.renderAll,
-    preview: render.renderPreviewOnly,
-    editor: render.renderEditorOnly,
+  return bootApp(async () => {
+    const copy = await import('@/app/copy-shared')
+    return { copy }
   })
-  render.renderAll()
-  return { app, copy }
 }
 
 function stubSharedFetch(name: string): void {

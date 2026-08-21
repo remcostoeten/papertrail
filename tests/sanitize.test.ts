@@ -1,6 +1,16 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest'
-import { escapeHtml, looksLikeHtml, safeHref, sanitizeHtml, toRichHtml } from '@/shared/sanitize'
+import {
+  escapeHtml,
+  hasInlineMarkup,
+  inlineText,
+  looksLikeHtml,
+  safeHref,
+  sanitizeHtml,
+  sanitizeInline,
+  toInlineHtml,
+  toRichHtml,
+} from '@/shared/sanitize'
 
 describe('safeHref', () => {
   it('keeps http, https and mailto untouched', () => {
@@ -135,5 +145,44 @@ describe('toRichHtml', () => {
   it('does not let a script survive either path', () => {
     expect(toRichHtml('<script>alert(1)</script>')).not.toContain('<script')
     expect(toRichHtml('plain <script> text')).not.toContain('<script>')
+  })
+})
+
+describe('one-line fields', () => {
+  it('only treats the inline tags the format bar writes as markup', () => {
+    expect(hasInlineMarkup('Staff <b>Engineer</b>')).toBe(true)
+    expect(hasInlineMarkup('<a href="https://x.y">site</a>')).toBe(true)
+    expect(hasInlineMarkup('Ada <Lovelace> & Co')).toBe(false)
+    expect(hasInlineMarkup('C++ <template> wizard')).toBe(false)
+    expect(hasInlineMarkup('')).toBe(false)
+  })
+
+  it('strips inline markup to text without a DOM and leaves plain values alone', () => {
+    expect(inlineText('Staff <b>Engineer</b> &amp; <i>Lead</i>')).toBe('Staff Engineer & Lead')
+    expect(inlineText('Ada <Lovelace> & Co')).toBe('Ada <Lovelace> & Co')
+  })
+
+  it('keeps inline formatting and collapses blocks and breaks into one line', () => {
+    expect(sanitizeInline('Staff <b>Engineer</b>')).toBe('Staff <b>Engineer</b>')
+    expect(sanitizeInline('<div>Nina</div><div>Kowalski</div>')).toBe('Nina Kowalski')
+    expect(sanitizeInline('Nina<br>Kowalski')).toBe('Nina Kowalski')
+    expect(sanitizeInline('<ul><li><b>a</b></li><li>b</li></ul>')).toBe('<b>a</b> b')
+    expect(sanitizeInline('<a href="example.com" onclick="x()">site</a>')).toBe(
+      '<a href="https://example.com">site</a>',
+    )
+  })
+
+  it('falls back to plain text once no formatting is left', () => {
+    expect(sanitizeInline('  Nina&nbsp;Kowalski ')).toBe('Nina Kowalski')
+    expect(sanitizeInline('R&amp;D')).toBe('R&D')
+    expect(sanitizeInline('<span>plain</span>')).toBe('plain')
+    expect(sanitizeInline('<b></b>')).toBe('')
+  })
+
+  it('renders a one-line field escaped unless it carries inline markup', () => {
+    expect(toInlineHtml('Ada <Lovelace> & Co')).toBe('Ada &lt;Lovelace&gt; &amp; Co')
+    expect(toInlineHtml('Staff <b onclick="x()">Engineer</b>')).toBe('Staff <b>Engineer</b>')
+    expect(toInlineHtml('a\nb')).toBe('a\nb')
+    expect(toInlineHtml(undefined)).toBe('')
   })
 })

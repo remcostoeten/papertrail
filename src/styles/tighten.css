@@ -45,6 +45,16 @@
   border-radius: 10px;
   background: var(--panel);
   box-shadow: var(--shadow);
+  transform-origin: top right;
+  transition:
+    opacity 180ms var(--ease-out),
+    transform 180ms var(--ease-out);
+}
+.tighten-menu[data-starting-style],
+.tighten-menu[data-ending-style] {
+  opacity: 0;
+  transform: scale(0.95);
+  pointer-events: none;
 }
 .tighten-option {
   display: flex;
@@ -91,4 +101,14 @@
 }
 .tighten-option[data-fits='true'] .tighten-option-pages {
   color: var(--fit-ok-fg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tighten-menu {
+    transition: opacity 100ms var(--ease-out);
+  }
+  .tighten-menu[data-starting-style],
+  .tighten-menu[data-ending-style] {
+    transform: none;
+  }
 }

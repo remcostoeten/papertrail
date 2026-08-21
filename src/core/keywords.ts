@@ -1,5 +1,6 @@
 import { hasEntries, isMatrixSection, isTagSection } from '@/core/types'
 import type { Entry, Resume } from '@/core/types'
+import { inlineText } from '@/shared/sanitize'
 
 export type Keyword = {
   term: string
@@ -144,18 +145,29 @@ const STOPWORDS = new Set([
   'yourself',
   'yourselves',
   'also',
+  'ability',
   'across',
+  'applicant',
+  'applicants',
+  'candidate',
+  'candidates',
+  'company',
   'etc',
   'ie',
   'eg',
   'either',
   'else',
+  'employment',
   'ever',
   'every',
+  'excellent',
   'get',
   'got',
+  'great',
   'help',
   'including',
+  'join',
+  'looking',
   'lot',
   'lots',
   'many',
@@ -171,6 +183,14 @@ const STOPWORDS = new Set([
   'okay',
   'one',
   'ones',
+  'opportunity',
+  'preferred',
+  'required',
+  'requirement',
+  'requirements',
+  'responsibilities',
+  'responsibility',
+  'role',
   'shall',
   'since',
   'still',
@@ -182,11 +202,14 @@ const STOPWORDS = new Set([
   'things',
   'think',
   'time',
+  'team',
   'various',
   'want',
   'wanted',
   'well',
   'whether',
+  'work',
+  'working',
   'yes',
   'you',
 ])
@@ -272,7 +295,7 @@ export function resumeText(resume: Resume): string {
     }
   })
 
-  return parts.filter(Boolean).join('\n')
+  return parts.filter(Boolean).map(inlineText).join('\n')
 }
 
 function escapeRegExp(term: string): string {

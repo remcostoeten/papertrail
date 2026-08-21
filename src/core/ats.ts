@@ -2,6 +2,7 @@ import { styleOf } from '@/core/style'
 import { isSubhead, listValueText, splitList, subheadText, tableMode } from '@/core/table'
 import { isDetailSection, isMatrixSection, isTagSection } from '@/core/types'
 import type { DetailEntry, MatrixSection, Resume, Section, SectionType, Uid } from '@/core/types'
+import { inlineText } from '@/shared/sanitize'
 
 export type AtsSeverity = 'blocker' | 'warning' | 'note'
 
@@ -122,7 +123,7 @@ export function parsedText(resume: Resume): string {
     .filter(section => section.visible)
     .forEach(section => sectionLines(section).forEach(line => lines.push(line)))
 
-  return lines.join('\n')
+  return lines.map(inlineText).join('\n')
 }
 
 const COMBINING = /[\u0300-\u036f]/g
@@ -214,14 +215,13 @@ const THIN_WORDS = 150
 export function atsFindings(resume: Resume): AtsFinding[] {
   const findings: AtsFinding[] = []
   const contacts = resume.personal.contacts.filter(contact => contact.value.trim())
-  const contactBlob = contacts.map(contact => `${contact.label} ${contact.value}`).join(' ')
 
   if (!resume.personal.name.trim()) {
     findings.push({
       id: 'no-name',
       severity: 'blocker',
       title: 'No name',
-      detail: 'The parser keys the whole record on your name. Without it the record is anonymous.',
+      detail: 'Add your name as plain text so it can populate the candidate record.',
     })
   }
 
@@ -230,28 +230,29 @@ export function atsFindings(resume: Resume): AtsFinding[] {
       id: 'no-email',
       severity: 'blocker',
       title: 'No email address',
-      detail: 'Add a contact field holding a plain address like you@example.com.',
+      detail: 'Add a plain address such as you@example.com so it can populate the contact field.',
     })
   }
 
   if (!contacts.some(contact => digitCount(contact.value) >= 7 && !EMAIL.test(contact.value))) {
     findings.push({
       id: 'no-phone',
-      severity: 'warning',
+      severity: 'note',
       title: 'No phone number',
-      detail: 'Most systems index a phone number, and recruiters filter on having one.',
+      detail: 'Add a plain phone number if you want it included in the candidate record.',
     })
   }
 
-  const layout = styleOf(resume.settings.template).layout
+  const style = styleOf(resume.settings.template)
+  const layout = style.layout
   if (layout === 'sidebar') {
     findings.push({
       id: 'sidebar-layout',
       severity: 'warning',
       title: 'Two-column template',
       detail:
-        'Sidebar puts two columns on the page. Weaker parsers read straight across, interleaving ' +
-        'the sidebar into your job history. Plain, Classic and Compact are single-column.',
+        'Some systems mix text from adjacent columns, separating details from the right section. ' +
+        'Check the PDF text read-back, or use Plain, Classic or Compact for one column.',
     })
   } else if (layout === 'ledger') {
     findings.push({
@@ -259,33 +260,32 @@ export function atsFindings(resume: Resume): AtsFinding[] {
       severity: 'note',
       title: 'Label gutter',
       detail:
-        'Ledger sets headings in a left gutter beside the content. Most parsers cope, but a ' +
-        'single-column template removes the risk entirely.',
+        'A left gutter adds a second reading column. Check the PDF text read-back, or use a ' +
+        'single-column template to remove that ambiguity.',
     })
   }
 
-  if (resume.personal.photo) {
+  if (resume.personal.photo && style.photo) {
     findings.push({
       id: 'photo',
       severity: 'note',
       title: 'Photo on the resume',
       detail:
-        'Parsers drop the image, so nothing breaks. Some employers discard resumes with photos ' +
-        'on anti-bias grounds — check what is normal where you are applying.',
+        'A parser may ignore the image. Keep your name and every important detail in text as well.',
     })
   }
 
   resume.sections
     .filter(section => section.visible)
     .forEach(section => {
-      if (isMatrixSection(section) && tableMode(section) === 'table') {
+      if (isMatrixSection(section) && tableMode(section) === 'table' && !style.flattenTables) {
         findings.push({
           id: `table-${section.id}`,
           severity: 'warning',
           title: `“${section.title}” is a table`,
           detail:
-            'Tables are the most common parsing failure: cells are read column-by-column and the ' +
-            'row is scrambled. A labelled list, or one entry per line, survives better.',
+            'Some systems separate or reorder text held in table cells. Check the PDF text ' +
+            'read-back below. A labelled list keeps related details together more reliably.',
           sectionId: section.id,
         })
       }
@@ -295,8 +295,8 @@ export function atsFindings(resume: Resume): AtsFinding[] {
           severity: 'warning',
           title: `Unusual heading: “${section.title || 'untitled'}”`,
           detail:
-            'Parsers slot content into fields by matching the heading against a known list. ' +
-            `Something like “${HEADINGS[section.type]?.[0] ?? 'a standard heading'}” gets recognised.`,
+            'Standard headings make sections easier to identify. Try ' +
+            `“${HEADINGS[section.type]?.[0] ?? 'a familiar section name'}”.`,
           sectionId: section.id,
         })
       }
@@ -306,13 +306,22 @@ export function atsFindings(resume: Resume): AtsFinding[] {
     entry => entry.start.trim() && !YEAR.test(entry.start),
   )
   if (undated.length) {
+    const firstUndatedSection = resume.sections
+      .filter(isDetailSection)
+      .filter(section => section.visible)
+      .find(section =>
+        section.entries.some(
+          entry => !entry.hidden && entry.start.trim() && !YEAR.test(entry.start),
+        ),
+      )
     findings.push({
       id: 'unparseable-dates',
       severity: 'warning',
       title: `${undated.length} date${undated.length === 1 ? '' : 's'} without a year`,
       detail:
-        'Dates drive the computed years-of-experience every system reports. Write a four-digit ' +
-        'year, as in “Mar 2021” or “2021”.',
+        'A four-digit year helps systems associate dates with the right role. Use “Mar 2021” or ' +
+        '“2021”.',
+      ...(firstUndatedSection ? { sectionId: firstUndatedSection.id } : {}),
     })
   }
 
@@ -321,16 +330,9 @@ export function atsFindings(resume: Resume): AtsFinding[] {
       id: 'no-experience',
       severity: 'warning',
       title: 'No visible work experience',
-      detail: 'Employment history is the field recruiters search on most.',
-    })
-  }
-
-  if (contactBlob && !/linkedin|github|http|\./i.test(contactBlob)) {
-    findings.push({
-      id: 'no-link',
-      severity: 'note',
-      title: 'No profile or site link',
-      detail: 'A LinkedIn or portfolio URL gives a recruiter somewhere to go after the scan.',
+      detail:
+        'Job titles, employers and employment dates cannot be extracted from a hidden or missing ' +
+        'section.',
     })
   }
 
@@ -341,8 +343,8 @@ export function atsFindings(resume: Resume): AtsFinding[] {
       severity: 'note',
       title: `Only ${words} words of text`,
       detail:
-        'Keyword search needs something to match on. Most resumes that clear a search run 350 ' +
-        'to 700 words.',
+        'There is little searchable text. Add specific, relevant evidence where the resume feels ' +
+        'incomplete.',
     })
   }
 

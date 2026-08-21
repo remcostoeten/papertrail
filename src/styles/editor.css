@@ -42,6 +42,10 @@
   border: none;
   background: transparent;
   color: var(--ink-soft);
+  transition: transform 160ms var(--ease-out);
+}
+.icon-btn:active:not(:disabled) {
+  transform: scale(0.97);
 }
 .icon-btn:hover {
   background: var(--panel-2);
@@ -89,6 +93,21 @@
   border: 1px solid var(--line);
   border-radius: 7px;
   background: var(--panel-2);
+  transition:
+    border-color 120ms ease,
+    box-shadow 120ms ease;
+}
+.field input:focus,
+.field textarea:focus,
+.field select:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow:
+    0 0 0 1px var(--accent),
+    0 0 0 4px color-mix(in srgb, var(--accent) 22%, transparent);
+}
+.field:has(input:focus, textarea:focus, select:focus) label {
+  color: var(--ink);
 }
 .field textarea {
   resize: vertical;
@@ -311,6 +330,15 @@
 }
 .card-body > .field .seg {
   width: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .icon-btn {
+    transition-duration: 100ms;
+  }
+  .icon-btn:active:not(:disabled) {
+    transform: scale(0.99);
+  }
 }
 
 @media (max-width: 640px) {

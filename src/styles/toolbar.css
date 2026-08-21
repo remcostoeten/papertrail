@@ -1,8 +1,23 @@
 /* ---------- Stage toolbar ---------- */
+/* `.stage-tools` only reserves the collapsed rail's footprint in the flex row; the visual rail
+   is absolutely anchored to its right edge so expanding the labels never reflows the sheet. */
 .stage-tools {
+  --rail-ease: cubic-bezier(0.23, 1, 0.32, 1);
+  --rail-w: 44px;
+  --rail-w-open: 128px;
+  --rail-top: 34px;
   position: sticky;
-  top: 0;
+  top: var(--rail-top);
   flex: none;
+  width: 44px;
+  margin-top: var(--rail-top);
+  z-index: 15;
+}
+.tools-rail {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--rail-w);
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -11,7 +26,7 @@
   border-radius: 10px;
   background: var(--panel);
   box-shadow: var(--shadow);
-  z-index: 15;
+  transition: width 150ms var(--rail-ease);
 }
 .tool {
   position: relative;
@@ -23,15 +38,67 @@
 }
 .tool-btn {
   position: relative;
-  display: flex;
+  display: grid;
+  grid-template-columns: 34px 1fr;
   align-items: center;
-  justify-content: center;
-  width: 34px;
+  width: 100%;
   height: 34px;
+  padding: 0;
   border: none;
   border-radius: 7px;
   background: transparent;
   color: var(--ink-soft);
+  text-align: left;
+  transition: transform 160ms var(--rail-ease);
+}
+.tool-btn > span:first-child {
+  justify-self: center;
+}
+.tool-btn:active {
+  transform: scale(0.97);
+}
+.tool-label {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1;
+  opacity: 0;
+  transform: translateX(-4px);
+  transition:
+    opacity 100ms ease,
+    transform 100ms var(--rail-ease);
+}
+.tool-label > span {
+  display: inline-block;
+  padding: 0 12px 0 2px;
+}
+.stage-tools:has(.tool.open) .tools-rail {
+  width: var(--rail-w-open);
+  transition-duration: 200ms;
+}
+.stage-tools:has(.tool.open) .tool-label {
+  opacity: 1;
+  transform: translateX(0);
+  transition:
+    opacity 180ms ease calc(40ms + var(--i, 0) * 18ms),
+    transform 220ms var(--rail-ease) calc(40ms + var(--i, 0) * 18ms);
+}
+@media (hover: hover) and (pointer: fine) {
+  .stage-tools:hover .tools-rail,
+  .stage-tools:focus-within .tools-rail {
+    width: var(--rail-w-open);
+    transition-duration: 200ms;
+  }
+  .stage-tools:hover .tool-label,
+  .stage-tools:focus-within .tool-label {
+    opacity: 1;
+    transform: translateX(0);
+    transition:
+      opacity 180ms ease calc(40ms + var(--i, 0) * 18ms),
+      transform 220ms var(--rail-ease) calc(40ms + var(--i, 0) * 18ms);
+  }
 }
 .tool-btn:hover {
   background: var(--panel-2);
@@ -43,8 +110,8 @@
 }
 .tool-dot {
   position: absolute;
-  right: 6px;
-  bottom: 6px;
+  left: 20px;
+  top: 20px;
   width: 8px;
   height: 8px;
   border-radius: 50%;
@@ -109,8 +176,14 @@
   margin-top: 8px;
 }
 @media (prefers-reduced-motion: reduce) {
-  .tool-pop {
+  .tool-pop,
+  .tool-btn,
+  .tools-rail {
     transition: none;
+  }
+  .tool-label {
+    transform: none;
+    transition: opacity 120ms ease;
   }
 }
 @media (max-width: 900px) {
@@ -125,10 +198,25 @@
   .stage-tools {
     position: sticky;
     top: calc(var(--chrome-h) + 4px);
-    flex-direction: row;
+    width: auto;
     align-self: center;
     max-width: 100%;
+  }
+  .tools-rail,
+  .stage-tools:hover .tools-rail,
+  .stage-tools:focus-within .tools-rail,
+  .stage-tools:has(.tool.open) .tools-rail {
+    position: static;
+    width: auto;
+    flex-direction: row;
     overflow-x: auto;
+  }
+  .tool-btn {
+    width: 34px;
+    grid-template-columns: 34px;
+  }
+  .tool-label {
+    display: none;
   }
   .tool-spacer {
     margin: 0 0 0 6px;
@@ -163,16 +251,31 @@
   /* A popover centred on its own button runs off the screen at the ends of the row, so
      it spans the toolbar instead — which means the toolbar must not clip it. */
   .stage-tools {
-    overflow: visible;
     align-self: stretch;
+  }
+  .tools-rail {
+    overflow: visible;
+    display: grid;
+    grid-template-columns: repeat(4, 44px);
     justify-content: center;
+    gap: 4px;
   }
   .tool {
     position: static;
   }
   .tool-btn {
-    width: 40px;
-    height: 40px;
+    width: 44px;
+    grid-template-columns: 44px;
+    height: 44px;
+  }
+  .tool-dot {
+    left: 26px;
+    top: 26px;
+  }
+  .tool-spacer {
+    margin: 0;
+    padding: 0;
+    border: none;
   }
   .tool-pop,
   .tool-up .tool-pop {

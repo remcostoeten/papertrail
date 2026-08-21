@@ -64,8 +64,22 @@ export async function putLibrary(cookie: string, library: Json): Promise<Respons
 
 export async function readLibrary(cookie: string): Promise<{
   currentId: string
-  drafts: { id: string; name: string; updated: number; data: Json }[]
-  deleted: { id: string; at: number }[]
+  drafts: {
+    id: string
+    name: string
+    updated: number
+    data: Json
+    application?: {
+      company: string
+      role: string
+      url: string
+      stage: string
+      appliedAt: string
+      notes: string
+    }
+    revisions?: { id: string; at: number; label?: string; data: Json }[]
+  }[]
+  deleted: { id: string; at: number; draft?: Json }[]
 }> {
   const response = await call('/api/library', authed(cookie))
   const body = await response.json<{ library: Awaited<ReturnType<typeof readLibrary>> }>()

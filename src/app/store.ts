@@ -2,6 +2,7 @@ import { byId } from '@/ui/dom/el'
 import { primeHistory, recordHistory } from '@/core/history'
 import { currentDraft, migrate } from '@/core/state'
 import { mergeLibraries, recordDeletion } from '@/core/merge'
+import { addAutomaticRevision } from '@/core/recovery'
 import { LocalDraftStore } from '@/storage/local-draft-store'
 import { scheduleLibrarySync } from '@/storage/account-sync'
 import type { DraftStore } from '@/storage/draft-store'
@@ -16,6 +17,7 @@ export function draft(): Draft {
 }
 
 let state: Resume = migrate(draft().data)
+const persistedStates = new Map<Uid, string>([[draft().id, JSON.stringify(state)]])
 
 export function getState(): Resume {
   return state
@@ -24,6 +26,7 @@ export function getState(): Resume {
 export function switchDraft(id: Uid): void {
   library.currentId = id
   state = migrate(draft().data)
+  persistedStates.set(id, JSON.stringify(state))
   primeHistory(state)
 }
 
@@ -37,7 +40,41 @@ export function mergeLibrary(remote: Library): void {
   library.currentId = merged.currentId
   library.deleted = merged.deleted
   state = migrate(draft().data)
+  persistedStates.clear()
+  library.drafts.forEach(entry => persistedStates.set(entry.id, JSON.stringify(entry.data)))
   store.save(library)
+  scheduleLibrarySync(library)
+}
+
+export function replaceLibrary(next: Library, now = Date.now()): void {
+  const previous = structuredClone(library)
+  const restoredIds = new Set(next.drafts.map(entry => entry.id))
+  const removed = library.drafts
+    .filter(entry => !restoredIds.has(entry.id))
+    .map(entry => ({ id: entry.id, at: now, draft: structuredClone(entry) }))
+  next.drafts.forEach((entry, index) => {
+    entry.updated = now + index
+  })
+  library.drafts = next.drafts
+  library.currentId = next.currentId
+  library.deleted = [...(next.deleted ?? []), ...removed]
+  state = migrate(draft().data)
+  persistedStates.clear()
+  library.drafts.forEach(entry => persistedStates.set(entry.id, JSON.stringify(entry.data)))
+  primeHistory(state)
+  try {
+    store.save(library)
+  } catch (error) {
+    library.drafts = previous.drafts
+    library.currentId = previous.currentId
+    library.deleted = previous.deleted
+    state = migrate(draft().data)
+    persistedStates.clear()
+    library.drafts.forEach(entry => persistedStates.set(entry.id, JSON.stringify(entry.data)))
+    primeHistory(state)
+    throw error
+  }
+  scheduleLibrarySync(library)
 }
 
 /** Swaps the resume in place, keeping the current draft pointing at it. */
@@ -47,7 +84,16 @@ export function replaceState(next: Resume): void {
 }
 
 export function persist(): void {
-  draft().updated = Date.now()
+  const entry = draft()
+  const now = Date.now()
+  const previous = persistedStates.get(entry.id)
+  const next = JSON.stringify(state)
+  if (previous && previous !== next) {
+    addAutomaticRevision(entry, JSON.parse(previous) as Resume, now)
+  }
+  entry.updated = now
+  entry.data = state
+  persistedStates.set(entry.id, next)
   recordHistory(state)
   try {
     store.save(library)

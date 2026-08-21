@@ -149,6 +149,23 @@ input.swatch::-moz-color-swatch {
   font-size: 11px;
   font-weight: 600;
 }
+.tpl-option:has(.tpl-hint) {
+  position: relative;
+}
+.tpl-hint {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  font-style: normal;
+  font-size: 9px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  padding: 3px 5px;
+  border-radius: 999px;
+  color: var(--fit-ok-fg);
+  background: var(--fit-ok-bg);
+}
 .tpl-thumb {
   width: 100%;
   aspect-ratio: 3/4;

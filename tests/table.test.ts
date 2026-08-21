@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import { migrate } from '@/core/state'
-import { emptyCells, tableLayout, tableMode, tableText } from '@/core/table'
+import {
+  emptyCells,
+  flatValueText,
+  flatValues,
+  tableLayout,
+  tableMode,
+  tableText,
+} from '@/core/table'
 import type { MatrixSection, Resume } from '@/core/types'
 
 function section(over: Partial<MatrixSection> = {}): MatrixSection {
@@ -107,6 +114,46 @@ describe('table mode', () => {
       rows: [{ id: 'r1', cells: ['only'] }],
     })
     expect(tableLayout(short).lines[0]?.cells.map(c => c.text)).toEqual(['only', '', ''])
+  })
+})
+
+describe('flattened table', () => {
+  const sec = section({
+    columns: [
+      { id: 'c1', label: '', weight: 2 },
+      { id: 'c2', label: 'Level' },
+      { id: 'c3', label: '', align: 'right' },
+    ],
+    rows: [
+      { id: 'r1', kind: 'subhead', cells: ['Focus'] },
+      { id: 'r2', cells: ['SAP IBP', 'Senior', '6+ years'] },
+      { id: 'r3', cells: ['Kinaxis', '', '2 years'] },
+    ],
+  })
+
+  it('reads as the labelled list, one line per row, with headers folded into the values', () => {
+    const layout = tableLayout(sec, { flatten: true })
+    expect(layout.mode).toBe('list')
+    expect(layout.count).toBe(2)
+    expect(layout.header).toBeNull()
+    expect(layout.lines.map(line => line.cells.map(cell => cell.text))).toEqual([
+      ['Focus'],
+      ['SAP IBP', 'Level: Senior · 6+ years'],
+      ['Kinaxis', '2 years'],
+    ])
+    expect(layout.lines[1]?.cells[0]?.bold).toBe(true)
+  })
+
+  it('keeps the cell index on each value so an editor can target it', () => {
+    const row = sec.rows[1]
+    if (!row) throw new Error('no row')
+    expect(flatValues(sec, row).map(value => value.index)).toEqual([1, 2])
+    expect(flatValueText(flatValues(sec, row))).toBe('Level: Senior · 6+ years')
+  })
+
+  it('leaves a list-mode section untouched', () => {
+    const list = section({ rows: [{ id: 'r1', cells: ['Frontend', 'TypeScript, React'] }] })
+    expect(tableLayout(list, { flatten: true })).toEqual(tableLayout(list))
   })
 })
 

@@ -14,6 +14,7 @@ import type {
   Section,
 } from '@/core/types'
 import { PAGE_SIZES, marginBox } from '@/pdf/page'
+import { inlineRuns } from '@/pdf/rich'
 import { parseRich } from '@/pdf/rich'
 import type { RichBlock } from '@/pdf/rich'
 import { safeHref } from '@/shared/sanitize'
@@ -152,6 +153,26 @@ export function buildDocx(resume: Resume): Uint8Array<ArrayBuffer> {
     return href ? `<w:hyperlink r:id="${linkRel(href)}">${inner}</w:hyperlink>` : inner
   }
 
+  /** A one-line value with its inline bold / italic / link markup laid over `style`. */
+  function runs(value: string, style: RunStyle = {}): string {
+    return inlineRuns(value, {
+      bold: style.bold,
+      italic: style.italic,
+      underline: style.underline,
+      href: style.href,
+    })
+      .map(r =>
+        run(r.text, {
+          ...style,
+          bold: r.bold,
+          italic: r.italic,
+          underline: r.underline,
+          href: r.href ?? undefined,
+        }),
+      )
+      .join('')
+  }
+
   function tab(): string {
     return '<w:r><w:tab/></w:r>'
   }
@@ -228,7 +249,7 @@ export function buildDocx(resume: Resume): Uint8Array<ArrayBuffer> {
   const name = p.name || 'Your Name'
   push(
     para(
-      run(name, {
+      runs(name, {
         bold: true,
         size: halfPoints(em * st.nameScale),
         color: st.nameAccent ? accent : INK,
@@ -240,7 +261,7 @@ export function buildDocx(resume: Resume): Uint8Array<ArrayBuffer> {
   if (p.title) {
     push(
       para(
-        run(p.title, {
+        runs(p.title, {
           size: halfPoints(em * 1.05),
           color: st.titleMuted ? '444444' : INK,
           bold: st.titleStrong,
@@ -261,7 +282,7 @@ export function buildDocx(resume: Resume): Uint8Array<ArrayBuffer> {
       para(
         contacts
           .map((c, i) =>
-            run(i ? ` · ${c}` : c, {
+            runs(i ? ` · ${c}` : c, {
               size: halfPoints(em * 0.82),
               color: st.contactInk ? INK : MUTED,
               font: fonts.head,
@@ -285,7 +306,7 @@ export function buildDocx(resume: Resume): Uint8Array<ArrayBuffer> {
     const size = em * st.headingScale
     push(
       para(
-        run(sec.title || ' ', {
+        runs(sec.title || ' ', {
           bold: st.headingBold,
           caps: true,
           size: halfPoints(size),
@@ -342,14 +363,14 @@ export function buildDocx(resume: Resume): Uint8Array<ArrayBuffer> {
         const sub = [entry.org, entry.loc].filter(Boolean).join(' · ')
         push(
           para(
-            run(role, { bold: true, size: bodySize }) +
-              (dates ? tab() + run(dates, { size: halfPoints(em * 0.8), color: FAINT }) : ''),
+            runs(role, { bold: true, size: bodySize }) +
+              (dates ? tab() + runs(dates, { size: halfPoints(em * 0.8), color: FAINT }) : ''),
             titleStyle,
           ),
         )
         if (sub) {
           push(
-            para(run(sub, { italic: true, size: halfPoints(em * 0.92), color: MUTED }), {
+            para(runs(sub, { italic: true, size: halfPoints(em * 0.92), color: MUTED }), {
               ...keep,
               keepNext: true,
               after: twips(em * st.descGap),
@@ -360,18 +381,18 @@ export function buildDocx(resume: Resume): Uint8Array<ArrayBuffer> {
         const primary = entry.org || role
         const secondary = entry.org ? role : ''
         const leftRuns =
-          run(primary, { bold: true, size: bodySize }) +
-          (entry.loc ? run(` | ${entry.loc}`, { size: bodySize, color: MUTED }) : '')
+          runs(primary, { bold: true, size: bodySize }) +
+          (entry.loc ? runs(` | ${entry.loc}`, { size: bodySize, color: MUTED }) : '')
         push(
           para(
             leftRuns +
-              (dates ? tab() + run(dates, { italic: true, size: halfPoints(em * 0.95) }) : ''),
+              (dates ? tab() + runs(dates, { italic: true, size: halfPoints(em * 0.95) }) : ''),
             titleStyle,
           ),
         )
         if (secondary) {
           push(
-            para(run(secondary, { bold: true, size: halfPoints(em * 0.95) }), {
+            para(runs(secondary, { bold: true, size: halfPoints(em * 0.95) }), {
               ...keep,
               keepNext: true,
               after: twips(em * st.descGap),
@@ -390,9 +411,9 @@ export function buildDocx(resume: Resume): Uint8Array<ArrayBuffer> {
       .forEach(entry => {
         push(
           para(
-            run(entry.lang, { bold: true, size: halfPoints(em * 0.92) }) +
+            runs(entry.lang, { bold: true, size: halfPoints(em * 0.92) }) +
               (entry.level
-                ? run(` — ${entry.level}`, { size: halfPoints(em * 0.83), color: FAINT })
+                ? runs(` — ${entry.level}`, { size: halfPoints(em * 0.83), color: FAINT })
                 : ''),
             { after: twips(em * 0.2), keepLines: Boolean(sec.keepTogether) },
           ),
@@ -410,7 +431,7 @@ export function buildDocx(resume: Resume): Uint8Array<ArrayBuffer> {
       layout.lines.forEach(line => {
         if (line.subhead) {
           push(
-            para(run(line.cells[0]?.text ?? '', { bold: true, size }), {
+            para(runs(line.cells[0]?.text ?? '', { bold: true, size }), {
               ...keep,
               before: twips(em * 0.4),
               after: twips(em * 0.15),
@@ -421,7 +442,7 @@ export function buildDocx(resume: Resume): Uint8Array<ArrayBuffer> {
         const label = line.cells[0]?.text ?? ''
         const values = line.cells[1]?.text ?? ''
         push(
-          para((label ? run(`${label}: `, { bold: true, size }) : '') + run(values, { size }), {
+          para((label ? runs(`${label}: `, { bold: true, size }) : '') + runs(values, { size }), {
             ...keep,
             after: twips(em * 0.25),
           }),
@@ -441,7 +462,7 @@ export function buildDocx(resume: Resume): Uint8Array<ArrayBuffer> {
 
     function row(line: TableLine | null, cells: string[], bold: boolean): string {
       if (line?.subhead) {
-        const content = para(run(line.cells[0]?.text ?? '', { bold: true, size }), {
+        const content = para(runs(line.cells[0]?.text ?? '', { bold: true, size }), {
           ...keep,
           before: twips(em * 0.3),
           after: twips(em * 0.1),
@@ -449,7 +470,7 @@ export function buildDocx(resume: Resume): Uint8Array<ArrayBuffer> {
         return `<w:tr>${cell(content, contentTwips, layout.count)}</w:tr>`
       }
       const tcs = cells.map((value, i) => {
-        const content = para(run(value, { bold: bold || Boolean(line?.cells[i]?.bold), size }), {
+        const content = para(runs(value, { bold: bold || Boolean(line?.cells[i]?.bold), size }), {
           ...keep,
           align: layout.aligns[i] ?? 'left',
           after: twips(em * 0.1),
@@ -486,14 +507,14 @@ export function buildDocx(resume: Resume): Uint8Array<ArrayBuffer> {
     if (sec.type === 'skills') {
       const items = splitList(sec.skills)
       if (items.length) {
-        push(para(run(items.join(', '), { size: halfPoints(em * 0.92) }), { ...keep, after: 0 }))
+        push(para(runs(items.join(', '), { size: halfPoints(em * 0.92) }), { ...keep, after: 0 }))
       }
       return
     }
     if (sec.type === 'interests') {
       const items = splitList(sec.skills)
       if (items.length) {
-        push(para(run(items.join(' · '), { size: halfPoints(em * 0.92) }), { ...keep, after: 0 }))
+        push(para(runs(items.join(' · '), { size: halfPoints(em * 0.92) }), { ...keep, after: 0 }))
       }
       return
     }

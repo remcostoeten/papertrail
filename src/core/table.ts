@@ -64,8 +64,41 @@ function cellText(mode: TableMode, cells: string[], index: number, count: number
   return raw
 }
 
-export function tableLayout(sec: MatrixSection): TableLayout {
-  const mode = tableMode(sec)
+export type FlatValue = {
+  /** Index of the source cell in the row, for editors that target cells. */
+  index: number
+  /** The column's header label, when the table declares one. */
+  label: string
+  text: string
+}
+
+/**
+ * A table row read as one line: every cell after the first, tagged with its column header
+ * so a flattened row keeps “Level: Expert” together instead of an orphan “Expert”.
+ */
+export function flatValues(sec: MatrixSection, row: MatrixRow): FlatValue[] {
+  return row.cells
+    .map((text, index) => ({ index, label: sec.columns[index]?.label.trim() ?? '', text }))
+    .slice(1)
+    .filter(value => value.text.trim())
+}
+
+/** The `·`-joined reading of a flattened table row's values. */
+export function flatValueText(values: FlatValue[]): string {
+  return values
+    .map(value => (value.label ? `${value.label}: ${value.text}` : value.text))
+    .join(' · ')
+}
+
+export type TableLayoutOptions = {
+  /** Read a headed table as the labelled list form, one coherent line per row. */
+  flatten?: boolean
+}
+
+export function tableLayout(sec: MatrixSection, options: TableLayoutOptions = {}): TableLayout {
+  const native = tableMode(sec)
+  const flattened = native === 'table' && options.flatten === true
+  const mode: TableMode = flattened ? 'list' : native
   const count = mode === 'table' ? sec.columns.length : 2
   const weights =
     mode === 'table'
@@ -89,6 +122,17 @@ export function tableLayout(sec: MatrixSection): TableLayout {
       return
     }
     if (!row.cells.some(cell => cell.trim())) return
+    if (flattened) {
+      lines.push({
+        row,
+        subhead: false,
+        cells: [
+          { text: row.cells[0] ?? '', align: 'left', bold: true },
+          { text: flatValueText(flatValues(sec, row)), align: 'left', bold: false },
+        ],
+      })
+      return
+    }
     lines.push({
       row,
       subhead: false,

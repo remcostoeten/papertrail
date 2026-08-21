@@ -358,11 +358,16 @@ function languageEntries(table: DocTable): LanguageEntry[] {
 function experienceSection(group: Group, warn: (message: string) => void): Section {
   const entries: DetailEntry[] = []
   let pending: DocParagraph[] = []
+  // Copy that arrives before any entry has been recognised. It is held rather than dropped:
+  // an importer that cannot see bold — a PDF whose fonts are all one face, say — would
+  // otherwise lose a whole section's wording without the author ever seeing it.
+  const lead: DocParagraph[] = []
 
   function flush(): void {
+    if (!pending.length) return
     const last = entries.at(-1)
-    if (last && pending.length) last.desc = richOf(pending)
-    else if (pending.length) warn(`Dropped text above the first entry in “${group.title}”.`)
+    if (last) last.desc = richOf(pending)
+    else lead.push(...pending)
     pending = []
   }
 
@@ -410,11 +415,20 @@ function experienceSection(group: Group, warn: (message: string) => void): Secti
   })
   flush()
 
+  const base = { id: uid(), title: group.title, visible: true }
+  if (lead.length) {
+    const first = entries[0]
+    if (!first) {
+      warn(`No entries were recognised in “${group.title}”, so it came in as plain text.`)
+      return { ...base, type: 'summary', text: richOf(lead) }
+    }
+    warn(`Text above the first entry in “${group.title}” was folded into it.`)
+    first.desc = richOf(lead) + first.desc
+  }
+
   return {
-    id: uid(),
+    ...base,
     type: group.kind === 'education' ? 'education' : 'experience',
-    title: group.title,
-    visible: true,
     entries,
   }
 }

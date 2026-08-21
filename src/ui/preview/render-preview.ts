@@ -4,8 +4,8 @@ import type { PaintKey, Style } from '@/core/style'
 import { byId, el } from '@/ui/dom/el'
 import { geometryOf } from '@/pdf/page'
 import { inSidebar } from '@/shared/columns'
-import { safeHref, toRichHtml } from '@/shared/sanitize'
-import { listValueText, tableLayout } from '@/core/table'
+import { safeHref, toInlineHtml, toRichHtml } from '@/shared/sanitize'
+import { flatValues, listValueText, tableLayout, tableMode } from '@/core/table'
 import type {
   CellAlign,
   DetailEntry,
@@ -131,7 +131,7 @@ function entryNode(entry: DetailEntry, style: Style): HTMLElement {
   }
 
   function roleNode(tag: 'strong' | 'em' | 'span'): HTMLElement {
-    return editable(el(tag, { text: entry.role || 'Untitled' }), {
+    return editable(el(tag, { html: toInlineHtml(entry.role || 'Untitled') }), {
       label: 'the role',
       get: () => entry.role,
       set: value => {
@@ -272,9 +272,23 @@ function subheadTarget(row: MatrixRow): EditTarget {
   }
 }
 
+/** A flattened table row's values, each cell editable in place, headers as plain prefixes. */
+function flatValueNodes(sec: MatrixSection, row: MatrixRow): Node[] {
+  return joinNodes(
+    ' · ',
+    flatValues(sec, row).map(value => {
+      const cell = editSpan(value.text, cellTarget(row, value.index))
+      return value.label
+        ? el('span', {}, [document.createTextNode(`${value.label}: `), cell])
+        : cell
+    }),
+  )
+}
+
 /** Renders a matrix section from the shared resolver, in either its list or table mode. */
-function matrixNode(sec: MatrixSection): HTMLElement {
-  const layout = tableLayout(sec)
+function matrixNode(sec: MatrixSection, flatten: boolean): HTMLElement {
+  const layout = tableLayout(sec, { flatten })
+  const flattened = flatten && tableMode(sec) === 'table'
   if (!layout.lines.length) return el('p', { class: 'r-empty', text: 'Add a row in the editor' })
 
   const tracks = layout.weights.map(weight => `minmax(0, ${weight}fr)`).join(' ')
@@ -289,7 +303,10 @@ function matrixNode(sec: MatrixSection): HTMLElement {
 
   ;(layout.header ?? []).forEach((label, i) => {
     grid.appendChild(
-      el('strong', { class: alignClass('r-matrix-head', layout.aligns[i] ?? 'left'), text: label }),
+      el('strong', {
+        class: alignClass('r-matrix-head', layout.aligns[i] ?? 'left'),
+        html: toInlineHtml(label),
+      }),
     )
   })
 
@@ -297,17 +314,28 @@ function matrixNode(sec: MatrixSection): HTMLElement {
     if (line.subhead) {
       grid.appendChild(
         editable(
-          el('strong', { class: 'r-matrix-subhead', text: line.cells[0]?.text ?? '' }),
+          el('strong', { class: 'r-matrix-subhead', html: toInlineHtml(line.cells[0]?.text) }),
           subheadTarget(line.row),
         ),
       )
       return
     }
 
+    if (flattened) {
+      grid.appendChild(
+        editable(
+          el('strong', { class: 'r-matrix-label', html: toInlineHtml(line.cells[0]?.text) }),
+          cellTarget(line.row, 0),
+        ),
+      )
+      grid.appendChild(el('span', { class: 'r-matrix-values' }, flatValueNodes(sec, line.row)))
+      return
+    }
+
     if (layout.mode === 'list') {
       grid.appendChild(
         editable(
-          el('strong', { class: 'r-matrix-label', text: line.cells[0]?.text ?? '' }),
+          el('strong', { class: 'r-matrix-label', html: toInlineHtml(line.cells[0]?.text) }),
           labelTarget(line.row),
         ),
       )
@@ -322,7 +350,10 @@ function matrixNode(sec: MatrixSection): HTMLElement {
     line.cells.forEach((cell, i) => {
       grid.appendChild(
         editable(
-          el('span', { class: alignClass('r-matrix-cell', cell.align), text: cell.text }),
+          el('span', {
+            class: alignClass('r-matrix-cell', cell.align),
+            html: toInlineHtml(cell.text),
+          }),
           cellTarget(line.row, i),
         ),
       )
@@ -387,7 +418,9 @@ function sectionNode(sec: Section, state: Resume): HTMLElement {
           el(
             'ul',
             { class: 'r-skills' },
-            items.map((skill, i) => editable(el('li', { text: skill }), tagTarget(sec, i))),
+            items.map((skill, i) =>
+              editable(el('li', { html: toInlineHtml(skill) }), tagTarget(sec, i)),
+            ),
           ),
         )
       }
@@ -409,7 +442,7 @@ function sectionNode(sec: Section, state: Resume): HTMLElement {
         : el('p', { class: 'r-empty', text: 'Add items in the editor' }),
     )
   } else if (sec.type === 'matrix') {
-    body.appendChild(matrixNode(sec))
+    body.appendChild(matrixNode(sec, style.flattenTables))
   } else if (sec.type === 'languages') {
     const langs = sec.entries.filter(x => x.lang)
     if (!langs.length) {
@@ -422,7 +455,7 @@ function sectionNode(sec: Section, state: Resume): HTMLElement {
       }
       body.appendChild(
         el('div', { class: 'r-lang' }, [
-          editable(el('strong', { text: entry.lang }), {
+          editable(el('strong', { html: toInlineHtml(entry.lang) }), {
             label: 'the language',
             get: () => entry.lang,
             set: value => {
@@ -430,7 +463,7 @@ function sectionNode(sec: Section, state: Resume): HTMLElement {
             },
           }),
           entry.level
-            ? editable(el('em', { text: entry.level }), {
+            ? editable(el('em', { html: toInlineHtml(entry.level) }), {
                 label: 'the level',
                 get: () => entry.level,
                 set: value => {
@@ -449,7 +482,7 @@ function sectionNode(sec: Section, state: Resume): HTMLElement {
     entries.forEach(entry => body.appendChild(entryNode(entry, style)))
   }
 
-  const heading = editable(el('h3', { text: sec.title || ' ' }), {
+  const heading = editable(el('h3', { html: toInlineHtml(sec.title) || ' ' }), {
     label: 'the section title',
     get: () => sec.title,
     set: value => {
@@ -497,7 +530,7 @@ export function renderSheet(sheet: HTMLElement, state: Resume): void {
   const header = el('header', { class: 'r-header' })
   const headText = el('div', { class: 'r-head-text' })
   headText.appendChild(
-    editable(el('h1', { class: 'r-name', text: p.name || 'Your Name' }), {
+    editable(el('h1', { class: 'r-name', html: toInlineHtml(p.name || 'Your Name') }), {
       label: 'your name',
       get: () => p.name,
       set: value => {
@@ -507,7 +540,7 @@ export function renderSheet(sheet: HTMLElement, state: Resume): void {
   )
   if (p.title) {
     headText.appendChild(
-      editable(el('p', { class: 'r-title', text: p.title }), {
+      editable(el('p', { class: 'r-title', html: toInlineHtml(p.title) }), {
         label: 'your job title',
         get: () => p.title,
         set: value => {
@@ -570,7 +603,7 @@ export function renderSheet(sheet: HTMLElement, state: Resume): void {
     visible.forEach(sec => sheet.appendChild(sectionNode(sec, state)))
   } else {
     if (contact) headText.appendChild(contact)
-    if (p.photo) {
+    if (p.photo && style.photo) {
       header.classList.add('has-photo')
       header.dataset.photo = state.settings.photoPos ?? 'right'
       header.appendChild(

@@ -1,22 +1,14 @@
 import { getState, persist } from '@/app/store'
-import { byId } from '@/ui/dom/el'
+import { byId, el } from '@/ui/dom/el'
+import { setPhotoFromFile } from '@/ui/editor/fields'
 import { refreshEditor, refreshPreview } from '@/app/refresh'
-import { isEmptyRich, sanitizeHtml } from '@/shared/sanitize'
+import { isEmptyRich, sanitizeHtml, sanitizeInline, toInlineHtml } from '@/shared/sanitize'
 import { measureFit } from './measure-fit'
 import { type EditTarget, targets } from './editable'
 import { formatBarContains, hideFormatBar, showFormatBar, toggleLink } from './format-bar'
 
 let active: HTMLElement | null = null
 let restore = ''
-
-function selectAll(node: HTMLElement): void {
-  const selection = window.getSelection()
-  if (!selection) return
-  const range = document.createRange()
-  range.selectNodeContents(node)
-  selection.removeAllRanges()
-  selection.addRange(range)
-}
 
 type CaretDocument = Document & {
   caretRangeFromPoint?: (x: number, y: number) => Range | null
@@ -32,14 +24,16 @@ function placeCaret(node: HTMLElement, x: number, y: number): void {
   const hit = doc.caretRangeFromPoint?.(x, y)
   const position = hit ? null : doc.caretPositionFromPoint?.(x, y)
 
-  if (hit) {
+  const inside =
+    (hit && node.contains(hit.startContainer)) || (position && node.contains(position.offsetNode))
+  if (hit && inside) {
     range.setStart(hit.startContainer, hit.startOffset)
-  } else if (position && node.contains(position.offsetNode)) {
+  } else if (position && inside) {
     range.setStart(position.offsetNode, position.offset)
   } else {
     range.selectNodeContents(node)
   }
-  range.collapse(!hit && !position)
+  range.collapse(!inside)
   selection.removeAllRanges()
   selection.addRange(range)
 }
@@ -51,20 +45,18 @@ function begin(node: HTMLElement, x: number, y: number): void {
 
   active = node
   restore = node.innerHTML
-  const value = target.get()
-  if (!target.rich && node.textContent !== value) node.textContent = value
+  if (!target.rich) {
+    const html = toInlineHtml(target.get())
+    if (node.innerHTML !== html) node.innerHTML = html
+  }
 
   node.setAttribute('contenteditable', 'true')
   node.setAttribute('spellcheck', 'true')
   node.classList.add('is-editing')
   node.focus()
 
-  if (target.rich) {
-    placeCaret(node, x, y)
-    showFormatBar(node, { onLeave: () => commit(node) })
-  } else {
-    selectAll(node)
-  }
+  placeCaret(node, x, y)
+  showFormatBar(node, { onLeave: () => commit(node) })
 }
 
 function finish(node: HTMLElement): void {
@@ -77,7 +69,7 @@ function finish(node: HTMLElement): void {
 }
 
 function readValue(node: HTMLElement, target: EditTarget): string {
-  if (!target.rich) return (node.textContent ?? '').replace(/\s+/g, ' ').trim()
+  if (!target.rich) return sanitizeInline(node.innerHTML)
   const cleaned = sanitizeHtml(node.innerHTML)
   return isEmptyRich(cleaned) ? '' : cleaned
 }
@@ -132,29 +124,97 @@ function insertText(text: string, rich: boolean): void {
   selection.addRange(range)
 }
 
-/** Turns the preview into a second editing surface: double-click a value to change it in place. */
+function selectContents(node: HTMLElement): void {
+  const selection = window.getSelection()
+  if (!selection) return
+  const range = document.createRange()
+  range.selectNodeContents(node)
+  selection.removeAllRanges()
+  selection.addRange(range)
+}
+
+function isTypingKey(e: KeyboardEvent): boolean {
+  return e.key.length === 1 && !e.altKey && !e.ctrlKey && !e.metaKey
+}
+
+function adjacentEditable(
+  sheet: HTMLElement,
+  node: HTMLElement,
+  backwards: boolean,
+): HTMLElement | null {
+  const editables = Array.from(sheet.querySelectorAll<HTMLElement>('.r-edit'))
+  const index = editables.indexOf(node)
+  return editables[index + (backwards ? -1 : 1)] ?? null
+}
+
+function photoPicker(): HTMLInputElement {
+  return el('input', {
+    type: 'file',
+    accept: 'image/*',
+    hidden: '',
+    'aria-label': 'Replace photo',
+    onchange: (e: Event) => {
+      const input = e.target as HTMLInputElement
+      const file = input.files?.[0]
+      input.value = ''
+      if (file) setPhotoFromFile(file)
+    },
+  })
+}
+
+/** Turns the preview into a second editing surface. */
 export function wireInlineEdit(): void {
   const sheet = byId('sheet')
+  sheet.classList.add('sheet-live')
+  const picker = photoPicker()
+  sheet.insertAdjacentElement('afterend', picker)
 
   sheet.addEventListener('dblclick', (e: MouseEvent) => {
-    const node = (e.target as HTMLElement | null)?.closest<HTMLElement>('.r-edit')
-    if (!node || !sheet.contains(node)) return
+    const target = e.target as HTMLElement | null
+    if (target?.closest('.r-photo')) {
+      e.preventDefault()
+      picker.click()
+      return
+    }
+    const node = target?.closest<HTMLElement>('.r-edit')
+    if (!node || !sheet.contains(node) || node === active) return
     e.preventDefault()
     begin(node, e.clientX, e.clientY)
   })
 
   sheet.addEventListener('keydown', (e: KeyboardEvent) => {
     const node = active
-    if (!node) return
+    if (!node) {
+      const focused = e.target as HTMLElement | null
+      if (!focused?.matches('.r-edit') || !sheet.contains(focused)) return
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault()
+        begin(focused, 0, 0)
+      } else if (isTypingKey(e)) {
+        e.preventDefault()
+        begin(focused, 0, 0)
+        selectContents(focused)
+        insertText(e.key, !!targets.get(focused)?.rich)
+      }
+      return
+    }
     const rich = targets.get(node)?.rich
 
-    if (e.key === 'Escape') {
+    if (e.key.toLowerCase() === 'z' && (e.metaKey || e.ctrlKey)) {
+      commit(node)
+    } else if (e.key === 'Escape') {
       e.preventDefault()
       cancel(node)
+    } else if (e.key === 'Tab') {
+      const next = adjacentEditable(sheet, node, e.shiftKey)
+      if (!next) return
+      e.preventDefault()
+      commit(node)
+      begin(next, 0, 0)
     } else if (e.key === 'Enter' && (!rich || e.metaKey || e.ctrlKey)) {
       e.preventDefault()
       commit(node)
-    } else if (rich && e.key.toLowerCase() === 'k' && (e.metaKey || e.ctrlKey)) {
+    } else if (e.key.toLowerCase() === 'k' && (e.metaKey || e.ctrlKey)) {
       e.preventDefault()
       toggleLink()
     }

@@ -1,4 +1,4 @@
-import { safeHref, toRichHtml } from '@/shared/sanitize'
+import { hasInlineMarkup, safeHref, toRichHtml } from '@/shared/sanitize'
 import { beginContent, closeElem, endContent, ensure, openElem } from './doc'
 import type { Column, PdfDoc, TextBase } from './doc'
 import { drawLine, makePart, makeParts, wrapParts } from './text'
@@ -88,6 +88,29 @@ export function parseRich(html: string): RichBlock[] {
 
   walk(host, { b: false, i: false, u: false, href: null, level: 0 })
   return blocks.filter(b => b.runs.some(r => r.text.trim()))
+}
+
+/**
+ * The runs of a one-line field: its inline bold / italic / underline / link markup laid over
+ * the style the template gives the field, so a plain value is exactly the single run it was.
+ */
+export function inlineRuns(text: string, base: Omit<Run, 'text'> = {}): Run[] {
+  if (!hasInlineMarkup(text)) return [{ ...base, text }]
+  const runs: Run[] = []
+  parseRich(text).forEach((block, i) => {
+    if (i) runs.push({ ...base, text: ' ' })
+    block.runs.forEach(run => {
+      runs.push({
+        ...base,
+        text: run.text,
+        bold: base.bold || run.bold,
+        italic: base.italic || run.italic,
+        underline: base.underline || run.underline,
+        href: run.href ?? base.href ?? null,
+      })
+    })
+  })
+  return runs
 }
 
 function plainText(block: RichBlock): string {

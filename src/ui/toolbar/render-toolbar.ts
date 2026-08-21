@@ -72,6 +72,28 @@ const TOOLS: Tool[] = [
 ]
 
 let toolbar: HTMLElement | null = null
+let toolbarPositionObserver: ResizeObserver | null = null
+
+function alignToolbarToSheet(): void {
+  const anchor = document.getElementById(TOOLBAR_ID)
+  const stage = anchor?.closest<HTMLElement>('.stage-inner')
+  const sheetStack = document.querySelector<HTMLElement>('.sheet-stack')
+  if (!anchor || !stage || !sheetStack) return
+
+  const top = sheetStack.getBoundingClientRect().top - stage.getBoundingClientRect().top
+  anchor.style.setProperty('--rail-top', `${top}px`)
+}
+
+function observeToolbarPosition(): void {
+  toolbarPositionObserver?.disconnect()
+  const sheetMeta = document.querySelector<HTMLElement>('.sheet-meta')
+  if (!sheetMeta) return
+
+  toolbarPositionObserver = new ResizeObserver(() => alignToolbarToSheet())
+  toolbarPositionObserver.observe(sheetMeta)
+  window.addEventListener('resize', alignToolbarToSheet, { passive: true })
+  alignToolbarToSheet()
+}
 
 function items(): HTMLElement[] {
   return toolbar ? Array.from(toolbar.querySelectorAll<HTMLElement>('.tool')) : []
@@ -105,6 +127,10 @@ function toggleTool(item: HTMLElement): void {
   }
 }
 
+function toolLabel(text: string): HTMLElement {
+  return el('span', { class: 'tool-label', 'aria-hidden': 'true' }, [el('span', { text })])
+}
+
 function buildTool(tool: Tool, index: number, total: number): HTMLElement {
   const panel = el('div', { class: 'tool-pop-body' }, [tool.build()])
   const pop = el(
@@ -126,8 +152,9 @@ function buildTool(tool: Tool, index: number, total: number): HTMLElement {
       'aria-expanded': 'false',
       'aria-controls': pop.id,
     },
-    [icon(tool.icon)],
+    [icon(tool.icon), toolLabel(tool.label)],
   )
+  button.style.setProperty('--i', String(index))
   if (tool.key === 'accent')
     button.appendChild(el('span', { class: 'tool-dot', 'aria-hidden': 'true' }))
 
@@ -157,8 +184,11 @@ export function renderToolbarState(state: Resume): void {
 }
 
 export function wireToolbar(): void {
-  toolbar = document.getElementById(TOOLBAR_ID)
-  if (!toolbar) return
+  const anchor = document.getElementById(TOOLBAR_ID)
+  if (!anchor) return
+  toolbar = el('div', { class: 'tools-rail' })
+  anchor.appendChild(toolbar)
+  observeToolbarPosition()
 
   TOOLS.forEach((tool, i) => toolbar?.appendChild(buildTool(tool, i, TOOLS.length)))
 
@@ -174,8 +204,9 @@ export function wireToolbar(): void {
         document.getElementById('customizeBtn')?.click()
       },
     },
-    [icon(IC.sliders)],
+    [icon(IC.sliders), toolLabel('All settings')],
   )
+  more.style.setProperty('--i', String(TOOLS.length))
   toolbar.appendChild(el('div', { class: 'tool tool-spacer' }, [more]))
 
   document.addEventListener('click', e => {

@@ -44,7 +44,22 @@ describe('deletions survive a sync', () => {
     const merged = mergeLibraries(local, remote, NOW)
 
     expect(merged.drafts.map(entry => entry.id)).toEqual(['a'])
-    expect(merged.deleted).toEqual([{ id: 'b', at: NOW - 500 }])
+    expect(merged.deleted?.[0]?.id).toBe('b')
+    expect(merged.deleted?.[0]?.at).toBe(NOW - 500)
+    expect(merged.deleted?.[0]?.draft?.name).toBe('b')
+  })
+
+  it('keeps the older conflicting edit in the winning draft history', () => {
+    const localDraft = draft('a', NOW - 500)
+    localDraft.data.personal.name = 'Local copy'
+    const remoteDraft = draft('a', NOW - 100)
+    remoteDraft.data.personal.name = 'Remote copy'
+
+    const merged = mergeLibraries(library([localDraft]), library([remoteDraft]), NOW)
+    expect(merged.drafts[0]?.data.personal.name).toBe('Remote copy')
+    expect(
+      merged.drafts[0]?.revisions?.some(revision => revision.data.personal.name === 'Local copy'),
+    ).toBe(true)
   })
 
   it('brings a draft back when it was edited after the delete', () => {

@@ -1,4 +1,5 @@
 import { el } from '@/ui/dom/el'
+import { toInlineHtml } from '@/shared/sanitize'
 
 export type EditTarget = {
   /** Named in the tooltip, so the affordance says what it edits. */
@@ -21,10 +22,12 @@ export const targets = new WeakMap<HTMLElement, EditTarget>()
 export function editable<T extends HTMLElement>(node: T, target: EditTarget): T {
   targets.set(node, target)
   node.classList.add('r-edit')
-  node.setAttribute('title', `Double-click to edit ${target.label}`)
+  node.tabIndex = 0
+  node.setAttribute('aria-label', `Edit ${target.label}`)
+  node.setAttribute('title', `Double-click, press Enter, or type to edit ${target.label}`)
   return node
 }
 
 export function editSpan(text: string, target: EditTarget): HTMLSpanElement {
-  return editable(el('span', { text }), target)
+  return editable(el('span', { html: toInlineHtml(text) }), target)
 }

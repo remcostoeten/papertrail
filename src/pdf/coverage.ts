@@ -1,4 +1,4 @@
-import { toRichHtml } from '@/shared/sanitize'
+import { inlineText, toRichHtml } from '@/shared/sanitize'
 import { hasEntries, isMatrixSection, isTagSection } from '@/core/types'
 import { tableText } from '@/core/table'
 import type { Resume } from '@/core/types'
@@ -33,7 +33,7 @@ export function resumeText(state: Resume): string {
       })
     }
   })
-  return parts.filter(Boolean).join(' ')
+  return parts.filter(Boolean).map(inlineText).join(' ')
 }
 
 /**

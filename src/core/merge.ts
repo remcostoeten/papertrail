@@ -1,3 +1,4 @@
+import { mergeDraftRevisions } from '@/core/recovery'
 import type { Draft, Library, Tombstone, Uid } from '@/core/types'
 
 /** A deletion older than this is dropped: every device has long since seen it. */
@@ -7,12 +8,14 @@ export function tombstonesOf(library: Library): Tombstone[] {
   return library.deleted ?? []
 }
 
-function latestTombstones(...lists: Tombstone[][]): Map<Uid, number> {
-  const latest = new Map<Uid, number>()
+function latestTombstones(...lists: Tombstone[][]): Map<Uid, Tombstone> {
+  const latest = new Map<Uid, Tombstone>()
   lists.forEach(list => {
     list.forEach(stone => {
       const seen = latest.get(stone.id)
-      if (seen === undefined || stone.at > seen) latest.set(stone.id, stone.at)
+      if (!seen || stone.at > seen.at || (stone.at === seen.at && stone.draft && !seen.draft)) {
+        latest.set(stone.id, stone)
+      }
     })
   })
   return latest
@@ -23,8 +26,9 @@ export function pruneTombstones(stones: Tombstone[], now: number): Tombstone[] {
 }
 
 export function recordDeletion(library: Library, id: Uid, now: number): void {
+  const draft = library.drafts.find(entry => entry.id === id)
   const stones = tombstonesOf(library).filter(stone => stone.id !== id)
-  stones.push({ id, at: now })
+  stones.push({ id, at: now, draft: draft ? structuredClone(draft) : undefined })
   library.deleted = pruneTombstones(stones, now)
   library.drafts = library.drafts.filter(entry => entry.id !== id)
 }
@@ -39,19 +43,22 @@ export function mergeLibraries(local: Library, remote: Library, now: number): Li
 
   function consider(entry: Draft): void {
     const buried = graves.get(entry.id)
-    if (buried !== undefined && buried >= entry.updated) return
+    if (buried && buried.at >= entry.updated) return
     const seen = drafts.get(entry.id)
-    if (!seen || entry.updated > seen.updated) drafts.set(entry.id, entry)
+    if (!seen) {
+      drafts.set(entry.id, entry)
+      return
+    }
+    const winner = entry.updated > seen.updated ? entry : seen
+    const loser = winner === entry ? seen : entry
+    drafts.set(entry.id, mergeDraftRevisions(winner, loser))
   }
 
   local.drafts.forEach(entry => consider(entry))
   remote.drafts.forEach(entry => consider(entry))
 
   const merged = [...drafts.values()]
-  const deleted = pruneTombstones(
-    [...graves].map(([id, at]) => ({ id, at })),
-    now,
-  )
+  const deleted = pruneTombstones([...graves.values()], now)
   const currentId = drafts.has(local.currentId) ? local.currentId : remote.currentId
 
   return {

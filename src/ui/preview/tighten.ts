@@ -16,6 +16,7 @@ import type { FontSet } from '@/pdf/fonts'
 import { MARGINS, MARGIN_MM_RANGE, marginFromMm, marginMm } from '@/pdf/page'
 import { el } from '@/ui/dom/el'
 import { IC, icon } from '@/ui/dom/icons'
+import { hideTransient, showTransient } from '@/ui/dom/motion'
 
 export type Candidate = {
   label: string
@@ -261,7 +262,9 @@ export function renderTightenOffer(state: Resume, pages: number): void {
     if (!evaluated.length) return
 
     const menu = buildMenu(evaluated)
+    menu.hidden = true
     container.appendChild(menu)
+    showTransient(menu)
     button.setAttribute('aria-expanded', 'true')
 
     function onKeydown(e: KeyboardEvent): void {
@@ -274,7 +277,7 @@ export function renderTightenOffer(state: Resume, pages: number): void {
     document.addEventListener('mousedown', onOutside)
 
     closeOpenMenu = () => {
-      menu.remove()
+      hideTransient(menu, () => menu.remove())
       button.setAttribute('aria-expanded', 'false')
       document.removeEventListener('keydown', onKeydown)
       document.removeEventListener('mousedown', onOutside)

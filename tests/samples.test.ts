@@ -1,35 +1,6 @@
 // @vitest-environment jsdom
-import { readFileSync } from 'node:fs'
-import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-
-function mountDocument(): void {
-  const html = readFileSync(join(process.cwd(), 'index.html'), 'utf8')
-  const body = /<body>([\s\S]*)<\/body>/.exec(html)?.[1] ?? ''
-  document.body.innerHTML = body
-}
-
-async function boot() {
-  vi.resetModules()
-  mountDocument()
-
-  const refresh = await import('@/app/refresh')
-  const render = await import('@/app/render')
-  const app = await import('@/app/store')
-  const chrome = await import('@/app/chrome')
-  const libraryUi = await import('@/ui/library/render-library')
-
-  refresh.setRefreshers({
-    all: render.renderAll,
-    preview: render.renderPreviewOnly,
-    editor: render.renderEditorOnly,
-  })
-  chrome.wireChrome()
-  libraryUi.wireLibrary()
-  render.renderAll()
-
-  return { app }
-}
+import { bootLibraryApp } from './helpers/app'
 
 function click(id: string): void {
   document.getElementById(id)?.dispatchEvent(new MouseEvent('click', { bubbles: true }))
@@ -46,7 +17,7 @@ afterEach(() => {
 
 describe('the example resumes', () => {
   it('loads the first example into a draft of its own', async () => {
-    const { app } = await boot()
+    const { app } = await bootLibraryApp()
     const own = app.library.currentId
 
     click('exampleBtn')
@@ -60,7 +31,7 @@ describe('the example resumes', () => {
   })
 
   it('cycles in place rather than adding a draft per example', async () => {
-    const { app } = await boot()
+    const { app } = await bootLibraryApp()
 
     click('exampleBtn')
     const exampleId = app.library.currentId
@@ -73,7 +44,7 @@ describe('the example resumes', () => {
   })
 
   it('wraps back to the first example', async () => {
-    const { app } = await boot()
+    const { app } = await bootLibraryApp()
     const { SAMPLES } = await import('@/core/samples')
 
     SAMPLES.forEach(() => click('exampleBtn'))
@@ -83,7 +54,7 @@ describe('the example resumes', () => {
   })
 
   it('clears the example and returns to the draft that was open', async () => {
-    const { app } = await boot()
+    const { app } = await bootLibraryApp()
     const own = app.library.currentId
 
     click('exampleBtn')
@@ -97,7 +68,7 @@ describe('the example resumes', () => {
   })
 
   it('leaves an editable draft behind when the example was the only one', async () => {
-    const { app } = await boot()
+    const { app } = await bootLibraryApp()
 
     click('exampleBtn')
     const own = app.library.drafts.find(entry => !entry.sample)

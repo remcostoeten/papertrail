@@ -36,6 +36,37 @@ export function looksLikeHtml(s: string): boolean {
   return /<[a-z][\s\S]*>/i.test(s || '')
 }
 
+const INLINE_TAG = /<\/?(b|strong|i|em|u|s|a)(\s[^>]*)?>/i
+const ANY_TAG = /<\/?[a-z][^>]*>/gi
+const ENTITIES: Record<string, string> = {
+  '&amp;': '&',
+  '&lt;': '<',
+  '&gt;': '>',
+  '&quot;': '"',
+  '&#39;': "'",
+  '&nbsp;': ' ',
+}
+
+/**
+ * True when a one-line field carries inline formatting. Short fields are plain text unless
+ * they hold one of the inline tags the format bar writes, so a literal `<Lead>` in a job
+ * title stays a literal and never trips the HTML path the way `looksLikeHtml` would.
+ */
+export function hasInlineMarkup(s: string): boolean {
+  return INLINE_TAG.test(s || '')
+}
+
+/** The text of a one-line field with its inline formatting dropped, without needing a DOM. */
+export function inlineText(s: string): string {
+  if (!hasInlineMarkup(s)) return s
+  return s
+    .replace(/<br\s*\/?>/gi, ' ')
+    .replace(ANY_TAG, '')
+    .replace(/&[a-z#0-9]+;/gi, match => ENTITIES[match.toLowerCase()] ?? ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+}
+
 function clean(parent: Node): void {
   Array.from(parent.childNodes).forEach(node => {
     if (node.nodeType === Node.TEXT_NODE) return
@@ -84,4 +115,41 @@ export function sanitizeHtml(html: string): string {
 export function toRichHtml(s: string | undefined): string {
   if (!s) return ''
   return looksLikeHtml(s) ? sanitizeHtml(s) : escapeHtml(s).replace(/\n/g, '<br>')
+}
+
+const INLINE_TAGS = new Set(['B', 'STRONG', 'I', 'EM', 'U', 'S', 'A'])
+
+function flattenBlocks(parent: Node): void {
+  Array.from(parent.childNodes).forEach(node => {
+    if (node.nodeType !== Node.ELEMENT_NODE) return
+    const element = node as Element
+    flattenBlocks(element)
+    if (INLINE_TAGS.has(element.tagName)) {
+      if (!element.textContent) parent.removeChild(element)
+      return
+    }
+    parent.insertBefore(document.createTextNode(' '), element)
+    while (element.firstChild) parent.insertBefore(element.firstChild, element)
+    parent.replaceChild(document.createTextNode(' '), element)
+  })
+}
+
+/**
+ * Reduces edited markup to what a one-line field may hold: bold, italic, underline, strike
+ * and links on a single line. Blocks and line breaks collapse into spaces, and a value left
+ * with no formatting comes back as plain text so the model only carries markup it needs.
+ */
+export function sanitizeInline(html: string): string {
+  const host = document.createElement('div')
+  host.innerHTML = sanitizeHtml(html.replace(/&nbsp;|\u00a0/g, ' '))
+  flattenBlocks(host)
+  host.normalize()
+  if (!host.querySelector('*')) return (host.textContent ?? '').replace(/\s+/g, ' ').trim()
+  return host.innerHTML.replace(/\s+/g, ' ').trim()
+}
+
+/** Renders a one-line field for the sheet: inline markup sanitised, anything else escaped. */
+export function toInlineHtml(s: string | undefined): string {
+  if (!s) return ''
+  return hasInlineMarkup(s) ? sanitizeInline(s) : escapeHtml(s)
 }

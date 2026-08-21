@@ -169,6 +169,25 @@ export type Resume = {
   settings: Settings
 }
 
+export type Revision = {
+  id: Uid
+  at: number
+  data: Resume
+  label?: string
+}
+
+export type ApplicationStage =
+  'preparing' | 'applied' | 'interview' | 'offer' | 'rejected' | 'withdrawn'
+
+export type Application = {
+  company: string
+  role: string
+  url: string
+  stage: ApplicationStage
+  appliedAt: string
+  notes: string
+}
+
 export type Draft = {
   id: Uid
   name: string
@@ -176,10 +195,12 @@ export type Draft = {
   data: Resume
   /** The draft this one was tailored from, if it is a tailored variant. */
   baseId?: Uid
+  revisions?: Revision[]
   /** Short label for the job this variant targets, e.g. "Acme — Senior FE". */
   target?: string
   /** Pasted job description, used to compute the keyword match in the Tailor drawer. */
   jobText?: string
+  application?: Application
   /**
    * Set to a `SAMPLES` key while this draft holds a built-in example. Cycling replaces the
    * data in place instead of littering the library, and Clear removes the draft outright.
@@ -191,6 +212,7 @@ export type Draft = {
 export type Tombstone = {
   id: Uid
   at: number
+  draft?: Draft
 }
 
 export type Library = {
@@ -219,6 +241,7 @@ export type Template = {
   key: TemplateKey
   label: string
   thumb: string[]
+  hint?: { badge: string; reason: string }
 }
 
 export type EntryLabels = {

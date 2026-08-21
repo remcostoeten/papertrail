@@ -77,6 +77,11 @@ const CASES: Case[] = [
     settings: { template: 'compact', font: 'sans', size: 's', spacing: 'compact' },
     table: true,
   },
+  {
+    name: 'plain-table-section',
+    settings: { template: 'plain', font: 'serif', size: 'm', spacing: 'normal' },
+    table: true,
+  },
 ]
 
 function render(testCase: Case): Uint8Array {

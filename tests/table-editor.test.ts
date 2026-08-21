@@ -1,34 +1,16 @@
 // @vitest-environment jsdom
-import { readFileSync } from 'node:fs'
-import { join } from 'node:path'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 import type { MatrixSection, Resume } from '@/core/types'
-
-function mountDocument(): void {
-  const html = readFileSync(join(process.cwd(), 'index.html'), 'utf8')
-  const body = /<body>([\s\S]*)<\/body>/.exec(html)?.[1] ?? ''
-  document.body.innerHTML = body
-}
+import { bootApp } from './helpers/app'
 
 async function boot() {
-  vi.resetModules()
-  mountDocument()
-
-  const refresh = await import('@/app/refresh')
-  const render = await import('@/app/render')
-  const app = await import('@/app/store')
-  const chrome = await import('@/app/chrome')
-  const history = await import('@/core/history')
-
-  refresh.setRefreshers({
-    all: render.renderAll,
-    preview: render.renderPreviewOnly,
-    editor: render.renderEditorOnly,
+  const { app } = await bootApp(async ({ app }) => {
+    const chrome = await import('@/app/chrome')
+    const history = await import('@/core/history')
+    chrome.wireChrome()
+    history.primeHistory(app.getState())
+    return {}
   })
-  chrome.wireChrome()
-  render.renderAll()
-  history.primeHistory(app.getState())
-
   return app
 }
 

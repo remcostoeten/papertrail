@@ -246,6 +246,19 @@ export type FlowTextOptions = {
   align?: Align
 }
 
+export function flowRuns(
+  doc: PdfDoc,
+  col: Column,
+  runs: Run[],
+  base: TextBase,
+  opts: FlowTextOptions = {},
+): void {
+  if (!runs.some(run => run.text.trim())) return
+  const lineHeight = base.size * (opts.leading ?? 1.35)
+  const lines = wrapParts(doc, makeParts(doc, runs, base), col.w - (opts.indent ?? 0))
+  flowLines(doc, col, lines, lineHeight, base.size, opts.indent, opts.align)
+}
+
 export function flowText(
   doc: PdfDoc,
   col: Column,
@@ -253,12 +266,5 @@ export function flowText(
   base: TextBase,
   opts: FlowTextOptions = {},
 ): void {
-  if (!String(text || '').trim()) return
-  const lineHeight = base.size * (opts.leading ?? 1.35)
-  const lines = wrapParts(
-    doc,
-    makeParts(doc, [{ text: String(text) }], base),
-    col.w - (opts.indent ?? 0),
-  )
-  flowLines(doc, col, lines, lineHeight, base.size, opts.indent, opts.align)
+  flowRuns(doc, col, [{ text: String(text || '') }], base, opts)
 }

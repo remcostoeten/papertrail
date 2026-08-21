@@ -3,15 +3,66 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Papertrail</title>
+    <title>Papertrail — Local-first résumé builder</title>
     <meta
       name="description"
-      content="A local-first resume builder that exports a tagged, accessible PDF with the exact fonts you designed with."
+      content="Build, tailor, and export polished résumés in your browser. Papertrail keeps drafts local and creates real PDFs with the exact fonts you chose."
     />
-    <link rel="icon" type="image/png" href="/src/assets/brand/favicon.png" />
-    <link rel="apple-touch-icon" href="/src/assets/brand/apple-touch-icon.png" />
+    <meta name="application-name" content="Papertrail" />
+    <meta name="robots" content="index, follow" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="canonical" href="https://resume-creator.remcostoeten.nl/" />
+    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32" />
+    <link rel="icon" type="image/png" href="/src/assets/brand/favicon.png" sizes="64x64" />
+    <link rel="apple-touch-icon" href="/src/assets/brand/apple-touch-icon.png" sizes="180x180" />
+    <link rel="manifest" href="/site.webmanifest" />
     <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Papertrail" />
+    <meta property="og:title" content="Papertrail — Build a résumé worth reading" />
+    <meta
+      property="og:description"
+      content="A local-first résumé builder with precise typography and real PDF export."
+    />
+    <meta property="og:url" content="https://resume-creator.remcostoeten.nl/" />
+    <meta property="og:image" content="https://resume-creator.remcostoeten.nl/og.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="Papertrail beside a crisply typeset résumé on a dark background"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Papertrail — Build a résumé worth reading" />
+    <meta
+      name="twitter:description"
+      content="A local-first résumé builder with precise typography and real PDF export."
+    />
+    <meta name="twitter:image" content="https://resume-creator.remcostoeten.nl/og.png" />
+    <meta
+      name="twitter:image:alt"
+      content="Papertrail beside a crisply typeset résumé on a dark background"
+    />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "Papertrail",
+        "url": "https://resume-creator.remcostoeten.nl/",
+        "description": "A local-first résumé builder with precise typography and real PDF export.",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Web",
+        "image": "https://resume-creator.remcostoeten.nl/og.png",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "EUR"
+        }
+      }
+    </script>
     <script type="module" src="/src/main.ts"></script>
   </head>
   <body>
@@ -20,7 +71,24 @@
         <img class="brand-mark" src="/src/assets/brand/mark.png" alt="" width="26" height="26" />
         <strong>Papertrail</strong>
         <span class="brand-sep" aria-hidden="true"></span>
-        <span class="draft-name" id="draftNameLabel"></span>
+        <button
+          class="draft-switcher"
+          id="draftSwitcherBtn"
+          type="button"
+          aria-controls="libraryDrawer"
+          data-tip="View all drafts"
+        >
+          <span class="draft-name" id="draftNameLabel"></span>
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+            <path
+              d="M3.5 4.75L6 7.25L8.5 4.75"
+              stroke="currentColor"
+              stroke-width="1.25"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </button>
         <span class="save-state" id="saveState">Saved</span>
       </div>
       <div class="appbar-actions">
@@ -412,7 +480,13 @@
       <div id="tailorBody"></div>
     </aside>
 
-    <section class="library-view" id="libraryDrawer" aria-label="Draft library">
+    <section
+      class="library-view"
+      id="libraryDrawer"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Draft library"
+    >
       <div class="library-head" id="libraryHead">
         <div class="library-title">
           <h2>Drafts</h2>
@@ -422,6 +496,24 @@
           <button class="btn ghost" id="exampleBtn" type="button">Example</button>
           <button class="btn ghost danger-text" id="clearExampleBtn" type="button" hidden>
             Clear example
+          </button>
+          <button
+            class="btn ghost"
+            id="templateToggle"
+            type="button"
+            aria-expanded="false"
+            aria-controls="templatePanel"
+          >
+            Start with a template
+          </button>
+          <button
+            class="btn ghost"
+            id="recoveryToggle"
+            type="button"
+            aria-expanded="false"
+            aria-controls="recoveryPanel"
+          >
+            History & recovery
           </button>
           <button class="btn" id="importToggle" aria-expanded="false" aria-controls="importPanel">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -455,6 +547,59 @@
           </button>
         </div>
       </div>
+
+      <section
+        class="template-panel"
+        id="templatePanel"
+        hidden
+        aria-labelledby="templatePanelTitle"
+      >
+        <div class="template-panel-heading">
+          <div>
+            <p class="template-panel-kicker">New draft</p>
+            <h3 id="templatePanelTitle">Choose a starting layout</h3>
+          </div>
+          <p>Each starts as a blank, editable draft. You can change the layout later.</p>
+        </div>
+        <div class="template-gallery" id="templateGallery"></div>
+      </section>
+
+      <section
+        class="recovery-panel"
+        id="recoveryPanel"
+        hidden
+        aria-labelledby="recoveryPanelTitle"
+      >
+        <div class="recovery-heading">
+          <div>
+            <p class="template-panel-kicker">Safety</p>
+            <h3 id="recoveryPanelTitle">History & recovery</h3>
+          </div>
+          <button class="btn small" id="checkpointBtn" type="button">Save checkpoint</button>
+        </div>
+        <div class="recovery-grid" id="recoveryBody"></div>
+        <div class="recovery-backup">
+          <div>
+            <strong>Complete library backup</strong>
+            <p>Includes every draft, checkpoint, and recoverable deleted draft.</p>
+          </div>
+          <div class="backup-row">
+            <button class="btn small" id="downloadLibraryBtn" type="button">Download backup</button>
+            <input
+              type="file"
+              id="libraryBackupInput"
+              accept=".json,application/json"
+              hidden
+              aria-label="Restore a Papertrail library backup"
+            />
+            <button class="btn small ghost" id="restoreLibraryBtn" type="button">
+              Restore backup…
+            </button>
+          </div>
+          <div class="backup-error" id="recoveryError" role="alert"></div>
+          <div class="backup-ok" id="recoveryState" role="status"></div>
+        </div>
+      </section>
 
       <div class="library-panel" id="importPanel" hidden>
         <div class="library-panel-col">
@@ -524,25 +669,41 @@
             </div>
           </div>
           <div class="backup-row" style="margin-top: 14px">
+            <button class="btn small" id="downloadLibraryBackupBtn">Download all drafts</button>
             <button class="btn small" id="downloadJsonBtn">Download .json</button>
             <button class="btn small" id="downloadJsonResumeBtn">Download JSON Resume</button>
             <button class="btn small" id="downloadDocxBtn">Download .docx</button>
           </div>
           <div class="hint" style="margin-top: 14px">
-            Drafts live in this browser’s local storage, and sync to your account when you sign in.
-            Keep one draft per job you’re applying to and tailor each.
+            Download all drafts for a complete backup. The other formats export only the current
+            draft.
           </div>
         </div>
       </div>
 
       <div class="library-bar">
-        <label class="library-sort">
-          <span>Sort by</span>
-          <select id="libSort">
-            <option value="updated">Last updated</option>
-            <option value="name">Name</option>
-          </select>
-        </label>
+        <div class="library-filters">
+          <label class="library-sort">
+            <span>Stage</span>
+            <select id="libStage">
+              <option value="all">All drafts</option>
+              <option value="preparing">Preparing</option>
+              <option value="applied">Applied</option>
+              <option value="interview">Interview</option>
+              <option value="offer">Offer</option>
+              <option value="rejected">Rejected</option>
+              <option value="withdrawn">Withdrawn</option>
+              <option value="untracked">Not tracked</option>
+            </select>
+          </label>
+          <label class="library-sort">
+            <span>Sort by</span>
+            <select id="libSort">
+              <option value="updated">Last updated</option>
+              <option value="name">Name</option>
+            </select>
+          </label>
+        </div>
         <div class="seg view-seg" id="libView" role="group" aria-label="Layout">
           <button aria-pressed="true" data-mode="grid">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">

@@ -45,6 +45,10 @@ export type Style = {
   entryGap: number
   /** Sets tag lists as running text instead of accent chips. */
   typesetTags: boolean
+  /** Reads headed tables as labelled lists, one line per row, so parsers never split a row. */
+  flattenTables: boolean
+  /** Whether the photo is placed at all; a parser-first template leaves it off. */
+  photo: boolean
   chipFill: 'tint' | 'white'
   descGap: number
   descScale: number
@@ -85,6 +89,8 @@ const BASE: Style = {
   entryLayout: 'role-first',
   entryGap: 0.9,
   typesetTags: false,
+  flattenTables: false,
+  photo: true,
   chipFill: 'tint',
   descGap: 0.3,
   descScale: 0.92,
@@ -117,6 +123,8 @@ export const STYLES: Record<TemplateKey, Style> = {
     nameAccent: false,
     ruleColor: 'ink',
     typesetTags: true,
+    flattenTables: true,
+    photo: false,
   },
   latex: {
     ...BASE,

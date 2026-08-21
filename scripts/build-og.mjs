@@ -1,12 +1,9 @@
 /**
- * Regenerates `public/og.png`, the link preview card social scrapers fetch for `/s/<token>`.
+ * Regenerates the social preview and maskable app icon.
  *
  *   node scripts/build-og.mjs
  *
- * Renders the card below in headless Chrome at 1200x630 with the same vendored faces the
- * sheet is typeset in, so the preview looks like the product rather than a stock banner.
- * Chrome is a developer-machine dependency of this script only; the checked-in PNG is what
- * ships.
+ * Chrome is a developer-machine dependency of this script only; the checked-in PNGs ship.
  */
 import { execFileSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
@@ -17,7 +14,8 @@ import { fileURLToPath } from 'node:url'
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const FONTS = join(ROOT, 'src', 'assets', 'fonts')
 const BRAND = join(ROOT, 'src', 'assets', 'brand')
-const OUT = join(ROOT, 'public', 'og.png')
+const OG_OUT = join(ROOT, 'public', 'og.png')
+const MASKABLE_OUT = join(ROOT, 'public', 'icon-maskable-512.png')
 
 const CHROME = ['google-chrome-stable', 'google-chrome', 'chromium', 'chrome']
 
@@ -50,7 +48,7 @@ body::before{content:'';position:absolute;inset:auto auto -320px -220px;width:76
 .copy{flex:1;padding:84px 0 84px 84px;display:flex;flex-direction:column;justify-content:center;gap:28px;position:relative}
 .mark{display:flex;align-items:center;gap:14px;font-size:30px;font-weight:700;letter-spacing:-.02em;color:#fff}
 .mark img{width:44px;height:44px}
-h1{font-family:'Fraunces',Georgia,serif;font-weight:700;font-size:82px;line-height:1.02;letter-spacing:-.02em;color:#fff}
+h1{font-family:'Fraunces',Georgia,serif;font-weight:700;font-size:72px;line-height:1.02;letter-spacing:-.025em;color:#fff;white-space:nowrap}
 p{font-size:28px;line-height:1.45;color:#a1a1a1;max-width:20ch}
 .rule{width:96px;height:6px;border-radius:3px;background:linear-gradient(90deg,#ff7a1a,#ff2d7a)}
 .stage{width:470px;position:relative}
@@ -65,9 +63,9 @@ p{font-size:28px;line-height:1.45;color:#a1a1a1;max-width:20ch}
 <body>
   <div class="copy">
     <div class="mark"><img src="${brandImage('mark.png')}" alt="">Papertrail</div>
-    <h1>A shared résumé</h1>
+    <h1>Build a résumé<br>worth reading.</h1>
     <div class="rule"></div>
-    <p>Typeset in the browser. Exported as a real PDF.</p>
+    <p>Local-first editing. Precise PDF export.</p>
   </div>
   <div class="stage">
     <div class="sheet">
@@ -79,6 +77,18 @@ p{font-size:28px;line-height:1.45;color:#a1a1a1;max-width:20ch}
     </div>
   </div>
 </body></html>`
+}
+
+function maskableIcon() {
+  return `<!doctype html>
+<html><head><meta charset="utf-8"><style>
+*{margin:0;box-sizing:border-box}
+body{width:512px;height:512px;display:grid;place-items:center;overflow:hidden;background:#100613;position:relative}
+body::before{content:'';position:absolute;inset:-25%;background:
+  radial-gradient(circle at 14% 18%,rgba(255,126,24,.36),transparent 36%),
+  radial-gradient(circle at 88% 82%,rgba(255,31,148,.38),transparent 38%)}
+img{width:300px;height:300px;object-fit:contain;position:relative;filter:drop-shadow(0 20px 38px rgba(0,0,0,.38))}
+</style></head><body><img src="${brandImage('mark.png')}" alt=""></body></html>`
 }
 
 function chrome() {
@@ -93,26 +103,33 @@ function chrome() {
   throw new Error(`No Chrome found. Tried: ${CHROME.join(', ')}`)
 }
 
-const work = mkdtempSync(join(tmpdir(), 'papertrail-og-'))
-try {
-  const page = join(work, 'card.html')
-  writeFileSync(page, card())
-  mkdirSync(dirname(OUT), { recursive: true })
+function screenshot(binary, work, html, output, width, height) {
+  const page = join(work, `${width}x${height}-${output.split('/').at(-1)}.html`)
+  writeFileSync(page, html)
+  mkdirSync(dirname(output), { recursive: true })
   execFileSync(
-    chrome(),
+    binary,
     [
       '--headless',
       '--disable-gpu',
       '--hide-scrollbars',
       '--force-device-scale-factor=1',
-      '--window-size=1200,630',
-      `--user-data-dir=${join(work, 'profile')}`,
-      `--screenshot=${OUT}`,
+      `--window-size=${width},${height}`,
+      `--user-data-dir=${join(work, `profile-${width}x${height}`)}`,
+      `--screenshot=${output}`,
       `file://${page}`,
     ],
     { stdio: 'ignore' },
   )
-  console.log(`wrote ${OUT}`)
+}
+
+const work = mkdtempSync(join(tmpdir(), 'papertrail-og-'))
+try {
+  const binary = chrome()
+  screenshot(binary, work, card(), OG_OUT, 1200, 630)
+  screenshot(binary, work, maskableIcon(), MASKABLE_OUT, 512, 512)
+  console.log(`wrote ${OG_OUT}`)
+  console.log(`wrote ${MASKABLE_OUT}`)
 } finally {
   rmSync(work, { recursive: true, force: true })
 }

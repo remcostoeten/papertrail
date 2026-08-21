@@ -150,6 +150,22 @@ describe('reading a hand-written pdf', () => {
   it('explains an image-only PDF rather than importing nothing', async () => {
     await expect(readPdfText(tinyPdf('0 0 0 rg 10 10 100 100 re f\n'))).rejects.toThrow(/scan/i)
   })
+
+  // Nothing in a single-face PDF is bold, so no line reads as an entry title. The wording
+  // has to survive that anyway.
+  it('keeps a section’s wording when no entry title stands out', async () => {
+    const content =
+      line(72, 720, 18, 'Marie Curie') +
+      line(72, 690, 13, 'EXPERIENCE') +
+      line(72, 670, 10, 'Professor of Physics 1906 - 1934') +
+      line(80, 654, 10, '\\267 Isolated polonium and radium.')
+    const result = await importPdf(tinyPdf(content))
+
+    const flat = JSON.stringify(result.resume)
+    expect(flat).toContain('Isolated polonium and radium')
+    expect(flat).toContain('Professor of Physics')
+    expect(result.warnings.join(' ')).not.toMatch(/dropped/i)
+  })
 })
 
 describe('round-tripping our own export', () => {
@@ -170,6 +186,19 @@ describe('round-tripping our own export', () => {
       section => section.title.toLowerCase() === 'experience',
     )
     expect(experience && hasEntries(experience) && experience.entries.length).toBeGreaterThan(0)
+  })
+
+  it('exports a formatted one-line field as its words, with the markup resolved to faces', async () => {
+    const resume = fixture({ template: 'classic', font: 'serif', size: 'm' })
+    resume.personal.name = 'Sam <i>de Vries</i>'
+    const experience = resume.sections.find(section => section.type === 'experience')
+    const entry = experience && hasEntries(experience) ? experience.entries[0] : undefined
+    if (entry && 'role' in entry) entry.role = 'Staff <u>Engineer</u>'
+    const { blocks } = await readPdfText(bytesOf(resume))
+    const texts = blocks.map(block => block.text)
+    expect(texts).toContain('Sam de Vries')
+    expect(texts.some(text => text.startsWith('Staff Engineer'))).toBe(true)
+    expect(texts.join(' ')).not.toMatch(/<\/?[iu]>/)
   })
 
   it('reads a two-column template one column at a time', async () => {

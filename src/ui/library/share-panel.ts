@@ -1,4 +1,5 @@
 import { byId, el } from '@/ui/dom/el'
+import { enterTransient } from '@/ui/dom/motion'
 import { IC, iconBtn } from '@/ui/dom/icons'
 import { isSignedIn } from '@/storage/account-sync'
 import {
@@ -14,6 +15,7 @@ import type { Share, Uid } from '@/core/types'
 let shares: Share[] = []
 let busyDraftId: Uid | null = null
 let revokingToken: string | null = null
+let enteringDraftId: Uid | null = null
 function ignore(): void {}
 
 let redraw: () => void = ignore
@@ -135,8 +137,10 @@ export function shareAction(draftId: Uid): HTMLElement | null {
     () =>
       void run(draftId, async () => {
         const created = await createShare(draftId)
-        if (created) replaceShare(created)
-        else failed('That link could not be made. Check your connection and try again.')
+        if (created) {
+          enteringDraftId = draftId
+          replaceShare(created)
+        } else failed('That link could not be made. Check your connection and try again.')
       }),
     { disabled: busy },
   )
@@ -148,6 +152,10 @@ export function sharePanel(draftId: Uid, draftUpdated: number): HTMLElement | nu
   const busy = busyDraftId === draftId
 
   const panel = linkRow(share)
+  if (enteringDraftId === draftId) {
+    enteringDraftId = null
+    enterTransient(panel)
+  }
   panel.appendChild(noteField(share, draftId))
   const update = el('button', {
     class: 'btn small',

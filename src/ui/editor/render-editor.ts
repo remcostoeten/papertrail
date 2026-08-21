@@ -140,7 +140,7 @@ function personalCard(state: Resume): HTMLDivElement {
     })
     valueInput.value = item.value
 
-    const row = el('div', { class: 'contact-row' })
+    const row = el('div', { class: 'contact-row', 'data-motion-id': item.id })
     row.appendChild(labelInput)
     row.appendChild(valueInput)
     row.appendChild(
@@ -290,7 +290,10 @@ function entryEditor(
     }
   }
 
-  const node = el('div', { class: `entry${entry.hidden ? ' hidden-entry' : ''}` })
+  const node = el('div', {
+    class: `entry${entry.hidden ? ' hidden-entry' : ''}`,
+    'data-motion-id': entry.id,
+  })
   dropTarget(node, 'entry', section.id, index, section.entries)
 
   const children = [
@@ -320,7 +323,7 @@ function languageEditor(
   entry: LanguageEntry,
   index: number,
 ): HTMLDivElement {
-  const node = el('div', { class: 'entry' })
+  const node = el('div', { class: 'entry', 'data-motion-id': entry.id })
   dropTarget(node, 'entry', section.id, index, section.entries)
 
   const children = [
@@ -393,7 +396,7 @@ function cellOptions(list: boolean, index: number): { placeholder?: string; hint
 }
 
 function matrixEditor(section: MatrixSection, row: MatrixRow, index: number): HTMLDivElement {
-  const node = el('div', { class: 'entry' })
+  const node = el('div', { class: 'entry', 'data-motion-id': row.id })
   dropTarget(node, 'entry', section.id, index, section.rows)
 
   node.appendChild(entryToolbar(section, section.rows, row, index, node, false))
@@ -633,6 +636,7 @@ function sectionCard(state: Resume, section: Section, index: number): HTMLDivEle
   const card = el('div', {
     class: `card${section.visible ? '' : ' hidden-section'}${folded ? ' collapsed' : ''}`,
     'data-nav-id': section.id,
+    'data-motion-section-id': section.id,
   })
 
   const titleInput = el('input', {

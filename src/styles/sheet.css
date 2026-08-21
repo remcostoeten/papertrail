@@ -162,6 +162,15 @@
   object-fit: cover;
   border-radius: 0.4em;
 }
+.sheet-live .r-photo {
+  cursor: pointer;
+  transition: box-shadow 0.12s ease;
+}
+@media (hover: hover) {
+  .sheet-live .r-photo:hover {
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--r-accent, #0e7569) 35%, transparent);
+  }
+}
 .r-section {
   margin-top: calc(var(--sp, 1) * var(--r-section-gap, 1.6) * 1em);
 }
@@ -352,22 +361,28 @@
   color: var(--ink-soft);
 }
 .r-edit {
+  --r-edit-ring: color-mix(in srgb, var(--r-accent, #0e7569) 55%, transparent);
   cursor: text;
-  border-radius: 3px;
-  transition:
-    background-color 0.12s ease,
-    box-shadow 0.12s ease;
+  border-radius: 2px;
+  transition: box-shadow 0.12s ease;
+}
+.r-edit:focus-visible {
+  outline: none;
+  box-shadow:
+    0 0 0 3px #fff,
+    0 0 0 4px var(--r-edit-ring);
 }
 @media (hover: hover) {
   .r-edit:hover {
-    background: color-mix(in srgb, var(--r-accent, #0e7569) 10%, transparent);
-    box-shadow: 0 0 0 2px color-mix(in srgb, var(--r-accent, #0e7569) 10%, transparent);
+    box-shadow:
+      0 0 0 3px #fff,
+      0 0 0 4px color-mix(in srgb, var(--r-accent, #0e7569) 25%, transparent);
   }
 }
 .r-edit.is-editing,
 .r-edit.is-editing:hover {
-  background: color-mix(in srgb, var(--r-accent, #0e7569) 7%, #fff);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--r-accent, #0e7569) 7%, #fff);
-  outline: 1.5px solid color-mix(in srgb, var(--r-accent, #0e7569) 35%, transparent);
-  outline-offset: 2px;
+  outline: none;
+  box-shadow:
+    0 0 0 3px #fff,
+    0 0 0 4px var(--r-edit-ring);
 }

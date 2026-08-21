@@ -75,11 +75,32 @@ type LibraryDraft = {
   baseId?: string
   target?: string
   jobText?: string
+  revisions?: Revision[]
+  application?: Application
+}
+
+type ApplicationStage = 'preparing' | 'applied' | 'interview' | 'offer' | 'rejected' | 'withdrawn'
+
+type Application = {
+  company: string
+  role: string
+  url: string
+  stage: ApplicationStage
+  appliedAt: string
+  notes: string
+}
+
+type Revision = {
+  id: string
+  at: number
+  data: unknown
+  label?: string
 }
 
 type Tombstone = {
   id: string
   at: number
+  draft?: LibraryDraft
 }
 
 type Library = {
@@ -107,6 +128,7 @@ type UserRow = {
 }
 
 type DraftRow = {
+  application: string | null
   data: string
   deleted_at: number | null
   id: string
@@ -115,6 +137,8 @@ type DraftRow = {
   base_id: string | null
   target: string | null
   job_text: string | null
+  revisions: string | null
+  deleted_draft: string | null
 }
 
 const knownProviders: Provider[] = ['google', 'github']
@@ -259,6 +283,54 @@ function isSameOrigin(request: Request, env: Env): boolean {
   return !origin || origin === env.APP_ORIGIN
 }
 
+function isRevisions(value: unknown): value is Revision[] {
+  if (value === undefined) return true
+  if (!Array.isArray(value) || value.length > 30) return false
+  return value.every(revision => {
+    const entry = revision as Revision
+    return (
+      typeof entry?.id === 'string' &&
+      typeof entry.at === 'number' &&
+      Number.isFinite(entry.at) &&
+      entry.data !== null &&
+      typeof entry.data === 'object' &&
+      (entry.label === undefined || typeof entry.label === 'string')
+    )
+  })
+}
+
+function isApplication(value: unknown): value is Application | undefined {
+  if (value === undefined) return true
+  const application = value as Application
+  return (
+    typeof application?.company === 'string' &&
+    typeof application.role === 'string' &&
+    typeof application.url === 'string' &&
+    ['preparing', 'applied', 'interview', 'offer', 'rejected', 'withdrawn'].includes(
+      application.stage,
+    ) &&
+    typeof application.appliedAt === 'string' &&
+    typeof application.notes === 'string'
+  )
+}
+
+function isLibraryDraft(value: unknown): value is LibraryDraft {
+  const draft = value as LibraryDraft
+  return (
+    typeof draft?.id === 'string' &&
+    typeof draft.name === 'string' &&
+    typeof draft.updated === 'number' &&
+    Number.isFinite(draft.updated) &&
+    draft.data !== null &&
+    typeof draft.data === 'object' &&
+    (draft.baseId === undefined || typeof draft.baseId === 'string') &&
+    (draft.target === undefined || typeof draft.target === 'string') &&
+    (draft.jobText === undefined || typeof draft.jobText === 'string') &&
+    isApplication(draft.application) &&
+    isRevisions(draft.revisions)
+  )
+}
+
 function isTombstones(value: unknown): value is Tombstone[] {
   if (value === undefined) return true
   if (!Array.isArray(value)) return false
@@ -267,7 +339,8 @@ function isTombstones(value: unknown): value is Tombstone[] {
     return (
       typeof tombstone?.id === 'string' &&
       typeof tombstone.at === 'number' &&
-      Number.isFinite(tombstone.at)
+      Number.isFinite(tombstone.at) &&
+      (tombstone.draft === undefined || isLibraryDraft(tombstone.draft))
     )
   })
 }
@@ -277,19 +350,7 @@ function isLibrary(value: unknown): value is Library {
   const library = value as Library
   if (typeof library.currentId !== 'string' || !Array.isArray(library.drafts)) return false
   if (!isTombstones(library.deleted)) return false
-  return library.drafts.every(draft => {
-    return (
-      typeof draft.id === 'string' &&
-      typeof draft.name === 'string' &&
-      typeof draft.updated === 'number' &&
-      Number.isFinite(draft.updated) &&
-      draft.data !== null &&
-      typeof draft.data === 'object' &&
-      (draft.baseId === undefined || typeof draft.baseId === 'string') &&
-      (draft.target === undefined || typeof draft.target === 'string') &&
-      (draft.jobText === undefined || typeof draft.jobText === 'string')
-    )
-  })
+  return library.drafts.every(isLibraryDraft)
 }
 
 function libraryFromPayload(value: unknown): Library | null {
@@ -301,7 +362,9 @@ function libraryFromPayload(value: unknown): Library | null {
 async function readLibrary(userId: string, env: Env): Promise<Library> {
   const [draftResult, state] = await env.DB.batch([
     env.DB.prepare(
-      'SELECT id, name, updated_at, data, deleted_at, base_id, target, job_text FROM drafts WHERE user_id = ?',
+      `SELECT id, name, updated_at, data, deleted_at, base_id, target, job_text,
+              revisions, application, deleted_draft
+         FROM drafts WHERE user_id = ?`,
     ).bind(userId),
     env.DB.prepare('SELECT current_draft_id FROM library_state WHERE user_id = ?').bind(userId),
   ])
@@ -318,10 +381,16 @@ async function readLibrary(userId: string, env: Env): Promise<Library> {
       baseId: row.base_id ?? undefined,
       target: row.target ?? undefined,
       jobText: row.job_text ?? undefined,
+      revisions: row.revisions ? (JSON.parse(row.revisions) as Revision[]) : undefined,
+      application: row.application ? (JSON.parse(row.application) as Application) : undefined,
     })),
     deleted: rows
       .filter(row => row.deleted_at !== null)
-      .map(row => ({ id: row.id, at: row.deleted_at as number })),
+      .map(row => ({
+        id: row.id,
+        at: row.deleted_at as number,
+        draft: row.deleted_draft ? (JSON.parse(row.deleted_draft) as LibraryDraft) : undefined,
+      })),
   }
 }
 
@@ -331,20 +400,24 @@ async function readLibrary(userId: string, env: Env): Promise<Library> {
  */
 async function saveLibrary(userId: string, library: Library, env: Env): Promise<void> {
   const now = Date.now()
-  const graves = new Map<string, number>()
+  const graves = new Map<string, Tombstone>()
   ;(library.deleted ?? []).forEach(stone => {
     const seen = graves.get(stone.id)
-    if (seen === undefined || stone.at > seen) graves.set(stone.id, stone.at)
+    if (!seen || stone.at > seen.at || (stone.at === seen.at && stone.draft && !seen.draft)) {
+      graves.set(stone.id, stone)
+    }
   })
 
   const statements: D1PreparedStatement[] = []
   library.drafts.forEach(draft => {
     const buried = graves.get(draft.id)
-    if (buried !== undefined && buried >= draft.updated) return
+    if (buried && buried.at >= draft.updated) return
     statements.push(
       env.DB.prepare(
-        `INSERT INTO drafts (user_id, id, name, updated_at, data, deleted_at, base_id, target, job_text)
-           VALUES (?, ?, ?, ?, ?, NULL, ?, ?, ?)
+        `INSERT INTO drafts (
+           user_id, id, name, updated_at, data, deleted_at, base_id, target, job_text,
+           revisions, application, deleted_draft
+         ) VALUES (?, ?, ?, ?, ?, NULL, ?, ?, ?, ?, ?, NULL)
            ON CONFLICT(user_id, id) DO UPDATE SET
              name = excluded.name,
              updated_at = excluded.updated_at,
@@ -352,7 +425,10 @@ async function saveLibrary(userId: string, library: Library, env: Env): Promise<
              deleted_at = NULL,
              base_id = excluded.base_id,
              target = excluded.target,
-             job_text = excluded.job_text
+             job_text = excluded.job_text,
+             revisions = excluded.revisions,
+             application = excluded.application,
+             deleted_draft = NULL
            WHERE excluded.updated_at >= drafts.updated_at`,
       ).bind(
         userId,
@@ -363,23 +439,26 @@ async function saveLibrary(userId: string, library: Library, env: Env): Promise<
         draft.baseId ?? null,
         draft.target ?? null,
         draft.jobText ?? null,
+        draft.revisions ? JSON.stringify(draft.revisions) : null,
+        draft.application ? JSON.stringify(draft.application) : null,
       ),
     )
   })
 
-  graves.forEach((at, id) => {
-    if (now - at >= tombstoneLifetime) return
+  graves.forEach((stone, id) => {
+    if (now - stone.at >= tombstoneLifetime) return
     statements.push(
       env.DB.prepare(
-        `INSERT INTO drafts (user_id, id, name, updated_at, data, deleted_at)
-           VALUES (?, ?, '', ?, '{}', ?)
+        `INSERT INTO drafts (user_id, id, name, updated_at, data, deleted_at, deleted_draft)
+           VALUES (?, ?, '', ?, '{}', ?, ?)
            ON CONFLICT(user_id, id) DO UPDATE SET
              name = '',
              data = '{}',
              updated_at = excluded.updated_at,
-             deleted_at = excluded.deleted_at
+             deleted_at = excluded.deleted_at,
+             deleted_draft = excluded.deleted_draft
            WHERE excluded.deleted_at >= drafts.updated_at`,
-      ).bind(userId, id, at, at),
+      ).bind(userId, id, stone.at, stone.at, stone.draft ? JSON.stringify(stone.draft) : null),
     )
   })
 

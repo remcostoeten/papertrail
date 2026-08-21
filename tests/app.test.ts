@@ -1,43 +1,22 @@
 // @vitest-environment jsdom
-import { readFileSync } from 'node:fs'
-import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { bootApp } from './helpers/app'
 
-/**
- * Boots the real UI against the real index.html body, so a broken selector or a
- * render-time exception fails here rather than in the browser.
- */
-function mountDocument(): void {
-  const html = readFileSync(join(process.cwd(), 'index.html'), 'utf8')
-  const body = /<body>([\s\S]*)<\/body>/.exec(html)?.[1] ?? ''
-  document.body.innerHTML = body
-}
-
-/** Fresh module graph plus the real markup, so each test starts from a clean boot. */
 async function boot() {
-  vi.resetModules()
-  mountDocument()
+  return bootApp(async ({ app }) => {
+    const drawer = await import('@/ui/drawer/render-drawer-state')
+    const chrome = await import('@/app/chrome')
+    const inlineEdit = await import('@/ui/preview/inline-edit')
+    const tailor = await import('@/ui/tailor/render-tailor')
+    const history = await import('@/core/history')
 
-  const refresh = await import('@/app/refresh')
-  const render = await import('@/app/render')
-  const app = await import('@/app/store')
-  const drawer = await import('@/ui/drawer/render-drawer-state')
-  const chrome = await import('@/app/chrome')
-  const inlineEdit = await import('@/ui/preview/inline-edit')
-  const history = await import('@/core/history')
+    chrome.wireChrome()
+    drawer.wireDrawerControls()
+    inlineEdit.wireInlineEdit()
+    history.primeHistory(app.getState())
 
-  refresh.setRefreshers({
-    all: render.renderAll,
-    preview: render.renderPreviewOnly,
-    editor: render.renderEditorOnly,
+    return { drawer, chrome, history, inlineEdit, tailor }
   })
-  chrome.wireChrome()
-  drawer.wireDrawerControls()
-  inlineEdit.wireInlineEdit()
-  render.renderAll()
-  history.primeHistory(app.getState())
-
-  return { app, render, drawer, chrome, refresh, history, inlineEdit }
 }
 
 beforeEach(() => {
@@ -73,6 +52,63 @@ describe('the editor boots', () => {
     const addCard = cards[cards.length - 1]
     expect(addCard?.querySelector('.card-title-static')?.textContent).toBe('Add a section')
     expect(addCard?.querySelectorAll('.add-section-row button').length).toBe(SECTION_PRESETS.length)
+  })
+})
+
+describe('resume compatibility', () => {
+  it('describes its limits and reads back the exported PDF on demand', async () => {
+    const { tailor } = await boot()
+    tailor.openTailorDrawer()
+
+    expect(document.querySelector('.tailor-structure > label')?.textContent).toBe('Compatibility')
+    expect(document.querySelector('.tailor-section-note')?.textContent).toContain(
+      'cannot predict a hiring decision',
+    )
+    expect(document.querySelector('.tailor-parsed summary')?.textContent).toBe('PDF text read-back')
+    expect(document.querySelector('.tailor-parsed pre')?.textContent).toContain('Open this section')
+  })
+
+  it('takes a finding to the relevant editor card', async () => {
+    const { app, tailor } = await boot()
+    HTMLElement.prototype.scrollIntoView = vi.fn()
+    app.getState().personal.name = ''
+    tailor.openTailorDrawer()
+
+    const action = [...document.querySelectorAll<HTMLButtonElement>('.tailor-finding-action')].find(
+      button => button.textContent === 'Edit details',
+    )
+    action?.click()
+
+    expect(document.getElementById('tailorDrawer')?.classList.contains('open')).toBe(false)
+    expect(document.activeElement).toBe(
+      document.querySelector('[data-nav-id="personal"] input, [data-nav-id="personal"] textarea'),
+    )
+  })
+})
+
+describe('application details', () => {
+  it('updates the stage and records the application date', async () => {
+    const { app, tailor } = await boot()
+    app.draft().application = {
+      company: 'Acme',
+      role: 'Senior Frontend Engineer',
+      url: '',
+      stage: 'preparing',
+      appliedAt: '',
+      notes: '',
+    }
+    tailor.openTailorDrawer()
+
+    const stage = document.querySelector<HTMLSelectElement>('[aria-label="Application stage"]')
+    if (!stage) throw new Error('missing application stage')
+    stage.value = 'applied'
+    stage.dispatchEvent(new Event('change'))
+
+    expect(app.draft().application?.stage).toBe('applied')
+    expect(app.draft().application?.appliedAt).toMatch(/^\d{4}-\d{2}-\d{2}$/)
+    expect(document.querySelector<HTMLInputElement>('[aria-label="Applied date"]')?.value).toBe(
+      app.draft().application?.appliedAt,
+    )
   })
 })
 
@@ -168,6 +204,20 @@ describe('undo and redo', () => {
     buttons.find(b => b.textContent === '+ Awards')?.click()
     expect(document.querySelector<HTMLButtonElement>('#undoBtn')?.disabled).toBe(false)
   })
+
+  it('undoes an active inline edit with Ctrl+Z', async () => {
+    const { app } = await boot()
+    const name = document.querySelector<HTMLElement>('.r-name')
+    if (!name) throw new Error('missing name on the sheet')
+    const previous = app.getState().personal.name
+
+    name.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }))
+    name.textContent = 'Nina Kowalski'
+    name.dispatchEvent(new KeyboardEvent('keydown', { key: 'z', ctrlKey: true, bubbles: true }))
+
+    expect(app.getState().personal.name).toBe(previous)
+    expect(document.querySelector('.r-name')?.textContent).toBe(previous)
+  })
 })
 
 describe('appearance controls', () => {
@@ -204,15 +254,15 @@ describe('inline editing on the preview', () => {
     node.dispatchEvent(new FocusEvent('focusout', { bubbles: true }))
   }
 
-  function press(node: HTMLElement, key: string): void {
-    node.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }))
+  function press(node: HTMLElement, key: string, shiftKey = false): void {
+    node.dispatchEvent(new KeyboardEvent('keydown', { key, shiftKey, bubbles: true }))
   }
 
   it('marks the values on the sheet as editable', async () => {
     await boot()
     const name = document.querySelector<HTMLElement>('.r-name')
     expect(name?.classList.contains('r-edit')).toBe(true)
-    expect(name?.getAttribute('title')).toBe('Double-click to edit your name')
+    expect(name?.getAttribute('title')).toBe('Double-click, press Enter, or type to edit your name')
   })
 
   it('opens a value for editing on double-click only', async () => {
@@ -223,6 +273,24 @@ describe('inline editing on the preview', () => {
     name?.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }))
     expect(name?.getAttribute('contenteditable')).toBe('true')
     expect(name?.classList.contains('is-editing')).toBe(true)
+  })
+
+  it('opens a focused value for editing with Enter or typing', async () => {
+    await boot()
+    const name = document.querySelector<HTMLElement>('.r-name')
+    const title = document.querySelector<HTMLElement>('.r-title')
+    if (!name || !title) throw new Error('missing personal fields on the sheet')
+
+    expect(name.tabIndex).toBe(0)
+    name.focus()
+    press(name, 'Enter')
+    expect(name.getAttribute('contenteditable')).toBe('true')
+
+    press(name, 'Escape')
+    title.focus()
+    press(title, 'D')
+    expect(title.getAttribute('contenteditable')).toBe('true')
+    expect(title.textContent).toBe('D')
   })
 
   it('writes the typed name back into the resume and the editor panel', async () => {
@@ -299,6 +367,28 @@ describe('inline editing on the preview', () => {
     expect(before).not.toBe('Design Engineer')
   })
 
+  it('moves an inline edit between preview fields with Tab and Shift+Tab', async () => {
+    const { app } = await boot()
+    const name = document.querySelector<HTMLElement>('.r-name')
+    const title = document.querySelector<HTMLElement>('.r-title')
+    if (!name || !title) throw new Error('missing personal fields on the sheet')
+
+    name.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }))
+    name.textContent = 'Nina Kowalski'
+    press(name, 'Tab')
+
+    expect(app.getState().personal.name).toBe('Nina Kowalski')
+    expect(name.getAttribute('contenteditable')).toBeNull()
+    expect(title.getAttribute('contenteditable')).toBe('true')
+    expect(document.activeElement).toBe(title)
+
+    press(title, 'Tab', true)
+
+    expect(title.getAttribute('contenteditable')).toBeNull()
+    expect(name.getAttribute('contenteditable')).toBe('true')
+    expect(document.activeElement).toBe(name)
+  })
+
   it('floats a format bar over a selection in a rich value and keeps the edit open while it is used', async () => {
     const { app } = await boot()
     const summary = document.querySelector<HTMLElement>('.r-summary')
@@ -325,6 +415,16 @@ describe('inline editing on the preview', () => {
     bold?.click()
     expect(exec).toHaveBeenCalledWith('bold', false, undefined)
 
+    const link = bar?.querySelector<HTMLButtonElement>('[aria-label^="Link selected"]')
+    window.getSelection()?.removeAllRanges()
+    document.dispatchEvent(new Event('selectionchange'))
+    link?.click()
+    const linkInput = bar?.querySelector<HTMLInputElement>('[aria-label="Link URL"]')
+    expect(linkInput?.parentElement?.style.display).toBe('flex')
+    if (linkInput) linkInput.value = 'example.com'
+    bar?.querySelector<HTMLButtonElement>('.link-row .btn:not(.ghost)')?.click()
+    expect(exec).toHaveBeenLastCalledWith('createLink', false, 'https://example.com')
+
     summary.dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: bold }))
     expect(summary.getAttribute('contenteditable')).toBe('true')
 
@@ -333,6 +433,35 @@ describe('inline editing on the preview', () => {
     expect(bar?.hidden).toBe(true)
     const section = app.getState().sections[0]
     expect(section && 'text' in section && section.text).toMatch(/^<b>.*<\/b>$/)
+  })
+
+  it('offers the format bar on a one-line field and stores its inline markup', async () => {
+    const { app } = await boot()
+    const name = document.querySelector<HTMLElement>('.r-name')
+    if (!name) throw new Error('no name on the sheet')
+
+    name.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }))
+    const bar = document.querySelector<HTMLElement>('.format-bar')
+    Range.prototype.getBoundingClientRect = () => new DOMRect(100, 200, 80, 16)
+    const range = document.createRange()
+    range.selectNodeContents(name)
+    window.getSelection()?.removeAllRanges()
+    window.getSelection()?.addRange(range)
+    document.dispatchEvent(new Event('selectionchange'))
+    expect(bar?.hidden).toBe(false)
+
+    name.innerHTML = 'Nina <b>Kowalski</b><div>Jr.</div>'
+    name.dispatchEvent(new FocusEvent('focusout', { bubbles: true }))
+    expect(app.getState().personal.name).toBe('Nina <b>Kowalski</b> Jr.')
+    expect(name.getAttribute('contenteditable')).toBeNull()
+    expect(bar?.hidden).toBe(true)
+    expect(document.querySelector<HTMLElement>('.r-name')?.querySelector('b')?.textContent).toBe(
+      'Kowalski',
+    )
+
+    const again = document.querySelector<HTMLElement>('.r-name')
+    if (again) retype(again, 'Nina Kowalski')
+    expect(app.getState().personal.name).toBe('Nina Kowalski')
   })
 
   it('records an inline edit in the undo history', async () => {

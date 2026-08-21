@@ -94,6 +94,17 @@ describe('buildDocx', () => {
     expect(document).not.toContain('<Lovelace>')
   })
 
+  it('writes inline formatting in a one-line field as styled runs', async () => {
+    const resume = defaultResume()
+    resume.personal.title = 'Frontend <i>Developer</i> at <a href="https://nova.dev">Nova</a>'
+    const { document, rels } = await unpack(resume)
+    expect(document).toContain('<w:i/>')
+    expect(document).toContain('>Developer<')
+    expect(document).not.toContain('&lt;i&gt;')
+    expect(document).toContain('<w:hyperlink r:id=')
+    expect(rels).toContain('Target="https://nova.dev"')
+  })
+
   it('turns rich descriptions into runs, lists and hyperlinks', async () => {
     const { document, rels } = await unpack(withRichText(defaultResume()))
     expect(document).toContain('<w:numPr>')

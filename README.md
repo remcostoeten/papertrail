@@ -18,7 +18,7 @@ as subsetted fonts. No print dialog, no server, no runtime dependencies in the s
 | `pnpm build:worker` | Build the app and verify the Cloudflare Worker deployment     |
 | `pnpm build:single` | Everything inlined into one portable `dist-single/index.html` |
 | `pnpm build:fonts`  | Regenerate `src/assets/fonts/` from the upstream releases     |
-| `pnpm build:og`     | Regenerate `public/og.png`, the share-link preview card       |
+| `pnpm build:og`     | Regenerate the social card and maskable app icon              |
 | `pnpm preview`      | Serve the production build                                    |
 | `pnpm typecheck`    | `tsc --noEmit`                                                |
 | `pnpm lint`         | ESLint, zero warnings tolerated                               |
@@ -36,6 +36,20 @@ never discarded merely by signing in.
 Deleting a draft writes a tombstone rather than dropping the row, and the server never treats a
 draft's absence from an upload as a deletion. Without that, a device that still had the draft
 would re-upload it on its next sync and undo the delete.
+
+## History and recovery
+
+Papertrail keeps up to 30 persistent checkpoints per draft. The first edit after opening a draft
+captures its previous state, then automatic checkpoints are spaced five minutes apart; named
+checkpoints can be saved from **Drafts → History & recovery**. Restoring one first saves the current
+state as **Before restore**, so a restore can itself be undone later. When two devices edit the same
+draft, last-write-wins still decides the current copy, but the other device's copy is retained as a
+checkpoint instead of being discarded.
+
+Deleted drafts retain their content inside the existing 90-day sync tombstone and can be recovered
+from the same panel. **Download backup** writes the whole library — drafts, checkpoints, and trash —
+and restoring that file deliberately replaces the current library while writing newer timestamps
+and deletion records, so the restored state also wins on the next account sync.
 
 **Google and GitHub** both sign you in. An account is a row in `users`; each provider is a row in
 `identities` pointing at it, so the same person reaches the same library either way. A provider
@@ -102,7 +116,8 @@ card (`public/og.png`): the Worker rewrites the page's `<title>` and appends the
 Twitter tags per share. The image is deliberately generic — the page is unguessable and
 `noindex`, and rendering the actual resume into a preview image would put a fetchable picture of
 someone's CV behind the same token. Regenerate the card with `pnpm build:og` (headless Chrome,
-typeset in the same vendored faces as the sheet, with the mark from `src/assets/brand/`).
+typeset in the same vendored faces as the sheet, with the mark from `src/assets/brand/`). The same
+command refreshes the maskable PWA icon used by `public/site.webmanifest`.
 
 ## Tailoring
 
@@ -110,23 +125,32 @@ typeset in the same vendored faces as the sheet, with the mark from `src/assets/
 remembers where it came from (`Draft.baseId`) and what it targets (`Draft.target`), then opens the
 **Tailor** drawer (the target icon in the app bar).
 
-Paste a job description there and it is matched against the resume's own text for a quick keyword
-check — coverage (`N of M keywords found`) plus present/missing chip lists. A missing keyword can
-be added straight to the first visible Skills section with one click. The matching is entirely
-local: `src/core/keywords.ts` extracts frequency-ranked single words and repeated two-word phrases
-(special characters inside a token, like `c++`, `c#`, `node.js`, survive tokenizing) and checks
-them word-boundary-aware against `resumeText()`, which walks every visible piece of the resume and
-skips hidden entries and invisible sections.
+Paste a job description there and it is matched against the resume's own text for a quick wording
+check — coverage plus separate lists of terms already present and worth reviewing. Common
+job-posting boilerplate is excluded, and missing terms are deliberately not inserted into the
+resume automatically. The matching is entirely local: `src/core/keywords.ts` extracts
+frequency-ranked single words and repeated two-word phrases (special characters inside a token,
+like `c++`, `c#`, `node.js`, survive tokenizing) and checks them word-boundary-aware against
+`resumeText()`, which walks every visible piece of the resume and skips hidden entries and
+invisible sections.
+
+The compatibility checklist flags common extraction problems without producing an ATS score or a
+hiring prediction. Its read-back is generated lazily from the exported PDF and passed through the
+same geometry-based PDF reader used by imports, so it reflects the file rather than reconstructing
+ideal text from the resume model. Findings link back to the relevant editor card or appearance
+control.
 
 When a variant has a base draft, the drawer also shows a **Compared with base** block — entries
 newly hidden in the variant, sections added/removed/hidden, and how many shared entries changed —
 computed by the DOM-free `src/core/variant-diff.ts`, matching sections and entries by id rather
 than position.
 
-A tailored draft is an ordinary draft otherwise: it syncs, shares and deletes like any other. The
-three tailoring fields on `Draft` are optional, so an older client or draft is unaffected, and the
-Worker stores them as their own columns on `drafts` (`worker/migrations/0004_tailoring.sql`) rather
-than folding them into the resume JSON blob.
+A tailored draft is an ordinary draft otherwise: it syncs, shares and deletes like any other. Its
+application record keeps the company, role, job URL, stage, applied date and notes beside the
+resume variant. The drafts drawer shows that context and can filter the library by application
+stage. Tailoring and application fields are optional, so an older client or draft is unaffected;
+the Worker stores them in dedicated columns on `drafts` (`worker/migrations/0004_tailoring.sql` and
+`worker/migrations/0006_applications.sql`) rather than folding them into the resume JSON blob.
 
 ## Layout
 
@@ -152,6 +176,8 @@ src/
     library/       drafts drawer
     drawer/        appearance drawer
   pdf/             the PDF writer
+  import/          .docx and .pdf readers, mapped onto a resume
+  interchange/     .docx and JSON Resume writers
   font/            TrueType parser, subsetter, WOFF reader
   shared/          uid, noop, HTML sanitizer, column rules
   storage/         DraftStore interface, localStorage, account sync, share API
@@ -211,6 +237,13 @@ tagged content, artifacted decoration, embedded fonts with `ToUnicode`, a docume
 output has not been through a formal conformance checker such as veraPDF. Treat the claim as
 the author's intent, and validate before relying on it in a compliance context.
 
+The **Plain (ATS)** template is the parser-first choice and the picker marks it as recommended.
+Beyond dropping colour it reads every headed table as a labelled list — one line per row, each
+value prefixed with its column header — leaves the photo off the page, and sets skills as running
+text, so a system that flattens the PDF to text still sees each row intact. Those choices are
+`Style` flags (`flattenTables`, `photo`, `typesetTags`) read by both the preview and the writer, and
+the ATS check stops flagging tables and photos on a template that already handles them.
+
 `tests/golden/` holds a reference PDF per template. `pnpm test` rebuilds each one and
 compares bytes, so any change to layout, metrics, or serialization has to be deliberate.
 After an intentional change, review the diff and re-record with `pnpm test:update-golden`.
@@ -221,6 +254,15 @@ Sections are drag-reorderable and each one can be duplicated, hidden, or pinned 
 column of the two-column template. Entries carry an optional link and can be hidden
 individually — useful for tailoring one draft per application without losing the material.
 Undo and redo cover the whole resume and coalesce rapid typing into single steps.
+
+The preview is a second editing surface: double-click any value on the sheet to edit it in place,
+`Tab` / `⇧ Tab` to move to the next one, `Enter` to commit, `Esc` to abandon. Selecting text floats
+a format bar with bold, italic, underline and link (`Ctrl`/`Cmd` + `K`) over it, and that works on
+every field — a role, a date, a skill, a heading, your name — not only on the summary and
+descriptions. One-line fields keep inline formatting only (no line breaks or lists), it is stored
+as the same sanitised HTML the descriptions use, and it reaches the PDF, the `.docx` and the ATS
+preview as real bold / italic / link runs. A value with no formatting left stays plain text. The
+sidebar's inputs show that markup literally; edit those fields on the sheet to keep the formatting.
 
 | Shortcut               | Does          |
 | ---------------------- | ------------- |
@@ -272,6 +314,26 @@ importer, which is what `tests/docx-export.test.ts` checks.
 Importing a `.docx` — **Import a Word file** in the same panel — reads the text, section structure
 and tables of any Word resume into a new draft.
 
+### PDF
+
+**Import a PDF** reads the text of an existing resume into a new draft. `src/import/pdf/` is a
+self-contained PDF reader with no runtime dependency: an object lexer, the `Flate`/`LZW`/`ASCII85`
+/`ASCIIHex`/`RunLength` filters with PNG and TIFF predictors, `ToUnicode` and `Differences`
+character maps, and a content-stream interpreter that records where every glyph was painted. The
+file is read by scanning for `N G obj` markers rather than by trusting its cross-reference table,
+because plenty of exporters write one that no longer survives a later edit.
+
+A PDF records glyph positions, not meaning, so everything above the wording is inferred from
+geometry: lines from shared baselines, spaces from horizontal gaps, columns from a vertical gutter
+(so a sidebar resume is read one column at a time rather than interleaved), bullets from their
+marker, headings from type size and weight, and wrapped lines are rejoined only when the line above
+ran to the column's right edge. Links come from the page's `/Link` annotations. Every PDF import
+says so in its notes — check the result.
+
+Encrypted PDFs are refused with an explanation rather than half-read, and a scan with no text layer
+is reported as such instead of importing an empty draft. The reader is loaded on demand, so it
+costs nothing until someone picks a file.
+
 ### JSON Resume
 
 The Drafts import/export panel reads and writes [JSON Resume](https://jsonresume.org/schema/)
@@ -284,14 +346,15 @@ same schema, and "Download .json" writes the plain Papertrail export envelope.
 
 ## Tests
 
-| File                     | Covers                                                                 |
-| ------------------------ | ---------------------------------------------------------------------- |
-| `tests/font.test.ts`     | The TrueType parser, subsetter and WOFF reader, plus the shipped faces |
-| `tests/sanitize.test.ts` | The rich-text sanitizer and URL scheme filter                          |
-| `tests/doc.test.ts`      | PDF object graph and page geometry                                     |
-| `tests/color.test.ts`    | Colour parsing and mixing                                              |
-| `tests/golden.test.ts`   | Byte comparison against a reference PDF per template                   |
-| `tests/app.test.ts`      | A real boot of the UI against `index.html` under jsdom                 |
+| File                       | Covers                                                                 |
+| -------------------------- | ---------------------------------------------------------------------- |
+| `tests/font.test.ts`       | The TrueType parser, subsetter and WOFF reader, plus the shipped faces |
+| `tests/sanitize.test.ts`   | The rich-text sanitizer and URL scheme filter                          |
+| `tests/doc.test.ts`        | PDF object graph and page geometry                                     |
+| `tests/color.test.ts`      | Colour parsing and mixing                                              |
+| `tests/golden.test.ts`     | Byte comparison against a reference PDF per template                   |
+| `tests/app.test.ts`        | A real boot of the UI against `index.html` under jsdom                 |
+| `tests/pdf-import.test.ts` | The PDF reader, including a round trip through our own PDF writer      |
 
 The font tests run against the checked-in `.woff` files rather than a fixture, so a bad
 `pnpm build:fonts` run fails here rather than silently shipping.

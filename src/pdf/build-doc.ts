@@ -1,7 +1,7 @@
 import { ACCENTS, SIZES, spacingScale } from '@/core/constants'
 import { styleOf } from '@/core/style'
 import type { PaintKey } from '@/core/style'
-import { safeHref } from '@/shared/sanitize'
+import { inlineText, safeHref } from '@/shared/sanitize'
 import { inSidebar } from '@/shared/columns'
 import { tableLayout } from '@/core/table'
 import type { TableCell, TableLine } from '@/core/table'
@@ -34,8 +34,8 @@ import type { FontSet } from './fonts'
 import { drawImageCover, roundRectPath } from './graphics'
 import { geometryOf } from './page'
 import type { PdfPhoto } from './photo'
-import { flowRich } from './rich'
-import { drawLine, flowLines, flowText, makeParts, wrapParts } from './text'
+import { flowRich, inlineRuns } from './rich'
+import { drawLine, flowLines, flowRuns, makeParts, wrapParts } from './text'
 import type { Align, Part, Run } from './text'
 
 const STANDARD_LABELS = new Set([
@@ -91,7 +91,7 @@ export function buildPdfDoc(state: Resume, photo: PdfPhoto | null, fonts: FontSe
   const nameColor = st.nameAccent ? accent : ink
   const linkColor = st.linkAccent ? accent : ink
   const photoPos = state.settings.photoPos ?? 'right'
-  const withPhoto = photo && st.layout !== 'sidebar'
+  const withPhoto = photo && st.photo && st.layout !== 'sidebar'
   const headAlign: Align = withPhoto && photoPos === 'center' ? 'center' : st.headAlign
 
   const geo = geometryOf(s)
@@ -135,8 +135,8 @@ export function buildPdfDoc(state: Resume, photo: PdfPhoto | null, fonts: FontSe
 
     if (stacked) {
       contacts.forEach(text => {
-        tagged(col, 'P', { actual: text }, () => {
-          const lines = wrapParts(doc, makeParts(doc, [{ text }], base), col.w)
+        tagged(col, 'P', { actual: inlineText(text) }, () => {
+          const lines = wrapParts(doc, makeParts(doc, inlineRuns(text), base), col.w)
           flowLines(doc, col, lines, lineHeight, base.size, 0, align)
         })
       })
@@ -181,11 +181,11 @@ export function buildPdfDoc(state: Resume, photo: PdfPhoto | null, fonts: FontSe
     }
 
     contacts.forEach(text => {
-      const parts = makeParts(doc, [{ text }], base)
+      const parts = makeParts(doc, inlineRuns(text), base)
       const width = totalWidth(parts)
       if (row.length && rowWidth + gap + width > col.w) flushRow()
       row.push({ parts, width })
-      rowText.push(text)
+      rowText.push(inlineText(text))
       rowWidth += (row.length > 1 ? gap : 0) + width
     })
     flushRow()
@@ -208,10 +208,10 @@ export function buildPdfDoc(state: Resume, photo: PdfPhoto | null, fonts: FontSe
   const displayName = p.name || 'Your Name'
   const headerTop = headerCol.y
 
-  tagged(headerCol, 'H1', { actual: displayName }, () => {
+  tagged(headerCol, 'H1', { actual: inlineText(displayName) }, () => {
     const nameLines = wrapParts(
       doc,
-      makeParts(doc, [{ text: displayName, bold: true }], nameBase),
+      makeParts(doc, inlineRuns(displayName, { bold: true }), nameBase),
       headerCol.w,
     )
     flowLines(doc, headerCol, nameLines, nameBase.size * 1.12, nameBase.size, 0, headAlign)
@@ -221,8 +221,8 @@ export function buildPdfDoc(state: Resume, photo: PdfPhoto | null, fonts: FontSe
     headerCol.y -= em * st.titleGap
     const titleBase = body(em * 1.05, st.titleMuted ? rgbOf('#444444') : ink)
     if (st.titleStrong) titleBase.fam = fams.head
-    tagged(headerCol, 'P', { actual: p.title }, () => {
-      const runs: Run[] = [{ text: p.title, bold: st.titleStrong }]
+    tagged(headerCol, 'P', { actual: inlineText(p.title) }, () => {
+      const runs = inlineRuns(p.title, { bold: st.titleStrong })
       const lines = wrapParts(doc, makeParts(doc, runs, titleBase), headerCol.w)
       flowLines(doc, headerCol, lines, titleBase.size * 1.3, titleBase.size, 0, headAlign)
     })
@@ -270,8 +270,11 @@ export function buildPdfDoc(state: Resume, photo: PdfPhoto | null, fonts: FontSe
     const size = em * st.headingScale
     const base = head(size, headingColor)
     base.tc = size * st.headingTracking
-    const text = (title || ' ').toUpperCase()
-    const parts = makeParts(doc, [{ text, bold: st.headingBold }], base)
+    const runs = inlineRuns(title || ' ', { bold: st.headingBold }).map(run => ({
+      ...run,
+      text: run.text.toUpperCase(),
+    }))
+    const parts = makeParts(doc, runs, base)
     const lines = wrapParts(doc, parts, col.w)
     const lineHeight = size * 1.35
     const ruleGap = size * st.ruleGap
@@ -279,7 +282,7 @@ export function buildPdfDoc(state: Resume, photo: PdfPhoto | null, fonts: FontSe
     const after = em * st.headingAfter
     ensure(doc, col, lineHeight * lines.length + (ruled ? ruleGap + ruleWeight : 0) + after)
 
-    tagged(col, level, { actual: title || '' }, () => {
+    tagged(col, level, { actual: inlineText(title || '') }, () => {
       flowLines(doc, col, lines, lineHeight, size, 0)
     })
 
@@ -319,7 +322,7 @@ export function buildPdfDoc(state: Resume, photo: PdfPhoto | null, fonts: FontSe
     }
 
     items.forEach(text => {
-      const parts = makeParts(doc, [{ text }], base)
+      const parts = makeParts(doc, inlineRuns(text), base)
       const width = totalWidth(parts)
       if (row.length && rowWidth + width + padX * 2 + gap > col.w) flushRow()
       row.push({ parts, width })
@@ -410,7 +413,7 @@ export function buildPdfDoc(state: Resume, photo: PdfPhoto | null, fonts: FontSe
   }
 
   function drawMatrix(col: Column, sec: MatrixSection): void {
-    const layout = tableLayout(sec)
+    const layout = tableLayout(sec, { flatten: st.flattenTables })
     if (!layout.lines.length) return
     const base = body(em * 0.92)
     const lineHeight = base.size * 1.4
@@ -419,8 +422,8 @@ export function buildPdfDoc(state: Resume, photo: PdfPhoto | null, fonts: FontSe
 
     function drawSubhead(line: TableLine): void {
       const text = line.cells[0]?.text ?? ''
-      tagged(col, 'P', { actual: text }, () => {
-        const lines = wrapParts(doc, makeParts(doc, [{ text, bold: true }], base), col.w)
+      tagged(col, 'P', { actual: inlineText(text) }, () => {
+        const lines = wrapParts(doc, makeParts(doc, inlineRuns(text, { bold: true }), base), col.w)
         flowLines(doc, col, lines, lineHeight, base.size, 0)
       })
     }
@@ -428,7 +431,7 @@ export function buildPdfDoc(state: Resume, photo: PdfPhoto | null, fonts: FontSe
     if (layout.mode === 'list') {
       const labels = layout.lines.map(line => {
         const text = line.subhead ? '' : (line.cells[0]?.text ?? '')
-        return text ? makeParts(doc, [{ text, bold: true }], base) : []
+        return text ? makeParts(doc, inlineRuns(text, { bold: true }), base) : []
       })
       const widest = labels.reduce((max, parts) => Math.max(max, totalWidth(parts)), 0)
       const labelW = widest ? Math.min(widest + gap, col.w * st.matrixLabelMax) : 0
@@ -443,8 +446,9 @@ export function buildPdfDoc(state: Resume, photo: PdfPhoto | null, fonts: FontSe
         const label = labels[i] ?? []
         const labelText = line.cells[0]?.text ?? ''
         const values = line.cells[1]?.text ?? ''
-        tagged(col, 'P', { actual: [labelText, values].filter(Boolean).join(': ') }, () => {
-          const lines = wrapParts(doc, makeParts(doc, [{ text: values }], base), valueW)
+        const spokenRow = [labelText, values].filter(Boolean).map(inlineText).join(': ')
+        tagged(col, 'P', { actual: spokenRow }, () => {
+          const lines = wrapParts(doc, makeParts(doc, inlineRuns(values), base), valueW)
           if (!lines.length) lines.push({ parts: [], width: 0 })
           lines.forEach((line2, li) => {
             ensure(doc, col, lineHeight)
@@ -481,7 +485,7 @@ export function buildPdfDoc(state: Resume, photo: PdfPhoto | null, fonts: FontSe
 
     function spoken(cells: TableCell[]): string {
       return cells
-        .map(cell => cell.text)
+        .map(cell => inlineText(cell.text))
         .filter(Boolean)
         .join(layout.count === 2 ? ': ' : ', ')
     }
@@ -490,7 +494,7 @@ export function buildPdfDoc(state: Resume, photo: PdfPhoto | null, fonts: FontSe
       const wrapped = cells.map((cell, i) =>
         wrapParts(
           doc,
-          makeParts(doc, [{ text: cell.text, bold: bold || cell.bold }], base),
+          makeParts(doc, inlineRuns(cell.text, { bold: bold || cell.bold }), base),
           widths[i] ?? col.w,
         ),
       )
@@ -553,14 +557,14 @@ export function buildPdfDoc(state: Resume, photo: PdfPhoto | null, fonts: FontSe
       const skills = splitList(sec.skills)
       if (!skills.length) return
       if (st.typesetTags) {
-        tagged(col, 'P', { actual: skills.join(', ') }, () => {
-          flowText(doc, col, skills.join(', '), body(em * 0.92))
+        tagged(col, 'P', { actual: inlineText(skills.join(', ')) }, () => {
+          flowRuns(doc, col, inlineRuns(skills.join(', ')), body(em * 0.92))
         })
         return
       }
       const list = openElem(doc, 'L', { listNumbering: 'None' })
       openElem(doc, 'LI')
-      const inner = openElem(doc, 'LBody', { actual: skills.join(', ') })
+      const inner = openElem(doc, 'LBody', { actual: inlineText(skills.join(', ')) })
       beginContent(doc, inner, col.page)
       drawChips(col, skills)
       endContent(doc)
@@ -573,8 +577,8 @@ export function buildPdfDoc(state: Resume, photo: PdfPhoto | null, fonts: FontSe
     if (sec.type === 'interests') {
       const bits = splitList(sec.skills)
       if (!bits.length) return
-      tagged(col, 'P', { actual: bits.join(', ') }, () => {
-        flowText(doc, col, bits.join(' · '), body(em * 0.92))
+      tagged(col, 'P', { actual: inlineText(bits.join(', ')) }, () => {
+        flowRuns(doc, col, inlineRuns(bits.join(' · ')), body(em * 0.92))
       })
       return
     }
@@ -616,15 +620,15 @@ export function buildPdfDoc(state: Resume, photo: PdfPhoto | null, fonts: FontSe
 
   function drawLanguage(col: Column, entry: LanguageEntry): void {
     const label = entry.lang + (entry.level ? ` — ${entry.level}` : '')
-    tagged(col, 'P', { actual: label }, () => {
+    tagged(col, 'P', { actual: inlineText(label) }, () => {
       if (st.typesetTags) {
-        flowText(doc, col, label, body(em * 0.92))
+        flowRuns(doc, col, inlineRuns(label), body(em * 0.92))
         return
       }
       drawSplitRow(
         col,
-        [{ text: entry.lang, bold: true }],
-        entry.level ? [{ text: entry.level }] : [],
+        inlineRuns(entry.lang, { bold: true }),
+        entry.level ? inlineRuns(entry.level) : [],
         body(em * 0.92),
         body(em * 0.83, faint),
       )
@@ -653,16 +657,19 @@ export function buildPdfDoc(state: Resume, photo: PdfPhoto | null, fonts: FontSe
     if (st.entryLayout !== 'role-first') {
       const primary = entry.org || role
       const secondary = entry.org ? role : ''
-      const spoken = [primary, entry.loc, secondary, dates].filter(Boolean).join(', ')
+      const spoken = [primary, entry.loc, secondary, dates]
+        .filter(Boolean)
+        .map(inlineText)
+        .join(', ')
 
       tagged(col, 'H3', { actual: spoken }, () => {
         if (st.entryLayout === 'compact') {
-          const left: Run[] = [{ text: primary, bold: true }]
-          if (entry.loc) left.push({ text: ` | ${entry.loc}`, color: muted })
+          const left: Run[] = inlineRuns(primary, { bold: true })
+          if (entry.loc) left.push(...inlineRuns(` | ${entry.loc}`, { color: muted }))
           drawSplitRow(
             col,
             left,
-            dates ? [{ text: dates, italic: true }] : [],
+            dates ? inlineRuns(dates, { italic: true }) : [],
             body(em),
             body(em * 0.95),
           )
@@ -671,7 +678,11 @@ export function buildPdfDoc(state: Resume, photo: PdfPhoto | null, fonts: FontSe
             flowLines(
               doc,
               col,
-              wrapParts(doc, makeParts(doc, [{ text: secondary, bold: true }], roleBase), col.w),
+              wrapParts(
+                doc,
+                makeParts(doc, inlineRuns(secondary, { bold: true }), roleBase),
+                col.w,
+              ),
               roleBase.size * 1.35,
               roleBase.size,
               0,
@@ -681,16 +692,16 @@ export function buildPdfDoc(state: Resume, photo: PdfPhoto | null, fonts: FontSe
         }
         drawSplitRow(
           col,
-          [{ text: primary, bold: true }],
-          entry.loc ? [{ text: entry.loc }] : [],
+          inlineRuns(primary, { bold: true }),
+          entry.loc ? inlineRuns(entry.loc) : [],
           body(em),
           body(em),
         )
         if (secondary || dates) {
           drawSplitRow(
             col,
-            secondary ? [{ text: secondary, italic: true }] : [],
-            dates ? [{ text: dates, italic: true }] : [],
+            secondary ? inlineRuns(secondary, { italic: true }) : [],
+            dates ? inlineRuns(dates, { italic: true }) : [],
             body(em * 0.9),
             body(em * 0.9),
           )
@@ -702,22 +713,22 @@ export function buildPdfDoc(state: Resume, photo: PdfPhoto | null, fonts: FontSe
       return
     }
 
-    tagged(col, 'H3', { actual: [role, dates].filter(Boolean).join(', ') }, () => {
+    tagged(col, 'H3', { actual: [role, dates].filter(Boolean).map(inlineText).join(', ') }, () => {
       drawSplitRow(
         col,
-        [{ text: role, bold: true }],
-        dates ? [{ text: dates }] : [],
+        inlineRuns(role, { bold: true }),
+        dates ? inlineRuns(dates) : [],
         body(em),
         body(em * 0.8, faint),
       )
     })
     if (sub) {
-      tagged(col, 'P', { actual: sub }, () => {
+      tagged(col, 'P', { actual: inlineText(sub) }, () => {
         const subBase = body(em * 0.92, muted)
         flowLines(
           doc,
           col,
-          wrapParts(doc, makeParts(doc, [{ text: sub, italic: true }], subBase), col.w),
+          wrapParts(doc, makeParts(doc, inlineRuns(sub, { italic: true }), subBase), col.w),
           subBase.size * 1.35,
           subBase.size,
           0,

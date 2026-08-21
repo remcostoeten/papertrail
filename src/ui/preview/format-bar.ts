@@ -26,6 +26,7 @@ let linkInput: HTMLInputElement | null = null
 let host: HTMLElement | null = null
 let hooks: FormatBarHooks | null = null
 let savedRange: Range | null = null
+let selectedRange: Range | null = null
 
 function selectionInHost(): Selection | null {
   const selection = window.getSelection()
@@ -74,13 +75,14 @@ function anchorOf(selection: Selection): Element | null {
 /** Links the selection, or unlinks when the caret already sits inside a link. */
 export function toggleLink(): void {
   const selection = selectionInHost()
-  if (!selection || !linkRow || !linkInput) return
-  if (anchorOf(selection)) {
+  if (!linkRow || !linkInput) return
+  if (selection && anchorOf(selection)) {
     run('unlink')
     return
   }
-  if (selection.isCollapsed) return
-  savedRange = selection.getRangeAt(0).cloneRange()
+  const range = selection && !selection.isCollapsed ? selection.getRangeAt(0) : selectedRange
+  if (!range) return
+  savedRange = range.cloneRange()
   linkInput.value = ''
   linkRow.style.display = 'flex'
   place()
@@ -159,6 +161,7 @@ function place(): void {
   if (!bar || !host) return
   const selection = selectionInHost()
   const linkOpen = linkRow?.style.display !== 'none'
+  if (selection && !selection.isCollapsed) selectedRange = selection.getRangeAt(0).cloneRange()
   if (!selection || (selection.isCollapsed && !linkOpen && !anchorOf(selection))) {
     bar.hidden = true
     return
@@ -194,6 +197,7 @@ export function showFormatBar(node: HTMLElement, next: FormatBarHooks): void {
   bar ??= build()
   host = node
   hooks = next
+  selectedRange = null
   closeLinkRow()
   document.addEventListener('selectionchange', onSelectionChange)
   window.addEventListener('scroll', place, true)
@@ -206,6 +210,7 @@ export function hideFormatBar(): void {
   window.removeEventListener('scroll', place, true)
   window.removeEventListener('resize', place)
   closeLinkRow()
+  selectedRange = null
   if (bar) bar.hidden = true
   host = null
   hooks = null

@@ -2,6 +2,7 @@ import { byId } from '@/ui/dom/el'
 import { draft, getState } from '@/app/store'
 import { fileNameFor } from './photo'
 import { downloadPdf, renderPdf } from './render-pdf'
+import { inlineText } from '@/shared/sanitize'
 
 const IDLE_LABEL = ' Download PDF '
 let labelTimer: number | undefined
@@ -23,7 +24,7 @@ export async function exportPdf(): Promise<void> {
 
   const state = getState()
   try {
-    const name = draft().name || state.personal.name || 'resume'
+    const name = draft().name || inlineText(state.personal.name) || 'resume'
     downloadPdf(await renderPdf(state, name), fileNameFor(name))
     setPdfBtnLabel('Downloaded')
   } catch (e) {

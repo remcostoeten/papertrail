@@ -1,5 +1,6 @@
 import { persist, replaceState } from '@/app/store'
 import { byId } from '@/ui/dom/el'
+import { hideTransient, isTransientHidden, showTransient } from '@/ui/dom/motion'
 import { signOut, wireAccount } from '@/storage/account-sync'
 import { canRedo, canUndo, redo, setHistoryListener, undo } from '@/core/history'
 import { exportPdf } from '@/pdf/export-pdf'
@@ -25,9 +26,24 @@ const menus: [trigger: string, menu: string][] = [
   ['newBtn', 'newMenu'],
 ]
 
+const FOCUSABLE_SELECTOR = [
+  'a[href]',
+  'button:not([disabled])',
+  'input:not([disabled]):not([type="hidden"])',
+  'select:not([disabled])',
+  'textarea:not([disabled])',
+  '[tabindex]:not([tabindex="-1"])',
+].join(', ')
+
+function focusableIn(container: HTMLElement): HTMLElement[] {
+  return [...container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)].filter(
+    element => !element.closest('[hidden]'),
+  )
+}
+
 function closeMenus(): void {
   menus.forEach(([trigger, menu]) => {
-    byId(menu).hidden = true
+    hideTransient(byId(menu))
     byId(trigger).setAttribute('aria-expanded', 'false')
   })
 }
@@ -48,15 +64,15 @@ function wireMenu(triggerId: string, menuId: string): void {
 
   trigger.addEventListener('click', e => {
     e.stopPropagation()
-    const open = menu.hidden
+    const open = isTransientHidden(menu)
     closeDrawers()
-    menu.hidden = !open
+    if (open) showTransient(menu)
     trigger.setAttribute('aria-expanded', String(open))
   })
 
   document.addEventListener('click', e => {
     const target = e.target as Node | null
-    if (menu.hidden || !target) return
+    if (isTransientHidden(menu) || !target) return
     if (!menu.contains(target) && !trigger.contains(target)) closeMenus()
   })
 }
@@ -82,6 +98,33 @@ function wireDrawer(drawerId: string, btnId: string): void {
     if (wasOpen) return
     drawer.classList.add('open')
     btn.setAttribute('aria-expanded', 'true')
+    queueMicrotask(() => focusableIn(drawer)[0]?.focus())
+  })
+
+  drawer.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      e.preventDefault()
+      drawer.classList.remove('open')
+      btn.setAttribute('aria-expanded', 'false')
+      btn.focus()
+      return
+    }
+    if (e.key !== 'Tab') return
+    const elements = focusableIn(drawer)
+    if (elements.length === 0) {
+      e.preventDefault()
+      return
+    }
+    const first = elements[0]
+    const last = elements.at(-1)
+    if (!first || !last) return
+    if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault()
+      last.focus()
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault()
+      first.focus()
+    }
   })
 
   // Drawer buttons redraw their own list, which detaches the clicked node before the
@@ -180,6 +223,7 @@ export function wireChrome(): void {
   wireDrawer('libraryDrawer', 'libraryBtn')
   wireDrawer('tailorDrawer', 'tailorBtn')
 
+  byId('draftSwitcherBtn').addEventListener('click', () => byId('libraryBtn').click())
   byId('printBtn').addEventListener('click', () => window.print())
   byId('pdfBtn').addEventListener('click', () => void exportPdf())
   byId('themeBtn').addEventListener('click', toggleTheme)

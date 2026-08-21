@@ -25,10 +25,10 @@
 }
 .stage-inner {
   display: flex;
-  gap: 16px;
+  gap: 0;
   align-items: flex-start;
   width: 100%;
-  max-width: 880px;
+  max-width: 864px;
 }
 .stage-inner .sheet-wrap {
   flex: 1;

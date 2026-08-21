@@ -9,7 +9,52 @@ type DragState = {
   index: number
 }
 
+type MotionPositions = Map<string, DOMRect>
+
+const MOTION_SELECTORS: Record<string, string> = {
+  section: '[data-motion-section-id]',
+  entry: '.entry[data-motion-id]',
+  contact: '.contact-row[data-motion-id]',
+}
+
 let dragState: DragState | null = null
+
+function capturePositions(kind: string): MotionPositions {
+  const selector = MOTION_SELECTORS[kind]
+  const positions: MotionPositions = new Map()
+  if (!selector) return positions
+  document.querySelectorAll<HTMLElement>(selector).forEach(node => {
+    const id = node.dataset.motionSectionId ?? node.dataset.motionId
+    if (id) positions.set(id, node.getBoundingClientRect())
+  })
+  return positions
+}
+
+function animateReorder(kind: string, before: MotionPositions): void {
+  const selector = MOTION_SELECTORS[kind]
+  if (!selector || typeof Element.prototype.animate !== 'function') return
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  document.querySelectorAll<HTMLElement>(selector).forEach(node => {
+    const id = node.dataset.motionSectionId ?? node.dataset.motionId
+    const previous = id ? before.get(id) : undefined
+    if (!previous) return
+    const current = node.getBoundingClientRect()
+    const x = previous.left - current.left
+    const y = previous.top - current.top
+    if (x === 0 && y === 0) return
+    if (reduceMotion) {
+      node.animate([{ opacity: 0.94 }, { opacity: 1 }], {
+        duration: 100,
+        easing: 'cubic-bezier(0.23, 1, 0.32, 1)',
+      })
+      return
+    }
+    node.animate([{ transform: `translate(${x}px, ${y}px)` }, { transform: 'translate(0, 0)' }], {
+      duration: 220,
+      easing: 'cubic-bezier(0.77, 0, 0.175, 1)',
+    })
+  })
+}
 
 export function move<T>(arr: T[], from: number, to: number): void {
   if (to < 0 || to >= arr.length) return
@@ -91,12 +136,14 @@ export function dropTarget<T>(
     if (!dragState || !accepts()) return
     e.preventDefault()
     const from = dragState.index
+    const before = capturePositions(dragState.kind)
     let to = index + (isAfter(e) ? 1 : 0)
     if (to > from) to -= 1
     dragState = null
     clearDropMarks()
     if (to !== from) move(list, from, to)
     refreshAll()
+    if (to !== from) animateReorder(kind, before)
     persist()
   })
 }

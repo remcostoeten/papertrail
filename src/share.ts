@@ -6,6 +6,7 @@ import { migrate } from '@/core/state'
 import { renderPreview } from '@/ui/preview/render-preview'
 import { fileNameFor } from '@/pdf/photo'
 import { downloadPdf, renderPdf } from '@/pdf/render-pdf'
+import { inlineText } from '@/shared/sanitize'
 import type { Resume } from '@/core/types'
 
 type SharedResume = {
@@ -40,7 +41,7 @@ function wireDownload(shared: SharedResume, state: Resume): void {
   button.addEventListener('click', () => {
     button.disabled = true
     if (label) label.nodeValue = ' Generating… '
-    const name = shared.name || state.personal.name || 'resume'
+    const name = shared.name || inlineText(state.personal.name) || 'resume'
 
     renderPdf(state, name)
       .then(bytes => {

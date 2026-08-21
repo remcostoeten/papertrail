@@ -106,6 +106,7 @@ describe('atsFindings', () => {
     const finding = atsFindings(resume).find(candidate => candidate.id === `heading-${section.id}`)
     expect(finding?.severity).toBe('warning')
     expect(finding?.detail).toContain('experience')
+    expect(finding?.sectionId).toBe(section.id)
   })
 
   it('accepts a known heading whatever its casing or punctuation', () => {
@@ -120,14 +121,15 @@ describe('atsFindings', () => {
     if (!entry) throw new Error('no entry')
 
     entry.start = 'last spring'
-    expect(ids(atsFindings(resume))).toContain('unparseable-dates')
+    const finding = atsFindings(resume).find(candidate => candidate.id === 'unparseable-dates')
+    expect(finding?.sectionId).toBe(firstExperience(resume).id)
 
     entry.start = 'Mar 2021'
     expect(ids(atsFindings(resume))).not.toContain('unparseable-dates')
   })
 
   it('flags a matrix rendered as a headed table, not one rendered as a list', () => {
-    const resume = fixture({ template: 'plain' })
+    const resume = fixture({ template: 'classic' })
     const skills = resume.sections.find(section => section.type === 'skills')
     if (!skills) throw new Error('no skills section')
 
@@ -157,6 +159,18 @@ describe('atsFindings', () => {
         : section,
     )
     expect(ids(atsFindings(resume))).toContain(`table-${skills.id}`)
+
+    resume.settings.template = 'plain'
+    expect(ids(atsFindings(resume))).not.toContain(`table-${skills.id}`)
+  })
+
+  it('does not note a photo the template leaves off the page', () => {
+    const resume = fixture({ template: 'classic' })
+    resume.personal.photo = 'data:image/png;base64,iVBORw0KGgo='
+    expect(ids(atsFindings(resume))).toContain('photo')
+
+    resume.settings.template = 'plain'
+    expect(ids(atsFindings(resume))).not.toContain('photo')
   })
 
   it('never returns a score', () => {
@@ -164,5 +178,18 @@ describe('atsFindings', () => {
     report.forEach(finding => {
       expect(finding).not.toHaveProperty('score')
     })
+  })
+})
+
+describe('parsedText with inline formatting', () => {
+  it('reads the words, not the markup, from a formatted one-line field', () => {
+    const resume = defaultResume()
+    resume.personal.name = 'Nina <b>Kowalski</b>'
+    const entry = firstExperience(resume).entries[0]
+    if (entry) entry.role = 'Staff <i>Engineer</i> &amp; Lead'
+    const text = parsedText(resume)
+    expect(text).toContain('Nina Kowalski')
+    expect(text).toContain('Staff Engineer & Lead')
+    expect(text).not.toContain('<')
   })
 })
