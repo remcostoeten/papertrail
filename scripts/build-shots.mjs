@@ -402,6 +402,11 @@ async function captureShare(page) {
   await page.send('Fetch.disable')
 }
 
+async function centreOf(page, selector) {
+  const r = await page.rect(selector)
+  return [r.x + r.width / 2, r.y + r.height / 2]
+}
+
 async function recordGif(page, name, steps) {
   const dir = mkdtempSync(join(tmpdir(), `papertrail-gif-${name}-`))
   const frames = []
@@ -495,6 +500,19 @@ async function captureGifs(page) {
       await sleep(1100)
     }
     await sleep(500)
+  })
+
+  await seed(page, { which: 'default' })
+  await recordGif(page, 'library', async () => {
+    await sleep(600)
+    await page.click('#libraryBtn')
+    await sleep(1600)
+    await page.clickAt(...(await centreOf(page, 'button[data-mode="list"]')))
+    await sleep(1400)
+    await page.clickAt(...(await centreOf(page, 'button[data-mode="grid"]')))
+    await sleep(1400)
+    await page.clickAt(...(await centreOf(page, '.draft-card[data-id="designer"] .draft-open')))
+    await sleep(1800)
   })
 
   await seed(page, { which: 'default' })
