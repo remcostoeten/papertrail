@@ -6,6 +6,8 @@ import type { TtfFont } from '@/font/parse'
 import { subsetByGlyphs, subsetFont, subsetTag } from '@/font/subset'
 import { woffToSfnt } from '@/font/woff'
 import { cursorAt, newBuf, putBytes, putU16, putUtf16, takeBytes, u16 } from '@/font/binary'
+import { glyphsFor } from '@/pdf/fonts'
+import type { Face } from '@/pdf/fonts'
 
 const FONT_DIR = join(process.cwd(), 'src', 'assets', 'fonts')
 
@@ -139,6 +141,24 @@ describe('parseTtf', () => {
       const gid = font.cmap.get(ch.codePointAt(0) ?? 0)
       expect(gid, `no glyph for ${ch}`).toBeGreaterThan(0)
     }
+  })
+
+  it('renders unsupported code points with a mapped fallback instead of .notdef', async () => {
+    const font = await loadFace('source-serif-4-regular.woff')
+    const face: Face = {
+      id: 'test',
+      slug: 'source-serif-4',
+      style: 0,
+      font,
+      unitsPerEm: font.head.unitsPerEm,
+      used: new Set([0]),
+      toUnicode: new Map(),
+    }
+    const glyphs = glyphsFor(face, `A${String.fromCodePoint(0xf101)}`)
+
+    expect(glyphs.map(glyph => glyph.gid).every(gid => gid > 0)).toBe(true)
+    expect(glyphs[1]?.code).toBe('?'.codePointAt(0))
+    expect(face.toUnicode.get(glyphs[1]?.gid ?? 0)).toEqual(['?'.codePointAt(0)])
   })
 
   it('gives distinct advances to a narrow and a wide glyph', async () => {

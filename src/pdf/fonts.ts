@@ -119,17 +119,18 @@ export type Glyph = {
   code: number
 }
 
-/** Maps text to glyph ids in `face`, recording them as used. Unmapped code points keep .notdef. */
+/** Maps text to glyph ids in `face`, replacing unavailable display glyphs with `?`. */
 export function glyphsFor(face: Face, text: string): Glyph[] {
   const out: Glyph[] = []
   for (const ch of text) {
     const code = ch.codePointAt(0) ?? 0
-    const gid = face.font.cmap.get(code) ?? 0
-    out.push({ gid, code })
+    const displayCode = face.font.cmap.has(code) ? code : 0x3f
+    const gid = face.font.cmap.get(displayCode) ?? 0
+    out.push({ gid, code: displayCode })
     face.used.add(gid)
     const seen = face.toUnicode.get(gid)
-    if (!seen) face.toUnicode.set(gid, [code])
-    else if (!seen.includes(code)) seen.push(code)
+    if (!seen) face.toUnicode.set(gid, [displayCode])
+    else if (!seen.includes(displayCode)) seen.push(displayCode)
   }
   return out
 }

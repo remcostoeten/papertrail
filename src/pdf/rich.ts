@@ -155,7 +155,7 @@ export function flowRich(
         listOpen = true
       }
       openElem(doc, 'LI')
-      body = openElem(doc, 'LBody')
+      body = openElem(doc, 'LBody', { actual: plainText(block) })
     } else {
       closeList()
       body = openElem(doc, 'P', { actual: plainText(block) })

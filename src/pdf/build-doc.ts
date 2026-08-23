@@ -310,7 +310,7 @@ export function buildPdfDoc(state: Resume, photo: PdfPhoto | null, fonts: FontSe
       const page = doc.page(col.page)
       let x = col.x
       row.forEach(chip => {
-        page.ops.push(
+        page.bg.push(
           `/Artifact BMC ${fill} rg ${border} RG 0.7 w ${roundRectPath(x, col.y - chipH, chip.width + padX * 2, chipH, chipH / 2)} B EMC`,
         )
         drawLine(page, x + padX, col.y, chipH, size, chip.parts, 'left', chip.width, chip.width)

@@ -212,6 +212,23 @@ describe.each(CASES)('$name', testCase => {
     expect(pdf).not.toMatch(/\nBT \/[\w-]+ [\d.]+ Tf[^]*?\nEMC\nEMC/)
   })
 
+  it('does not nest artifacts inside tagged content', () => {
+    const stack: ('artifact' | 'tagged')[] = []
+    const invalid = [
+      ...pdf.matchAll(/\/Artifact BMC|\/[A-Za-z0-9]+ << \/MCID \d+ >> BDC|\bEMC\b/g),
+    ].some(match => {
+      if (match[0] === 'EMC') {
+        stack.pop()
+        return false
+      }
+      const kind = match[0].startsWith('/Artifact') ? 'artifact' : 'tagged'
+      const nested = stack.length > 0 && stack.at(-1) !== kind
+      stack.push(kind)
+      return nested
+    })
+    expect(invalid).toBe(false)
+  })
+
   it('declares an object count matching the xref entries', () => {
     const size = Number(/\/Size (\d+)/.exec(pdf)?.[1])
     const entries = (pdf.match(/^\d{10} 00000 n $/gm) ?? []).length

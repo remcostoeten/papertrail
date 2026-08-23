@@ -60,7 +60,7 @@ export function emitPart(page: PdfPage, x: number, baseline: number, part: Part)
   )
   if (part.underline) {
     fillRect(
-      page.ops,
+      page.bg,
       x,
       baseline - part.size * 0.13,
       part.width,
