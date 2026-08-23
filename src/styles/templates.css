@@ -6,7 +6,7 @@
 /* --- Layout: sidebar --- */
 .sheet[data-layout='sidebar'] .r-cols {
   display: grid;
-  grid-template-columns: 31% 1fr;
+  grid-template-columns: 31% minmax(0, 1fr);
   gap: calc(var(--sp, 1) * 2.2em);
   margin-top: calc(var(--sp, 1) * var(--r-section-gap, 1.6) * 1em);
   align-items: start;
@@ -34,7 +34,7 @@
 /* --- Layout: ledger (headings in the margin) --- */
 .sheet[data-layout='ledger'] .r-section {
   display: grid;
-  grid-template-columns: 26% 1fr;
+  grid-template-columns: 26% minmax(0, 1fr);
   gap: 1.4em;
 }
 .sheet[data-layout='ledger'] .r-section .r-sec-body {
@@ -111,4 +111,13 @@
    text run, so this compensates for the browser applying one leading to the whole sheet. */
 .sheet[data-template='compact'] {
   line-height: 1.42;
+}
+
+/* A sidebar or a margin column is a third of the page; on a phone that is a few words
+   wide, so both layouts fall back to one column. The PDF keeps its columns regardless. */
+@media (max-width: 640px) {
+  .sheet[data-layout='sidebar'] .r-cols,
+  .sheet[data-layout='ledger'] .r-section {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

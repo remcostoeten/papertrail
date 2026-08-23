@@ -14,13 +14,6 @@ import { uid } from '@/shared/uid'
 import { blankResume, defaultResume, migrate } from '@/core/state'
 import { SAMPLES, sampleIndex } from '@/core/samples'
 import { TEMPLATES } from '@/core/constants'
-import {
-  APPLICATION_STAGES,
-  applicationFromDraft,
-  applicationStageLabel,
-  isApplication,
-  targetParts,
-} from '@/core/application'
 import { setShareRedraw, shareAction, sharePanel } from './share-panel'
 import { draftThumbnail, releaseThumbnails } from './thumbnail'
 import { importDocx, importPdf } from '@/import/index'
@@ -29,7 +22,6 @@ import { hideTransient, isTransientHidden, showTransient } from '@/ui/dom/motion
 import { downloadBlob, downloadText } from '@/shared/download'
 import { DOCX_MIME, buildDocx } from '@/interchange/docx'
 import { fromJsonResume, isJsonResume, toJsonResume } from '@/interchange/json-resume'
-import { openTailorDrawer } from '@/ui/tailor/render-tailor'
 import {
   createNamedRevision,
   recoverableDeletions,
@@ -38,42 +30,48 @@ import {
   revisionsOf,
 } from '@/core/recovery'
 import { createLibraryBackup, parseLibraryBackup } from '@/core/backup'
-import type { ApplicationStage, Draft, Resume, Revision, Uid } from '@/core/types'
+import type { Draft, Resume, Revision, Uid } from '@/core/types'
 import type { ImportResult } from '@/import/types'
 
 type SortKey = 'updated' | 'name'
 type Mode = 'grid' | 'list'
-type ApplicationFilter = 'all' | 'untracked' | ApplicationStage
 
 type TemplateOverview = {
   title: string
+  use: string
   description: string
 }
 
 const TEMPLATE_OVERVIEWS: Record<string, TemplateOverview> = {
   classic: {
     title: 'Classic',
-    description: 'A familiar single-column resume with clear, traditional hierarchy.',
+    use: 'Recommended · Most roles',
+    description: 'A balanced single-column resume with familiar, dependable hierarchy.',
   },
   split: {
     title: 'Sidebar',
-    description: 'A two-column layout that keeps contact details and skills within reach.',
+    use: 'Direct sharing',
+    description: 'A distinctive two-column layout for resumes sent straight to a person.',
   },
   ledger: {
-    title: 'Ledger',
-    description: 'A structured timeline that gives dates and career progression more weight.',
+    title: 'Modern',
+    use: 'Contemporary roles',
+    description: 'An editorial layout with a strong masthead and structured section gutter.',
   },
   latex: {
-    title: 'LaTeX',
-    description: 'A compact academic layout for detailed credentials and publications.',
+    title: 'Academic',
+    use: 'Research & education',
+    description: 'A scholarly layout for credentials, publications, grants and detailed work.',
   },
   compact: {
     title: 'Compact',
-    description: 'A dense, efficient single-column format for fitting more on one page.',
+    use: 'Long work histories',
+    description: 'A dense single-column format that fits extensive experience efficiently.',
   },
   plain: {
-    title: 'Plain (ATS)',
-    description: 'A clean, simple layout designed for easy applicant-tracking parsing.',
+    title: 'Simple',
+    use: 'Application portals · ATS-friendly',
+    description: 'A parser-first layout without a photo, columns, chips or colour dependence.',
   },
 }
 
@@ -81,20 +79,10 @@ const PREFS_KEY = 'papertrail:library-view'
 
 let sortKey: SortKey = 'updated'
 let mode: Mode = 'grid'
-let applicationFilter: ApplicationFilter = 'all'
 let deletingId: Uid | null = null
 let renamingId: Uid | null = null
-let tailoringId: Uid | null = null
 let copyTimer: number | undefined
 let returnToId: Uid | null = null
-
-function isApplicationFilter(value: unknown): value is ApplicationFilter {
-  return (
-    value === 'all' ||
-    value === 'untracked' ||
-    APPLICATION_STAGES.some(stage => stage.value === value)
-  )
-}
 
 function loadPrefs(): void {
   try {
@@ -103,13 +91,9 @@ function loadPrefs(): void {
     const prefs = JSON.parse(raw) as {
       sort?: SortKey
       mode?: Mode
-      applicationFilter?: ApplicationFilter
     }
     if (prefs.sort === 'updated' || prefs.sort === 'name') sortKey = prefs.sort
     if (prefs.mode === 'grid' || prefs.mode === 'list') mode = prefs.mode
-    if (isApplicationFilter(prefs.applicationFilter)) {
-      applicationFilter = prefs.applicationFilter
-    }
   } catch {
     noop()
   }
@@ -117,7 +101,7 @@ function loadPrefs(): void {
 
 function savePrefs(): void {
   try {
-    localStorage.setItem(PREFS_KEY, JSON.stringify({ sort: sortKey, mode, applicationFilter }))
+    localStorage.setItem(PREFS_KEY, JSON.stringify({ sort: sortKey, mode }))
   } catch {
     noop()
   }
@@ -128,7 +112,10 @@ function isOpen(): boolean {
 }
 
 function closeLibrary(): void {
-  byId('libraryDrawer').classList.remove('open')
+  const drawer = byId('libraryDrawer')
+  drawer.classList.remove('open')
+  drawer.inert = true
+  drawer.setAttribute('aria-hidden', 'true')
   byId('libraryBtn').setAttribute('aria-expanded', 'false')
 }
 
@@ -165,6 +152,7 @@ function renderTemplateGallery(): void {
       return el('article', { class: 'template-card' }, [
         templateThumbnail(template),
         el('div', { class: 'template-card-body' }, [
+          el('span', { class: 'template-card-use', text: overview?.use ?? '' }),
           el('h4', { text: overview?.title ?? template.label }),
           el('p', { text: overview?.description ?? '' }),
           el('button', {
@@ -227,12 +215,7 @@ function fullDate(stamp: number): string {
 }
 
 function sortedDrafts(): Draft[] {
-  const drafts = library.drafts.filter(entry => {
-    const application = applicationFromDraft(entry)
-    if (applicationFilter === 'all') return true
-    if (applicationFilter === 'untracked') return application === null
-    return application?.stage === applicationFilter
-  })
+  const drafts = library.drafts.slice()
   if (sortKey === 'name') {
     return drafts.sort((a, b) => (a.name || 'Untitled').localeCompare(b.name || 'Untitled'))
   }
@@ -303,144 +286,49 @@ function deleteButton(entry: Draft, isCurrent: boolean): HTMLElement {
         persist()
       }
     },
-    { danger: true },
+    { danger: true, name: 'trash' },
   )
   if (confirming) button.classList.add('confirming')
   return button
 }
 
-function commitTailor(entry: Draft, target: string): void {
-  tailoringId = null
-  const label = target.trim()
-  if (!label) {
-    renderLibrary()
-    return
-  }
-  const { company, role } = targetParts(label)
-  const copy: Draft = {
-    id: uid(),
-    name: `${entry.name} — ${label}`,
-    updated: Date.now(),
-    data: cloneResume(entry.data),
-    baseId: entry.id,
-    target: label,
-    application: {
-      company,
-      role,
-      url: '',
-      stage: 'preparing',
-      appliedAt: '',
-      notes: '',
-    },
-  }
-  library.drafts.push(copy)
-  switchDraft(copy.id)
-  closeLibrary()
-  openTailorDrawer()
-}
-
-function tailorField(entry: Draft): HTMLElement {
-  const input = el('input', {
-    class: 'draft-rename',
-    placeholder: 'e.g. Acme — Senior FE',
-    'aria-label': 'Job target label',
-    maxlength: 120,
-  })
-
-  function commit(): void {
-    commitTailor(entry, input.value)
-  }
-
-  input.addEventListener('keydown', e => {
-    if (e.key === 'Enter') {
-      e.preventDefault()
-      commit()
-    }
-    if (e.key === 'Escape') {
-      e.preventDefault()
-      tailoringId = null
-      renderLibrary()
-    }
-  })
-  input.addEventListener('blur', () => {
-    if (tailoringId === entry.id) commit()
-  })
-  queueMicrotask(() => input.focus())
-  return input
-}
-
 function sampleChip(entry: Draft): HTMLElement | null {
   if (!entry.sample) return null
-  return el('span', { class: 'tailor-chip base', text: 'Example — safe to clear' })
-}
-
-function baseChip(entry: Draft): HTMLElement | null {
-  if (!entry.baseId) return null
-  const base = library.drafts.find(candidate => candidate.id === entry.baseId)
-  return el('span', {
-    class: 'tailor-chip base',
-    text: base ? `Tailored from ${base.name || 'Untitled'}` : 'Base draft removed',
-  })
-}
-
-function applicationSummary(entry: Draft): HTMLElement | null {
-  const application = applicationFromDraft(entry)
-  if (!application) return null
-  const target = [application.company, application.role].filter(Boolean).join(' · ')
-  return el('div', { class: 'application-summary' }, [
-    el('span', {
-      class: 'application-stage',
-      'data-stage': application.stage,
-      text: applicationStageLabel(application.stage),
-    }),
-    target ? el('span', { class: 'application-target', text: target }) : null,
-  ])
-}
-
-function openApplication(entry: Draft): void {
-  if (entry.id !== library.currentId) switchDraft(entry.id)
-  closeLibrary()
-  openTailorDrawer()
+  return el('span', { class: 'sample-chip', text: 'Example — safe to clear' })
 }
 
 function cardActions(entry: Draft, isCurrent: boolean): HTMLElement {
   const actions = el('div', { class: 'draft-actions' })
 
-  if (tailoringId === entry.id) {
-    actions.appendChild(tailorField(entry))
-    return actions
-  }
-
   actions.appendChild(
-    iconBtn(IC.edit, 'Rename', () => {
-      renamingId = entry.id
-      renderLibrary()
-    }),
-  )
-
-  actions.appendChild(
-    iconBtn(IC.copy, 'Duplicate', () => {
-      const copy: Draft = {
-        id: uid(),
-        name: `${entry.name} (copy)`,
-        updated: Date.now(),
-        data: cloneResume(entry.data),
-      }
-      library.drafts.push(copy)
-      switchDraft(copy.id)
-    }),
-  )
-
-  if (applicationFromDraft(entry)) {
-    actions.appendChild(iconBtn(IC.spark, 'Application details', () => openApplication(entry)))
-  } else {
-    actions.appendChild(
-      iconBtn(IC.spark, 'Tailor for a job', () => {
-        tailoringId = entry.id
+    iconBtn(
+      IC.edit,
+      'Rename',
+      () => {
+        renamingId = entry.id
         renderLibrary()
-      }),
-    )
-  }
+      },
+      { name: 'edit' },
+    ),
+  )
+
+  actions.appendChild(
+    iconBtn(
+      IC.copy,
+      'Duplicate',
+      () => {
+        const copy: Draft = {
+          id: uid(),
+          name: `${entry.name} (copy)`,
+          updated: Date.now(),
+          data: cloneResume(entry.data),
+        }
+        library.drafts.push(copy)
+        switchDraft(copy.id)
+      },
+      { name: 'copy' },
+    ),
+  )
 
   const startShare = shareAction(entry.id)
   if (startShare) actions.appendChild(startShare)
@@ -483,8 +371,6 @@ function draftCard(entry: Draft): HTMLElement {
       text: relativeUpdated(entry.updated),
       datetime: new Date(entry.updated).toISOString(),
     }),
-    baseChip(entry),
-    applicationSummary(entry),
     sampleChip(entry),
   ])
 
@@ -551,7 +437,6 @@ function syncExampleControls(): void {
 
 function syncControls(): void {
   byId<HTMLSelectElement>('libSort').value = sortKey
-  byId<HTMLSelectElement>('libStage').value = applicationFilter
   byId('libView')
     .querySelectorAll<HTMLButtonElement>('button[data-mode]')
     .forEach(button => button.setAttribute('aria-pressed', String(button.dataset.mode === mode)))
@@ -562,10 +447,7 @@ export function renderLibrary(): void {
   const drafts = sortedDrafts()
   const count = library.drafts.length
   byId('draftNameLabel').textContent = currentDraft().name
-  byId('libCount').textContent =
-    drafts.length === count
-      ? `${count} ${count === 1 ? 'draft' : 'drafts'}`
-      : `${drafts.length} of ${count} drafts`
+  byId('libCount').textContent = `${count} ${count === 1 ? 'draft' : 'drafts'}`
   renderTemplateGallery()
   syncExampleControls()
 
@@ -577,14 +459,6 @@ export function renderLibrary(): void {
   const libList = byId('libList')
   releaseThumbnails(libList)
   libList.innerHTML = ''
-  if (!drafts.length) {
-    libList.appendChild(
-      el('p', {
-        class: 'application-empty',
-        text: 'No drafts at this application stage.',
-      }),
-    )
-  }
   drafts.forEach(entry => libList.appendChild(draftCard(entry)))
   if (!byId('recoveryPanel').hidden) renderRecovery()
 }
@@ -736,10 +610,6 @@ type ImportEnvelope = {
   papertrail?: number
   name?: string
   data?: Resume
-  application?: unknown
-  baseId?: string
-  target?: string
-  jobText?: string
 }
 
 function draftExport(entry: Draft): ImportEnvelope {
@@ -747,10 +617,6 @@ function draftExport(entry: Draft): ImportEnvelope {
     papertrail: 1,
     name: entry.name,
     data: entry.data,
-    application: entry.application,
-    baseId: entry.baseId,
-    target: entry.target,
-    jobText: entry.jobText,
   }
 }
 
@@ -807,10 +673,6 @@ function importParsed(parsed: unknown): boolean {
     name,
     updated: Date.now(),
     data: migrate(copy),
-    application: isApplication(envelope?.application) ? envelope.application : undefined,
-    baseId: envelope?.baseId,
-    target: envelope?.target,
-    jobText: envelope?.jobText,
   }
   library.drafts.push(imported)
   switchDraft(imported.id)
@@ -948,12 +810,6 @@ export function startImport(kind: ImportKind): void {
 function wireViewControls(): void {
   byId<HTMLSelectElement>('libSort').addEventListener('change', e => {
     sortKey = (e.target as HTMLSelectElement).value as SortKey
-    savePrefs()
-    renderLibrary()
-  })
-
-  byId<HTMLSelectElement>('libStage').addEventListener('change', event => {
-    applicationFilter = (event.target as HTMLSelectElement).value as ApplicationFilter
     savePrefs()
     renderLibrary()
   })

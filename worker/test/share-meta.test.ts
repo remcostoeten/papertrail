@@ -5,7 +5,14 @@ const pageUrl = new URL('https://resume.example/s/abc123')
 
 function tags(name: string, data: unknown): Map<string, string> {
   const meta = shareMetaTags(
-    { name, data: JSON.stringify(data), updated_at: 0, expires_at: null },
+    {
+      name,
+      data: JSON.stringify(data),
+      updated_at: 0,
+      expires_at: null,
+      forkable: 0,
+      user_id: 'owner',
+    },
     pageUrl,
   )
   return new Map(
@@ -27,9 +34,12 @@ describe('share link preview metadata', () => {
     expect(meta.get('description')).toBe(meta.get('og:description'))
     expect(meta.get('twitter:description')).toBe(meta.get('og:description'))
     expect(meta.get('og:image')).toBe('https://resume.example/og.png')
+    expect(meta.get('og:image:secure_url')).toBe('https://resume.example/og.png')
     expect(meta.get('twitter:image')).toBe('https://resume.example/og.png')
+    expect(meta.get('twitter:image:alt')).toBe('A resume typeset by Papertrail')
     expect(meta.get('og:image:width')).toBe('1200')
     expect(meta.get('og:image:height')).toBe('630')
+    expect(meta.get('og:locale')).toBe('en_US')
     expect(meta.get('twitter:card')).toBe('summary_large_image')
     expect(meta.get('og:url')).toBe('https://resume.example/s/abc123')
   })
@@ -39,7 +49,7 @@ describe('share link preview metadata', () => {
     expect(tags('', { personal: { name: 42 } }).get('og:title')).toBe('Resume · Papertrail')
 
     const broken = shareMetaTags(
-      { name: 'x', data: '{oops', updated_at: 0, expires_at: null },
+      { name: 'x', data: '{oops', updated_at: 0, expires_at: null, forkable: 0, user_id: 'owner' },
       pageUrl,
     )
     expect(broken.join('')).toContain('A resume shared from Papertrail.')

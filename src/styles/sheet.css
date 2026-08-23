@@ -162,6 +162,10 @@
   object-fit: cover;
   border-radius: 0.4em;
 }
+/* A double tap opens a value for editing, so the browser must not spend it on zooming. */
+.sheet-live {
+  touch-action: manipulation;
+}
 .sheet-live .r-photo {
   cursor: pointer;
   transition: box-shadow 0.12s ease;
@@ -361,28 +365,39 @@
   color: var(--ink-soft);
 }
 .r-edit {
-  --r-edit-ring: color-mix(in srgb, var(--r-accent, #0e7569) 55%, transparent);
+  --r-edit-ring: color-mix(in srgb, var(--r-accent, #0e7569) 38%, transparent);
   cursor: text;
   border-radius: 2px;
   transition: box-shadow 0.12s ease;
 }
 .r-edit:focus-visible {
   outline: none;
-  box-shadow:
-    0 0 0 3px #fff,
-    0 0 0 4px var(--r-edit-ring);
+  box-shadow: 0 0 0 2px var(--r-edit-ring);
 }
 @media (hover: hover) {
   .r-edit:hover {
-    box-shadow:
-      0 0 0 3px #fff,
-      0 0 0 4px color-mix(in srgb, var(--r-accent, #0e7569) 25%, transparent);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--r-accent, #0e7569) 20%, transparent);
   }
 }
 .r-edit.is-editing,
 .r-edit.is-editing:hover {
   outline: none;
-  box-shadow:
-    0 0 0 3px #fff,
-    0 0 0 4px var(--r-edit-ring);
+  box-shadow: 0 0 0 2px var(--r-edit-ring);
+}
+
+/* On a phone the sheet reflows to the screen width instead of scaling down, so the only
+   things that must give are the ones a page never needed to: unbreakable contact strings
+   and the dates that sit beside an entry title. */
+@media (max-width: 640px) {
+  .sheet {
+    overflow-wrap: break-word;
+  }
+  .r-contact span,
+  .r-dates {
+    white-space: normal;
+  }
+  /* The guides sit where the PDF's pages break, which means nothing once the text reflows. */
+  .page-guides {
+    display: none;
+  }
 }

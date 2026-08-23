@@ -3,7 +3,6 @@ import { renderDrawerState } from '@/ui/drawer/render-drawer-state'
 import { renderEditor } from '@/ui/editor/render-editor'
 import { renderLibrary } from '@/ui/library/render-library'
 import { renderPreview } from '@/ui/preview/render-preview'
-import { renderTailor } from '@/ui/tailor/render-tailor'
 import { renderToolbarState } from '@/ui/toolbar/render-toolbar'
 
 export function renderAll(): void {
@@ -13,7 +12,6 @@ export function renderAll(): void {
   renderDrawerState(state)
   renderToolbarState(state)
   renderLibrary()
-  renderTailor()
 }
 
 export function renderPreviewOnly(): void {

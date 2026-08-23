@@ -11,7 +11,7 @@ function mountShareDocument(): void {
   document.body.innerHTML = /<body class="share">([\s\S]*)<\/body>/.exec(html)?.[1] ?? ''
 }
 
-async function bootShare(): Promise<{ beacon: ReturnType<typeof vi.fn> }> {
+async function bootShare(forkable = false): Promise<{ beacon: ReturnType<typeof vi.fn> }> {
   vi.resetModules()
   mountShareDocument()
   window.history.replaceState(null, '', `/s/${TOKEN}`)
@@ -26,7 +26,7 @@ async function bootShare(): Promise<{ beacon: ReturnType<typeof vi.fn> }> {
     { id: 'c4', label: 'Location', value: 'Lemmer, NL' },
   ]
 
-  const shared = { name: 'Bol.com application', updated: 1700000000000, data: state }
+  const shared = { name: 'Bol.com application', updated: 1700000000000, forkable, data: state }
   vi.stubGlobal(
     'fetch',
     vi.fn(() => Promise.resolve({ ok: true, json: () => Promise.resolve(shared) })),
@@ -51,6 +51,11 @@ describe('the share viewer', () => {
     expect(document.querySelector('.share-subtitle')?.textContent).toBe('Front-end engineer')
     expect(document.querySelector('#sheet .r-name')?.textContent).toBe('Remco Stoeten')
     expect(document.title).toBe('Bol.com application · Papertrail')
+  })
+
+  it('publishes the app bar height so the reader controls stick underneath it', async () => {
+    await bootShare()
+    expect(document.documentElement.style.getPropertyValue('--appbar-h')).toMatch(/^\d+px$/)
   })
 
   it('repeats the contacts as real links, and leaves unlinkable ones as text', async () => {
@@ -93,9 +98,20 @@ describe('the share viewer', () => {
     expect(document.querySelector<HTMLElement>('.share-tool-group')?.hidden).toBe(true)
   })
 
-  it('tells the owner when a reader takes a copy', async () => {
-    const { beacon } = await bootShare()
-    document.getElementById('copyBtn')?.click()
+  it('offers no fork until the owner has turned it on', async () => {
+    await bootShare()
+    expect(document.getElementById('copyBtn')?.hidden).toBe(true)
+  })
+
+  it('tells the owner when a reader starts a fork, once per browser', async () => {
+    const { beacon } = await bootShare(true)
+    const button = document.getElementById('copyBtn')
+    expect(button?.hidden).toBe(false)
+
+    button?.click()
     expect(beacon).toHaveBeenCalledWith(`/api/shared/${TOKEN}/event`, expect.anything())
+
+    button?.click()
+    expect(beacon).toHaveBeenCalledTimes(1)
   })
 })

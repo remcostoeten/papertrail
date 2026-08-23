@@ -13,6 +13,18 @@ beforeEach(() => {
 })
 
 describe('the app bar new menu', () => {
+  it('explains which resume template fits each use case', async () => {
+    await bootLibraryApp()
+
+    const gallery = byId('templateGallery')
+    expect(gallery.textContent).toContain('Recommended · Most roles')
+    expect(gallery.textContent).toContain('Application portals · ATS-friendly')
+    expect(gallery.textContent).toContain('Research & education')
+    expect(gallery.textContent).toContain('Modern')
+    expect(gallery.textContent).toContain('Academic')
+    expect(gallery.textContent).toContain('Simple')
+  })
+
   it('opens the saved drafts from the current draft title', async () => {
     await bootLibraryApp()
 
@@ -109,36 +121,5 @@ describe('history and recovery', () => {
     recover?.click()
     expect(app.library.drafts.some(draft => draft.id === removed.id)).toBe(true)
     expect(app.library.deleted).toEqual([])
-  })
-})
-
-describe('application tracking', () => {
-  it('shows application metadata and filters drafts by stage', async () => {
-    const { app } = await bootLibraryApp()
-    app.draft().application = {
-      company: 'Acme',
-      role: 'Senior Frontend Engineer',
-      url: 'https://example.com/job',
-      stage: 'interview',
-      appliedAt: '2026-08-20',
-      notes: 'Meet the team.',
-    }
-
-    byId('libraryBtn').click()
-
-    expect(byId('libList').textContent).toContain('Interview')
-    expect(byId('libList').textContent).toContain('Acme · Senior Frontend Engineer')
-
-    const stage = byId<HTMLSelectElement>('libStage')
-    stage.value = 'rejected'
-    stage.dispatchEvent(new Event('change'))
-
-    expect(document.querySelectorAll('#libList .draft-card')).toHaveLength(0)
-    expect(byId('libList').textContent).toContain('No drafts at this application stage.')
-
-    stage.value = 'interview'
-    stage.dispatchEvent(new Event('change'))
-
-    expect(document.querySelectorAll('#libList .draft-card')).toHaveLength(1)
   })
 })

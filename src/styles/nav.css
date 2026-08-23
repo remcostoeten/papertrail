@@ -31,7 +31,7 @@
   color: var(--ink-soft);
 }
 .nav-toggle:hover {
-  background: var(--panel-2);
+  background: var(--hover-surface);
   color: var(--ink);
 }
 .nav-list {
@@ -42,15 +42,73 @@
   min-height: 0;
   padding-bottom: 8px;
 }
+/* The row is its own drag source — no handle glyph, which next to the section
+   icon read as a second, meaningless icon. */
 .nav-item {
   display: grid;
-  grid-template-columns: 14px 1fr 24px;
+  grid-template-columns: 1fr 24px;
   align-items: center;
   border-radius: 8px;
   position: relative;
+  padding-left: 6px;
 }
-.nav-item:hover {
-  background: var(--panel-2);
+.nav-item.dragging {
+  opacity: 0.5;
+}
+.nav-item > * {
+  position: relative;
+  z-index: 1;
+}
+.nav-item::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  background: var(--hover-surface);
+  opacity: 0;
+}
+.nav-item:hover::after {
+  opacity: 1;
+}
+.nav-item.active::after {
+  display: none;
+}
+
+/* Direction-aware hover: `--wipe-origin`/`--wipe-from` describe the edge the
+   pointer crossed, stamped on the row by `wireDirectionalHover`. The fill scales
+   off that edge rather than sliding in from outside, so it never escapes the
+   row's rounded box — the row can't clip it, its buttons' tooltips overflow it. */
+@media (prefers-reduced-motion: no-preference) {
+  .nav-item::after {
+    transform-origin: var(--wipe-origin, center top);
+  }
+  .nav-item:hover::after {
+    animation: nav-hover-in 0.22s cubic-bezier(0.22, 0.61, 0.36, 1);
+  }
+  .nav-item.is-leaving::after {
+    animation: nav-hover-out 0.18s cubic-bezier(0.55, 0.06, 0.68, 0.19);
+  }
+}
+
+@keyframes nav-hover-in {
+  from {
+    transform: var(--wipe-from, scaleY(0));
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes nav-hover-out {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 1;
+    transform: var(--wipe-from, scaleY(0));
+  }
 }
 .nav-item.active {
   background: var(--panel);
@@ -59,6 +117,7 @@
 .nav-item.active::before {
   content: '';
   position: absolute;
+  z-index: 2;
   left: 3px;
   top: 8px;
   bottom: 8px;
@@ -71,7 +130,7 @@
   opacity: 0.5;
 }
 .nav-link {
-  grid-column: 2;
+  grid-column: 1;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -117,21 +176,13 @@
 .nav-item.active .nav-count {
   background: var(--ground);
 }
-.nav-item .drag-grip {
-  grid-column: 1;
-  width: 14px;
-  height: 24px;
-  opacity: 0;
-}
 .nav-item .icon-btn {
-  grid-column: 3;
+  grid-column: 2;
   width: 24px;
   height: 24px;
   opacity: 0;
 }
-.nav-item:hover .drag-grip,
 .nav-item:hover .icon-btn,
-.nav-item:focus-within .drag-grip,
 .nav-item:focus-within .icon-btn,
 .nav-item.is-muted .icon-btn {
   opacity: 1;
@@ -162,8 +213,9 @@
 }
 .nav-add:hover,
 .nav-add.active {
-  border-color: var(--accent);
-  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 42%, var(--line));
+  background: var(--hover-surface);
+  color: var(--ink);
 }
 
 .card {
@@ -198,8 +250,8 @@
     flex: none;
     border: 1px solid var(--line);
     background: var(--panel);
+    padding-left: 0;
   }
-  .nav-item .drag-grip,
   .nav-item .icon-btn {
     display: none;
   }
@@ -212,7 +264,7 @@
     display: none;
   }
   .nav-item.active {
-    border-color: var(--accent);
+    border-color: var(--selected-border);
   }
   .card {
     scroll-margin-top: calc(var(--chrome-h) + 58px);

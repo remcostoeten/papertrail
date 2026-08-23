@@ -1,22 +1,23 @@
 import { persist } from '@/app/store'
 import { byId, el } from '@/ui/dom/el'
-import { IC, icon, iconBtn } from '@/ui/dom/icons'
+import { IC, icon, iconBtn, type IconName } from '@/ui/dom/icons'
 import { refreshAll } from '@/app/refresh'
 import { hasEntries } from '@/core/types'
 import { isSubhead } from '@/core/table'
 import type { Resume, Section, SectionType } from '@/core/types'
-import { dragGrip, dropTarget } from './dnd'
+import { dragSource, dropTarget } from './dnd'
+import { wireDirectionalHover } from './hover-direction'
 import { allCollapsed, setAllCollapsed, setCollapsed } from './collapse'
 
-const SECTION_ICONS: Record<SectionType, string> = {
-  summary: IC.text,
-  experience: IC.work,
-  education: IC.cap,
-  skills: IC.spark,
-  matrix: IC.grid,
-  languages: IC.globe,
-  interests: IC.heart,
-  custom: IC.block,
+const SECTION_ICONS: Record<SectionType, IconName> = {
+  summary: 'text',
+  experience: 'work',
+  education: 'cap',
+  skills: 'spark',
+  matrix: 'grid',
+  languages: 'globe',
+  interests: 'heart',
+  custom: 'block',
 }
 
 /** Small right-aligned counter that tells the author how full a section is. */
@@ -46,7 +47,7 @@ function scrollToCard(navId: string): void {
 function navRow(
   navId: string,
   label: string,
-  iconPath: string,
+  iconName: IconName,
   opts: { count?: string; muted?: boolean } = {},
 ): HTMLDivElement {
   const link = el(
@@ -57,7 +58,7 @@ function navRow(
       onclick: () => scrollToCard(navId),
     },
     [
-      el('span', { class: 'nav-icon' }, [icon(iconPath)]),
+      el('span', { class: 'nav-icon' }, [icon(IC[iconName], iconName)]),
       el('span', { class: 'nav-label', text: label, title: label, 'data-tip-off': '' }),
       opts.count ? el('span', { class: 'nav-count', text: opts.count }) : null,
     ],
@@ -73,7 +74,7 @@ function sectionRow(state: Resume, section: Section, index: number): HTMLDivElem
     muted: !section.visible,
   })
 
-  row.insertBefore(dragGrip('section', 'sections', index, row), row.firstChild)
+  dragSource(row, 'section', 'sections', index, row)
   row.appendChild(
     iconBtn(
       section.visible ? IC.eye : IC.eyeOff,
@@ -83,6 +84,7 @@ function sectionRow(state: Resume, section: Section, index: number): HTMLDivElem
         refreshAll()
         persist()
       },
+      { name: section.visible ? 'eye' : 'eyeOff' },
     ),
   )
   dropTarget(row, 'section', 'sections', index, state.sections)
@@ -112,7 +114,7 @@ export function renderNav(state: Resume): void {
   )
 
   const list = el('div', { class: 'nav-list' }, [
-    navRow('personal', 'Personal details', IC.user),
+    navRow('personal', 'Personal details', 'user'),
     ...state.sections.map((section, i) => sectionRow(state, section, i)),
   ])
   nav.appendChild(list)
@@ -127,7 +129,7 @@ export function renderNav(state: Resume): void {
           'data-nav-for': 'add-section',
           onclick: () => scrollToCard('add-section'),
         },
-        [icon(IC.plus), el('span', { text: 'Add a section' })],
+        [icon(IC.plus, 'plus'), el('span', { text: 'Add a section' })],
       ),
     ]),
   )
@@ -181,4 +183,5 @@ export function wireSectionNav(): void {
 
   byId('editor').addEventListener('scroll', onScroll, { passive: true })
   window.addEventListener('scroll', onScroll, { passive: true })
+  wireDirectionalHover(byId('sectionNav'))
 }

@@ -1,4 +1,5 @@
 import { byId } from '@/ui/dom/el'
+import { showNotice } from '@/ui/dom/notice'
 import { draft, getState } from '@/app/store'
 import { fileNameFor } from './photo'
 import { downloadPdf, renderPdf } from './render-pdf'
@@ -29,7 +30,7 @@ export async function exportPdf(): Promise<void> {
     setPdfBtnLabel('Downloaded')
   } catch (e) {
     setPdfBtnLabel('PDF failed')
-    byId('saveState').textContent = `PDF export failed: ${(e as Error).message}`
+    showNotice(`PDF export failed: ${(e as Error).message}`)
   } finally {
     button.disabled = false
   }

@@ -61,7 +61,7 @@ export const TOUR_STEPS: TourStep[] = [
   {
     id: 'customize',
     title: 'Make it yours',
-    body: 'Choose from six templates, including a parser-first Plain (ATS) layout, then tune the accent, typeface, density, page size and margins. Every change re-typesets the page.',
+    body: 'Choose from six purpose-led templates, including an ATS-friendly Simple layout for application portals, then tune the accent, typeface, density, page size and margins. Every change re-typesets the page.',
     target: () => optional('drawer'),
     place: 'left',
     enter: () => openDrawer('customizeBtn', 'drawer'),
@@ -84,15 +84,6 @@ export const TOUR_STEPS: TourStep[] = [
     place: 'bottom',
     enter: openLibrary,
     exit: closeLibrary,
-  },
-  {
-    id: 'tailor',
-    title: 'Track the application, not just the file',
-    body: 'Keep the company, role, job link, stage, applied date and notes beside a tailored draft. Paste the job description to compare wording and check common PDF compatibility problems — all locally.',
-    target: () => optional('tailorDrawer'),
-    place: 'left',
-    enter: () => openDrawer('tailorBtn', 'tailorDrawer'),
-    exit: () => closeDrawer('tailorBtn', 'tailorDrawer'),
   },
   {
     id: 'pdf',

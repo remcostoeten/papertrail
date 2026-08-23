@@ -10,6 +10,7 @@ export default tseslint.config(
       'dist-single',
       'node_modules',
       'reference',
+      'marketing',
       'dev-menu.config.ts',
       '**/.wrangler',
     ],

@@ -21,6 +21,9 @@
   align-items: center;
   gap: 4px;
 }
+.trust-actions {
+  margin-left: auto;
+}
 .appbar-sep {
   width: 1px;
   height: 20px;
@@ -65,7 +68,7 @@
 }
 .draft-switcher:hover,
 body:has(.library-view.open) .draft-switcher {
-  background: var(--panel-2);
+  background: var(--hover-surface);
 }
 .draft-switcher svg {
   flex: none;
@@ -92,28 +95,27 @@ body:has(.library-view.open) .draft-switcher svg {
 .brand .draft-switcher:has(.draft-name:empty) {
   display: none;
 }
-.save-state {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  flex: none;
-  padding: 3px 9px 3px 7px;
-  border-radius: 999px;
-  background: var(--panel-2);
-  font-size: 11px;
-  font-weight: 500;
-  color: var(--ink-soft);
+.notice {
+  position: fixed;
+  z-index: 50;
+  right: 20px;
+  bottom: 20px;
+  max-width: min(360px, calc(100vw - 40px));
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--ink) 14%, transparent);
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.35;
 }
-.save-state::before {
-  content: '';
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: currentColor;
-  opacity: 0.7;
-}
-.save-state:empty {
-  display: none;
+@media (max-width: 600px) {
+  .notice {
+    right: 12px;
+    bottom: 12px;
+    max-width: calc(100vw - 24px);
+  }
 }
 .account {
   position: relative;
@@ -132,7 +134,7 @@ body:has(.library-view.open) .draft-switcher svg {
 }
 .account-btn:hover .avatar,
 .account-btn[aria-expanded='true'] .avatar {
-  border-color: var(--accent);
+  border-color: var(--selected-border);
 }
 .appbar-menu {
   position: relative;
@@ -192,7 +194,7 @@ body:has(.library-view.open) .draft-switcher svg {
   font-weight: 600;
 }
 .account-menu-item:hover {
-  background: var(--panel-2);
+  background: var(--hover-surface);
 }
 .account-menu-hint {
   font-family: inherit;
@@ -271,13 +273,16 @@ body:has(.library-view.open) .draft-switcher svg {
   background: var(--panel);
   font-weight: 600;
   font-size: 13px;
-  transition: transform 160ms var(--ease-out);
+  transition:
+    background 140ms ease,
+    filter 140ms ease,
+    transform 140ms var(--ease-out);
 }
 .btn:active:not(:disabled) {
-  transform: scale(0.97);
+  transform: translateY(1px);
 }
 .btn:hover {
-  background: var(--panel-2);
+  background: var(--hover-surface);
 }
 .btn.primary {
   background: var(--accent);
@@ -285,7 +290,7 @@ body:has(.library-view.open) .draft-switcher svg {
   border-color: transparent;
 }
 .btn.primary:hover {
-  filter: brightness(1.06);
+  filter: brightness(1.025);
   background: var(--accent);
 }
 .btn.ghost {
@@ -293,7 +298,7 @@ body:has(.library-view.open) .draft-switcher svg {
   background: transparent;
 }
 .btn.ghost:hover {
-  background: var(--panel-2);
+  background: var(--hover-surface);
 }
 .btn.danger-text {
   color: var(--danger);
@@ -312,6 +317,13 @@ body:has(.library-view.open) .draft-switcher svg {
 .btn:disabled:hover {
   background: var(--panel);
 }
+.btn:focus-visible,
+.account-btn:focus-visible,
+.draft-switcher:focus-visible,
+.welcome-dismiss:focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: 3px;
+}
 .btn.icon-only {
   padding: 7px 9px;
 }
@@ -328,6 +340,9 @@ body:has(.library-view.open) .draft-switcher svg {
   margin-left: -1px;
 }
 
+/* On a phone the bar is two rows: the brand and account, then one horizontally scrolling row
+   of actions. The primary button is sticky at the row's right edge so the scroller never
+   hides it, and the rest slide underneath; its shadow is the only cue that they do. */
 @media (max-width: 640px) {
   .appbar {
     gap: 8px;
@@ -338,10 +353,12 @@ body:has(.library-view.open) .draft-switcher svg {
     align-items: center;
     gap: 8px;
     order: 1;
-    flex-basis: 100%;
+    flex-basis: calc(100% + 24px);
+    margin: 0 -12px;
+    padding: 2px 12px;
     overflow-x: auto;
+    overscroll-behavior-x: contain;
     scrollbar-width: none;
-    padding-bottom: 2px;
   }
   .appbar-actions::-webkit-scrollbar {
     display: none;
@@ -349,18 +366,46 @@ body:has(.library-view.open) .draft-switcher svg {
   .appbar-actions > * {
     flex: none;
   }
+  .trust-actions {
+    margin-left: 0;
+  }
   .appbar-actions #pdfBtn {
+    order: 1;
+    position: sticky;
+    right: 0;
     margin-left: auto;
+    box-shadow: -14px 0 12px -6px var(--panel);
+  }
+  .appbar .wide-only {
+    display: none;
+  }
+  .account {
+    margin-left: auto;
+  }
+  /* Wrapping is decided on the items' natural widths, before any shrinking, so a long draft
+     name would push the account onto its own row. A zero basis keeps them on one line and
+     lets the name take whatever is left. */
+  .brand {
+    flex: 1 1 0;
   }
   .brand strong {
     font-size: 15px;
   }
   .brand .draft-name {
-    max-width: 34vw;
+    max-width: 40vw;
   }
   .account-menu {
     right: -4px;
     min-width: 220px;
+  }
+  /* The scrolling row clips on both axes, so a menu opened from inside it has to leave it:
+     pinned to the viewport just under the bar, which is itself pinned to the top. */
+  .appbar-actions .account-menu {
+    position: fixed;
+    top: calc(var(--appbar-h) + 4px);
+    left: 12px;
+    right: auto;
+    max-width: calc(100vw - 24px);
   }
 }
 
@@ -376,6 +421,6 @@ body:has(.library-view.open) .draft-switcher svg {
     transition-duration: 100ms;
   }
   .btn:active:not(:disabled) {
-    transform: scale(0.99);
+    transform: none;
   }
 }

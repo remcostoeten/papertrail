@@ -162,24 +162,63 @@ function photoPicker(): HTMLInputElement {
   })
 }
 
+const DOUBLE_TAP_MS = 350
+const DOUBLE_TAP_SLOP = 24
+
+type Tap = { at: number; x: number; y: number }
+
+/**
+ * iOS Safari never synthesises `dblclick` from touches, so a second tap close in time and
+ * place to the first is recognised by hand. Browsers that do synthesise it (Chrome on
+ * Android) fire it right after the tap, which is why the tap handler returns the moment to
+ * ignore that echo.
+ */
+function doubleTapDetector(): (e: PointerEvent) => boolean {
+  let last: Tap | null = null
+  return e => {
+    const previous = last
+    last = { at: e.timeStamp, x: e.clientX, y: e.clientY }
+    return (
+      !!previous &&
+      e.timeStamp - previous.at < DOUBLE_TAP_MS &&
+      Math.hypot(e.clientX - previous.x, e.clientY - previous.y) < DOUBLE_TAP_SLOP
+    )
+  }
+}
+
 /** Turns the preview into a second editing surface. */
 export function wireInlineEdit(): void {
   const sheet = byId('sheet')
   sheet.classList.add('sheet-live')
   const picker = photoPicker()
   sheet.insertAdjacentElement('afterend', picker)
+  const isDoubleTap = doubleTapDetector()
+  let ignoreDblclickUntil = 0
 
-  sheet.addEventListener('dblclick', (e: MouseEvent) => {
-    const target = e.target as HTMLElement | null
+  function editAt(target: HTMLElement | null, x: number, y: number): boolean {
     if (target?.closest('.r-photo')) {
-      e.preventDefault()
       picker.click()
-      return
+      return true
     }
     const node = target?.closest<HTMLElement>('.r-edit')
-    if (!node || !sheet.contains(node) || node === active) return
-    e.preventDefault()
-    begin(node, e.clientX, e.clientY)
+    if (!node || !sheet.contains(node) || node === active) return false
+    begin(node, x, y)
+    return true
+  }
+
+  sheet.addEventListener('dblclick', (e: MouseEvent) => {
+    if (e.timeStamp < ignoreDblclickUntil) {
+      e.preventDefault()
+      return
+    }
+    if (editAt(e.target as HTMLElement | null, e.clientX, e.clientY)) e.preventDefault()
+  })
+
+  sheet.addEventListener('pointerup', (e: PointerEvent) => {
+    if (e.pointerType !== 'touch' || !isDoubleTap(e)) return
+    if (editAt(e.target as HTMLElement | null, e.clientX, e.clientY)) {
+      ignoreDblclickUntil = e.timeStamp + DOUBLE_TAP_MS
+    }
   })
 
   sheet.addEventListener('keydown', (e: KeyboardEvent) => {

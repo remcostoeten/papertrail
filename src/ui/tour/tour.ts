@@ -1,4 +1,4 @@
-import { el } from '@/ui/dom/el'
+import { byId, el } from '@/ui/dom/el'
 import { noop } from '@/shared/noop'
 import { TOUR_KEY } from '@/core/constants'
 import { TOUR_STEPS } from './steps'
@@ -30,6 +30,7 @@ let steps: TourStep[] = []
 let index = 0
 let settleTimers: number[] = []
 let lastFocus: HTMLElement | null = null
+let welcome: HTMLElement | null = null
 
 function hasSeenTour(): boolean {
   try {
@@ -290,6 +291,111 @@ export function endTour(): void {
   lastFocus?.focus({ preventScroll: true })
 }
 
+function closeWelcome(): void {
+  if (!welcome) return
+  const dying = welcome
+  welcome = null
+  document.removeEventListener('keydown', onWelcomeKey, true)
+  document.body.classList.remove('touring')
+  dying.classList.add('leaving')
+  window.setTimeout(() => dying.remove(), 180)
+  markTourSeen()
+  lastFocus?.focus({ preventScroll: true })
+}
+
+function onWelcomeKey(event: KeyboardEvent): void {
+  if (event.key !== 'Escape') return
+  event.preventDefault()
+  closeWelcome()
+}
+
+function welcomeAction(
+  title: string,
+  body: string,
+  action: () => void,
+  primary = false,
+): HTMLButtonElement {
+  return el(
+    'button',
+    {
+      class: `welcome-action${primary ? ' primary' : ''}`,
+      type: 'button',
+      onclick: () => {
+        closeWelcome()
+        action()
+      },
+    },
+    [el('strong', { text: title }), el('span', { text: body })],
+  )
+}
+
+function buildWelcome(): HTMLElement {
+  const card = el(
+    'div',
+    {
+      class: 'welcome-card',
+      role: 'dialog',
+      'aria-modal': 'true',
+      'aria-labelledby': 'welcomeTitle',
+      onclick: (event: MouseEvent) => event.stopPropagation(),
+    },
+    [
+      el('div', { class: 'welcome-mark', 'aria-hidden': 'true', text: 'P' }),
+      el('span', { class: 'welcome-eyebrow', text: 'A quieter way to make a résumé' }),
+      el('h1', { id: 'welcomeTitle', text: 'Start with the résumé you already have.' }),
+      el('p', {
+        class: 'welcome-body',
+        text: 'Papertrail is free to use without an account. Your draft stays in this browser until you choose to sync or share it.',
+      }),
+      el('div', { class: 'welcome-actions' }, [
+        welcomeAction(
+          'Import an existing résumé',
+          'PDF or Word file',
+          () => byId('newBtn').click(),
+          true,
+        ),
+        welcomeAction('Try an example', 'See the editor with real content', () =>
+          byId('menuExampleBtn').click(),
+        ),
+        welcomeAction('Start blank', 'Build from a clean page', () => byId('menuBlankBtn').click()),
+      ]),
+      el('div', { class: 'welcome-foot' }, [
+        el('button', {
+          class: 'btn ghost small',
+          type: 'button',
+          text: 'Take a quick tour',
+          onclick: () => {
+            closeWelcome()
+            startTour()
+          },
+        }),
+        el('button', {
+          class: 'welcome-dismiss',
+          type: 'button',
+          text: 'I’ll explore myself',
+          onclick: closeWelcome,
+        }),
+      ]),
+    ],
+  )
+
+  return el('div', { class: 'tour welcome-tour', 'aria-label': 'Get started' }, [
+    el('div', { class: 'tour-veil', onclick: closeWelcome }),
+    card,
+  ])
+}
+
+function startWelcome(): void {
+  if (welcome || overlay) return
+  lastFocus = document.activeElement as HTMLElement | null
+  welcome = buildWelcome()
+  document.body.appendChild(welcome)
+  document.body.classList.add('touring')
+  document.addEventListener('keydown', onWelcomeKey, true)
+  window.setTimeout(() => welcome?.classList.add('shown'), 0)
+  window.setTimeout(() => welcome?.querySelector<HTMLButtonElement>('.welcome-action')?.focus(), 0)
+}
+
 export function startTour(): void {
   if (overlay) return
   lastFocus = document.activeElement as HTMLElement | null
@@ -311,5 +417,5 @@ export function maybeStartTour(): void {
     return
   }
   if (hasSeenTour()) return
-  window.setTimeout(startTour, 450)
+  window.setTimeout(startWelcome, 450)
 }

@@ -1,4 +1,4 @@
-import { byId } from '@/ui/dom/el'
+import { showNotice } from '@/ui/dom/notice'
 import { primeHistory, recordHistory } from '@/core/history'
 import { currentDraft, migrate } from '@/core/state'
 import { mergeLibraries, recordDeletion } from '@/core/merge'
@@ -98,8 +98,7 @@ export function persist(): void {
   try {
     store.save(library)
     scheduleLibrarySync(library)
-    byId('saveState').textContent = 'Saved'
   } catch {
-    byId('saveState').textContent = 'Could not save'
+    showNotice('Could not save')
   }
 }

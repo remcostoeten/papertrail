@@ -5,16 +5,24 @@
 
 # Papertrail
 
-A local-first resume builder written in native TypeScript. There is no React, no Vue, no Svelte,
-no UI framework of any kind: the interface is built from a single `el()` DOM helper, and the
-shipped bundle carries zero runtime dependencies. Drafts live in browser storage, and **Download
-PDF** writes a real vector PDF, tagged for screen readers, with the exact typefaces you designed
-with embedded as subsetted fonts. No print dialog and no server round trip.
+Most resume editors get this backwards. They hand you sidebars, colour blocks and decorative
+flourishes — exactly the things a resume does not need. A resume should be plain, readable and out
+of its own way.
+
+Papertrail is free, with nothing held back behind an account. Drop in the resume you already have,
+as a PDF or a `.docx`, and start editing it immediately — no watermark, no export limit, no upsell
+at the download button. Download a real PDF when you are done, or hand out a read-only link that a
+recruiter opens without signing up for anything. Sign in and your drafts follow you, so you can
+keep a version per application and pick any of them back up later.
+
+Under the hood it is native TypeScript against the DOM — no React, no Vue, no Svelte, no UI
+framework of any kind — and the shipped bundle carries zero runtime dependencies. **Download PDF**
+writes a real vector PDF, tagged for screen readers, with the exact typefaces you designed with
+embedded as subsetted fonts. No print dialog and no server round trip.
 
 Sign in with Google or GitHub and the same library syncs to Cloudflare D1, merged by timestamp so
 a guest draft is never lost by signing in. Any draft can also become a read-only link at
-`/s/<token>` that a recruiter opens without an account, with its own anonymous view and download
-log.
+`/s/<token>`, with its own anonymous view and download log.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/media/editor-dark.png" />
@@ -61,12 +69,12 @@ CI runs typecheck, lint, format check, tests, and build on every push and pull r
 
 ## The draft library
 
-![The drafts drawer: five resume cards in a grid, each with edit, duplicate, tailor and delete actions, filtered by application stage](docs/media/drafts.png)
+![The drafts drawer: five resume cards in a grid, each with edit, duplicate, share and delete actions](docs/media/drafts.png)
 
 Every resume is a draft in a library, and every keystroke is saved as you make it. There is no
-save button, and nothing to lose by closing the tab. Drafts can be filtered by application stage
-and sorted by when you last touched them, and each card renders its own thumbnail, so you pick the
-right variant by looking at it rather than by reading names.
+save button, and nothing to lose by closing the tab. Drafts can be sorted by name or by when you
+last touched them, and each card renders its own thumbnail, so you pick the right variant by
+looking at it rather than by reading names.
 
 ![Opening the drafts drawer, switching between grid and list, and opening a different resume](docs/media/library.gif)
 
@@ -134,7 +142,7 @@ pnpm build:worker
 
 ## Share links
 
-![The read-only share viewer: the person's name and clickable contacts above the resume sheet, with zoom, print, download and "Open a copy in Papertrail" in the bar](docs/media/share.png)
+![The read-only share viewer: the person's name and clickable contacts above the resume sheet, with zoom, print, download and "Fork this resume" in the bar](docs/media/share.png)
 
 A signed-in user can hand any draft a link at `/s/<token>`, from the **Share** button in the
 drafts drawer. The token is 22 random characters and is the whole credential: anyone holding the
@@ -148,14 +156,14 @@ which avoids the failure where a link mailed last month quietly stops working. T
 how often each link was opened and when it was last read.
 
 **Activity.** Behind that counter, each link keeps a log of its last 200 events (opens, PDF
-downloads, copies and prints), reachable from the chart button in the drafts drawer, which
+downloads, forks and prints), reachable from the chart button in the drafts drawer, which
 shows a fortnight of opens and the most recent events. The log is anonymous by construction:
 the Worker stores a timestamp, the kind of event, the country Cloudflare reports and the bare
 host a reader arrived from, and never an IP address, user agent or anything identifying. Opens
-are recorded server-side; the other three are reported by the viewer over `POST
+and forks are recorded server-side; the rest are reported by the viewer over `POST
 /api/shared/:token/event`, which is same-origin and rate-limited.
 
-The viewer is a second entry point (`share.html` → `src/share.ts`) that reuses `renderPreview`
+The viewer is its own entry point (`share.html` → `src/share.ts`) that reuses `renderPreview`
 and `renderPdf` without loading the editor or the draft store. Above the sheet it names the
 person and repeats their contacts as real `mailto:`/`tel:`/`https:` links, because the sheet
 itself is a picture of a printed page, where an address is ink. A sticky toolbar carries page
@@ -163,11 +171,22 @@ navigation for a resume that runs past one page (fed by the same measured page c
 uses), a zoom that widens the sheet rather than scaling it, so the text is laid out larger and
 stays crisp, and print. Keys: `j`/`k` page, `+`/`-`/`0` zoom, `p` print, `d` download.
 
-A reader can also take the resume as a starting point: **Open a copy in Papertrail** sends them
-to the editor with the token (`/?copy=<token>`), which asks for a sign-in and then adds the
-snapshot to their library as a new draft of their own. The request survives the sign-in round trip
-(it is parked in `localStorage` for up to an hour), and the copy has no tie back to the original:
-it is theirs to edit, and the owner's link is unaffected.
+**Forking.** A reader can take the resume as a starting point, but only if the owner has said so:
+**Let readers fork this into their own Papertrail** in the drafts drawer is off for every link,
+including ones that already exist. With it on, the viewer grows a **Fork this resume** button that
+sends the reader to the editor with the token (`/?copy=<token>`), which asks for a sign-in and then
+adds the snapshot to their library as a new draft of their own. The request survives the sign-in
+round trip (it is parked in `localStorage` for up to an hour), and the copy has no tie back to the
+original: it is theirs to edit, and the owner's link is unaffected. Turning the setting off again
+closes the door on new forks without disturbing the count of the ones already taken.
+
+The drawer counts **distinct accounts**, not clicks. The completed fork goes through `POST
+/api/shared/:token/fork`, which needs a session, refuses a link whose owner has not opened it to
+forking, and deduplicates on `(token, account)` — so retrying, or forking again from a second
+device, stays one fork, and the owner opening their own link is not counted at all. That route is
+the only thing that can mint a `fork` event; the viewer cannot report one. What the viewer does
+report is the _intent_, once per browser, which is why the activity summary can read
+`1 forks of 3 started`: the gap is the readers who clicked and never signed in.
 
 A pasted link previews as the draft's name, the person and title from the snapshot, and a fixed
 card (`public/og.png`): the Worker rewrites the page's `<title>` and appends the Open Graph and
@@ -177,52 +196,9 @@ someone's CV behind the same token. Regenerate the card with `pnpm build:og` (he
 typeset in the same vendored faces as the sheet, with the mark from `src/assets/brand/`). The same
 command refreshes the maskable PWA icon used by `public/site.webmanifest`.
 
-## Tailoring
-
-![The Tailor drawer: a keyword match reading "17 of 40 possible terms already appear", terms split into "already in your resume" and "worth reviewing", and a wording note flagging a role with no numbers](docs/media/tailor.png)
-
-**Tailor for a job…**, a card action in the drafts drawer, duplicates a draft into a variant that
-remembers where it came from (`Draft.baseId`) and what it targets (`Draft.target`), then opens the
-**Tailor** drawer (the target icon in the app bar).
-
-Paste a job description there and it is matched against the resume's own text for a quick wording
-check: coverage plus separate lists of terms already present and worth reviewing. Common
-job-posting boilerplate is excluded, and missing terms are deliberately not inserted into the
-resume automatically. The matching is entirely local: `src/core/keywords.ts` extracts
-frequency-ranked single words and repeated two-word phrases (special characters inside a token,
-like `c++`, `c#`, `node.js`, survive tokenizing) and checks them word-boundary-aware against
-`resumeText()`, which walks every visible piece of the resume and skips hidden entries and
-invisible sections.
-
-The **Wording** block above it proofreads the visible text: a word typed twice, a doubled space or a
-space before a comma, an empty bullet, bullets in one section that end inconsistently or mix past and
-present tense, duty-shaped openers like "Responsible for", first-person bullets, roles whose bullets
-carry no numbers, and dates written more than one way across the resume. Findings are grouped by
-section and quote the offending wording, so each one links back to the card that holds it.
-`src/core/proofread.ts` is DOM-free and never rewrites anything. It names what it found and leaves
-the decision alone. Hidden entries and invisible sections are skipped, as they are everywhere else.
-
-The compatibility checklist flags common extraction problems without producing an ATS score or a
-hiring prediction. Its read-back is generated lazily from the exported PDF and passed through the
-same geometry-based PDF reader used by imports, so it reflects the file rather than reconstructing
-ideal text from the resume model. Findings link back to the relevant editor card or appearance
-control.
-
-When a variant has a base draft, the drawer also shows a **Compared with base** block: entries
-newly hidden in the variant, sections added, removed or hidden, and how many shared entries
-changed. It is computed by the DOM-free `src/core/variant-diff.ts`, matching sections and entries
-by id rather than position.
-
-A tailored draft is an ordinary draft otherwise: it syncs, shares and deletes like any other. Its
-application record keeps the company, role, job URL, stage, applied date and notes beside the
-resume variant. The drafts drawer shows that context and can filter the library by application
-stage. Tailoring and application fields are optional, so an older client or draft is unaffected;
-the Worker stores them in dedicated columns on `drafts` (`worker/migrations/0004_tailoring.sql` and
-`worker/migrations/0006_applications.sql`) rather than folding them into the resume JSON blob.
-
 ## Templates and appearance
 
-![The six templates side by side: Classic, Sidebar, Ledger, LaTeX, Compact and Plain (ATS), each showing the same resume](docs/media/templates.png)
+![The six templates side by side: Classic, Sidebar, Modern, Academic, Compact and Simple, each showing the same resume](docs/media/templates.png)
 
 Six templates render the same resume six ways. Switching between them is instant and lossless.
 Nothing about the content changes, only how it is set:
@@ -318,15 +294,17 @@ what a strict reading allows. Renaming those two families resolves it.
 The XMP packet declares `pdfuaid:part 1`. The writer implements what PDF/UA-1 asks for: tagged
 content, artifacted decoration, embedded fonts with `ToUnicode`, a document title with
 `/DisplayDocTitle`, non-skipping heading levels, `/Tabs /S`, and tagged annotations. The output
-has not, however, been through a formal conformance checker such as veraPDF. Treat the claim as
-the author's intent, and validate before relying on it in a compliance context.
+passes veraPDF 1.30.2's PDF/UA-1 profile across the golden suite and a 17-document real-world
+résumé corpus. The [validation record](docs/resume-output-validation.md) covers the corpus,
+screen-reader smoke test and remaining limits.
 
-The **Plain (ATS)** template is the parser-first choice and the picker marks it as recommended.
+The **Simple** template is the parser-first, ATS-friendly choice for application portals. The
+picker recommends **Classic** as the strongest all-round choice rather than implying one layout is
+best for every application.
 Beyond dropping colour it reads every headed table as a labelled list (one line per row, each
 value prefixed with its column header), leaves the photo off the page, and sets skills as running
 text, so a system that flattens the PDF to text still sees each row intact. Those choices are
-`Style` flags (`flattenTables`, `photo`, `typesetTags`) read by both the preview and the writer, and
-the ATS check stops flagging tables and photos on a template that already handles them.
+`Style` flags (`flattenTables`, `photo`, `typesetTags`) read by both the preview and the writer.
 
 `tests/golden/` holds a reference PDF per template. `pnpm test` rebuilds each one and
 compares bytes, so any change to layout, metrics, or serialization has to be deliberate.
@@ -336,7 +314,7 @@ After an intentional change, review the diff and re-record with `pnpm test:updat
 
 Sections are drag-reorderable and each one can be duplicated, hidden, or pinned to either
 column of the two-column template. Entries carry an optional link and can be hidden
-individually, which is useful for tailoring one draft per application without losing the
+individually, which is useful for keeping one draft per application without losing the
 material. Undo and redo cover the whole resume and coalesce rapid typing into single steps.
 
 The preview is a second editing surface: double-click any value on the sheet to edit it in place,
@@ -344,8 +322,8 @@ The preview is a second editing surface: double-click any value on the sheet to 
 a format bar with bold, italic, underline and link (`Ctrl`/`Cmd` + `K`) over it, and that works on
 every field (a role, a date, a skill, a heading, your name), not only on the summary and
 descriptions. One-line fields keep inline formatting only (no line breaks or lists), it is stored
-as the same sanitised HTML the descriptions use, and it reaches the PDF, the `.docx` and the ATS
-preview as real bold / italic / link runs. A value with no formatting left stays plain text. The
+as the same sanitised HTML the descriptions use, and it reaches the PDF and the `.docx` as real
+bold / italic / link runs. A value with no formatting left stays plain text. The
 sidebar's inputs show that markup literally; edit those fields on the sheet to keep the formatting.
 
 | Shortcut               | Does          |
@@ -439,9 +417,8 @@ same schema, and "Download .json" writes the plain Papertrail export envelope.
 | `tests/doc.test.ts`        | PDF object graph and page geometry                                     |
 | `tests/color.test.ts`      | Colour parsing and mixing                                              |
 | `tests/golden.test.ts`     | Byte comparison against a reference PDF per template                   |
-| `tests/app.test.ts`        | A real boot of the UI against `index.html` under jsdom                 |
+| `tests/app.test.ts`        | A real boot of the UI against `app.html` under jsdom                   |
 | `tests/pdf-import.test.ts` | The PDF reader, including a round trip through our own PDF writer      |
-| `tests/proofread.test.ts`  | The wording rules, including what each one deliberately leaves alone   |
 
 The font tests run against the checked-in `.woff` files rather than a fixture, so a bad
 `pnpm build:fonts` run fails here rather than silently shipping.

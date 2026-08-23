@@ -20,12 +20,12 @@
 }
 .tighten-btn:hover {
   color: var(--ink);
-  background: var(--panel-2);
+  background: var(--hover-surface);
 }
 .tighten-btn[aria-expanded='true'] {
   color: var(--ink);
-  background: var(--panel-2);
-  border-color: var(--accent);
+  background: var(--active-surface);
+  border-color: var(--selected-border);
 }
 .tighten-btn svg {
   width: 12px;
@@ -69,7 +69,7 @@
   text-align: left;
 }
 .tighten-option:hover {
-  background: var(--panel-2);
+  background: var(--hover-surface);
 }
 .tighten-option[data-fits='false'] {
   color: var(--ink-soft);

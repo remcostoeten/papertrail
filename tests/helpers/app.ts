@@ -14,7 +14,7 @@ export type AppHarness = {
 type Setup<T extends object> = (harness: AppHarness) => Promise<T> | T
 
 function mountDocument(): void {
-  const html = readFileSync(join(process.cwd(), 'index.html'), 'utf8')
+  const html = readFileSync(join(process.cwd(), 'app.html'), 'utf8')
   const body = /<body>([\s\S]*)<\/body>/.exec(html)?.[1] ?? ''
   document.body.innerHTML = body
 }

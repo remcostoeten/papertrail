@@ -49,13 +49,16 @@
   background: transparent;
   color: var(--ink-soft);
   text-align: left;
-  transition: transform 160ms var(--rail-ease);
+  transition:
+    transform 160ms var(--rail-ease),
+    background-color 200ms var(--ease-out),
+    color 200ms var(--ease-out);
 }
 .tool-btn > span:first-child {
   justify-self: center;
 }
 .tool-btn:active {
-  transform: scale(0.97);
+  transform: translateY(1px);
 }
 .tool-label {
   min-width: 0;
@@ -101,12 +104,12 @@
   }
 }
 .tool-btn:hover {
-  background: var(--panel-2);
+  background-color: color-mix(in srgb, var(--ink) 6%, transparent);
   color: var(--ink);
 }
 .tool-btn[aria-expanded='true'] {
-  background: var(--accent);
-  color: var(--accent-ink);
+  background-color: color-mix(in srgb, var(--ink) 9%, transparent);
+  color: var(--ink);
 }
 .tool-dot {
   position: absolute;
@@ -118,7 +121,7 @@
   box-shadow: 0 0 0 2px var(--panel);
 }
 .tool-btn[aria-expanded='true'] .tool-dot {
-  box-shadow: 0 0 0 2px var(--accent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--ink) 9%, var(--panel));
 }
 .tool-pop {
   position: absolute;
@@ -199,6 +202,7 @@
     position: sticky;
     top: calc(var(--chrome-h) + 4px);
     width: auto;
+    margin-top: 0;
     align-self: center;
     max-width: 100%;
   }
@@ -249,28 +253,32 @@
     padding: 10px 10px 64px;
   }
   /* A popover centred on its own button runs off the screen at the ends of the row, so
-     it spans the toolbar instead — which means the toolbar must not clip it. */
+     it spans the toolbar instead — which means the toolbar must not clip it. The row stays
+     a single line (it is sticky, and every row costs the sheet height) by letting the
+     buttons shrink on the narrowest phones. */
   .stage-tools {
     align-self: stretch;
   }
   .tools-rail {
     overflow: visible;
-    display: grid;
-    grid-template-columns: repeat(4, 44px);
+    display: flex;
     justify-content: center;
-    gap: 4px;
+    gap: 2px;
   }
   .tool {
     position: static;
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: 44px;
   }
   .tool-btn {
-    width: 44px;
-    grid-template-columns: 44px;
-    height: 44px;
+    width: 100%;
+    grid-template-columns: 1fr;
+    height: 40px;
   }
   .tool-dot {
-    left: 26px;
-    top: 26px;
+    left: calc(50% + 3px);
+    top: 23px;
   }
   .tool-spacer {
     margin: 0;

@@ -1,5 +1,4 @@
 import { migrate } from '@/core/state'
-import { isApplication } from '@/core/application'
 import type { Draft, Library, Revision, Tombstone } from '@/core/types'
 
 export type LibraryBackup = {
@@ -29,7 +28,6 @@ function isDraft(value: unknown): value is Draft {
     typeof value.name === 'string' &&
     typeof value.updated === 'number' &&
     isRecord(value.data) &&
-    (value.application === undefined || isApplication(value.application)) &&
     (value.revisions === undefined ||
       (Array.isArray(value.revisions) && value.revisions.every(isRevision)))
   )

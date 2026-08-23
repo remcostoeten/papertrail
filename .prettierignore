@@ -4,3 +4,4 @@ node_modules
 pnpm-lock.yaml
 reference
 tests/golden
+marketing

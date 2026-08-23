@@ -1,6 +1,6 @@
 import { getState } from '@/app/store'
 import { el } from '@/ui/dom/el'
-import { IC, icon } from '@/ui/dom/icons'
+import { IC, icon, type IconName } from '@/ui/dom/icons'
 import { tip } from '@/ui/dom/tooltip'
 import {
   SEGMENTS,
@@ -20,14 +20,14 @@ type ToolKey = 'template' | 'accent' | SettingsKey
 type Tool = {
   key: ToolKey
   label: string
-  icon: string
+  icon: IconName
   build: () => HTMLElement
   wire?: (panel: HTMLElement) => void
 }
 
 const TOOLBAR_ID = 'stageTools'
 
-function segmentTool(key: SettingsKey, glyph: string, slider?: SliderKey): Tool {
+function segmentTool(key: SettingsKey, glyph: IconName, slider?: SliderKey): Tool {
   return {
     key,
     label: SEGMENTS[key].label,
@@ -47,7 +47,7 @@ const TOOLS: Tool[] = [
   {
     key: 'template',
     label: 'Template',
-    icon: IC.template,
+    icon: 'template',
     build: () => {
       const grid = el('div', { class: 'tpl-grid' })
       mountTemplateGrid(grid)
@@ -57,18 +57,18 @@ const TOOLS: Tool[] = [
   {
     key: 'accent',
     label: 'Accent color',
-    icon: IC.palette,
+    icon: 'palette',
     build: () => {
       const wrap = el('div', { class: 'swatches' })
       mountSwatches(wrap)
       return wrap
     },
   },
-  segmentTool('font', IC.type),
-  segmentTool('size', IC.textSize),
-  segmentTool('spacing', IC.density, 'spacing'),
-  segmentTool('margin', IC.margins, 'margin'),
-  segmentTool('pageSize', IC.page),
+  segmentTool('font', 'type'),
+  segmentTool('size', 'textSize'),
+  segmentTool('spacing', 'density', 'spacing'),
+  segmentTool('margin', 'margins', 'margin'),
+  segmentTool('pageSize', 'page'),
 ]
 
 let toolbar: HTMLElement | null = null
@@ -152,7 +152,7 @@ function buildTool(tool: Tool, index: number, total: number): HTMLElement {
       'aria-expanded': 'false',
       'aria-controls': pop.id,
     },
-    [icon(tool.icon), toolLabel(tool.label)],
+    [icon(IC[tool.icon], tool.icon), toolLabel(tool.label)],
   )
   button.style.setProperty('--i', String(index))
   if (tool.key === 'accent')
@@ -204,7 +204,7 @@ export function wireToolbar(): void {
         document.getElementById('customizeBtn')?.click()
       },
     },
-    [icon(IC.sliders), toolLabel('All settings')],
+    [icon(IC.sliders, 'sliders'), toolLabel('All settings')],
   )
   more.style.setProperty('--i', String(TOOLS.length))
   toolbar.appendChild(el('div', { class: 'tool tool-spacer' }, [more]))

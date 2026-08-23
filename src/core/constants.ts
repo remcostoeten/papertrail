@@ -14,6 +14,8 @@ export const OLD_KEY = 'papertrail-resume-v1'
 export const ACCOUNT_KEY = 'papertrail-account-v1'
 export const TOUR_KEY = 'papertrail-tour-v2'
 export const PENDING_COPY_KEY = 'papertrail-pending-copy-v1'
+/** Share events this browser has already reported, so a second click is not a second reader. */
+export const REPORTED_ONCE_KEY = 'papertrail-share-reported-v1'
 /** Query parameter the share viewer sends a reader to the editor with, carrying the share token. */
 export const COPY_PARAM = 'copy'
 
@@ -62,6 +64,10 @@ export const TEMPLATES: Template[] = [
   {
     key: 'classic',
     label: 'Classic',
+    hint: {
+      badge: 'Recommended',
+      reason: 'The strongest all-round choice for most roles and ways of sharing a resume.',
+    },
     thumb: [
       'top:8%;left:8%;width:50%;height:7%',
       'acc top:8%;left:8%;width:50%;height:7%',
@@ -72,6 +78,40 @@ export const TEMPLATES: Template[] = [
       'acc top:55%;left:8%;width:30%;height:3%',
       'top:62%;left:8%;width:84%;height:2.5%',
       'top:68%;left:8%;width:60%;height:2.5%',
+    ],
+  },
+  {
+    key: 'plain',
+    label: 'Simple',
+    hint: {
+      badge: 'ATS-friendly',
+      reason:
+        'Best for application portals: one column, no colour or photo, skills as running text, ' +
+        'and tables read one row per line. Parsing still depends on the employer’s system.',
+    },
+    thumb: [
+      'top:8%;left:8%;width:50%;height:7%',
+      'top:20%;left:8%;width:84%;height:3%',
+      'top:30%;left:8%;width:30%;height:3%',
+      'top:37%;left:8%;width:84%;height:2.5%',
+      'top:43%;left:8%;width:70%;height:2.5%',
+      'top:55%;left:8%;width:30%;height:3%',
+      'top:62%;left:8%;width:84%;height:2.5%',
+      'top:68%;left:8%;width:60%;height:2.5%',
+    ],
+  },
+  {
+    key: 'ledger',
+    label: 'Modern',
+    thumb: [
+      'top:8%;left:8%;width:50%;height:7%',
+      'acc top:19%;left:8%;width:84%;height:1.5%',
+      'acc top:27%;left:8%;width:20%;height:3%',
+      'top:27%;left:36%;width:56%;height:2.5%',
+      'top:33%;left:36%;width:48%;height:2.5%',
+      'acc top:45%;left:8%;width:20%;height:3%',
+      'top:45%;left:36%;width:56%;height:2.5%',
+      'top:51%;left:36%;width:40%;height:2.5%',
     ],
   },
   {
@@ -91,22 +131,8 @@ export const TEMPLATES: Template[] = [
     ],
   },
   {
-    key: 'ledger',
-    label: 'Ledger',
-    thumb: [
-      'top:8%;left:8%;width:50%;height:7%',
-      'acc top:19%;left:8%;width:84%;height:1.5%',
-      'acc top:27%;left:8%;width:20%;height:3%',
-      'top:27%;left:36%;width:56%;height:2.5%',
-      'top:33%;left:36%;width:48%;height:2.5%',
-      'acc top:45%;left:8%;width:20%;height:3%',
-      'top:45%;left:36%;width:56%;height:2.5%',
-      'top:51%;left:36%;width:40%;height:2.5%',
-    ],
-  },
-  {
     key: 'latex',
-    label: 'LaTeX',
+    label: 'Academic',
     thumb: [
       'top:8%;left:8%;width:38%;height:6%',
       'top:9%;left:62%;width:30%;height:2.5%',
@@ -146,26 +172,6 @@ export const TEMPLATES: Template[] = [
       'top:69.5%;left:8%;width:84%;height:0.7%;opacity:.35',
       'top:74%;left:8%;width:44%;height:2.4%',
       'top:74%;left:76%;width:16%;height:2.4%',
-    ],
-  },
-  {
-    key: 'plain',
-    label: 'Plain (ATS)',
-    hint: {
-      badge: 'Recommended',
-      reason:
-        'Built for applicant tracking systems: one column, no colour or photo, skills as running ' +
-        'text, and any table read out one row per line so nothing is split apart.',
-    },
-    thumb: [
-      'top:8%;left:8%;width:50%;height:7%',
-      'top:20%;left:8%;width:84%;height:3%',
-      'top:30%;left:8%;width:30%;height:3%',
-      'top:37%;left:8%;width:84%;height:2.5%',
-      'top:43%;left:8%;width:70%;height:2.5%',
-      'top:55%;left:8%;width:30%;height:3%',
-      'top:62%;left:8%;width:84%;height:2.5%',
-      'top:68%;left:8%;width:60%;height:2.5%',
     ],
   },
 ]

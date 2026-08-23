@@ -69,7 +69,7 @@ describe('finishing a sign-in', () => {
       headers: { cookie: 'papertrail_oauth_state=github%3Areal-nonce' },
     })
     expect(response.status).toBe(302)
-    expect(response.headers.get('location')).toBe(`${env.APP_ORIGIN}/`)
+    expect(response.headers.get('location')).toBe(`${env.APP_ORIGIN}/app`)
     expect(response.headers.get('set-cookie')).not.toContain('papertrail_session=')
   })
 

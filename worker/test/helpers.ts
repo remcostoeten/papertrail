@@ -69,14 +69,6 @@ export async function readLibrary(cookie: string): Promise<{
     name: string
     updated: number
     data: Json
-    application?: {
-      company: string
-      role: string
-      url: string
-      stage: string
-      appliedAt: string
-      notes: string
-    }
     revisions?: { id: string; at: number; label?: string; data: Json }[]
   }[]
   deleted: { id: string; at: number; draft?: Json }[]

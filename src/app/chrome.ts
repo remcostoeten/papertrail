@@ -10,11 +10,17 @@ import { loadNextExample, newDraft, startImport } from '@/ui/library/render-libr
 
 type View = 'edit' | 'preview'
 
+type ChromeDocument = Document & {
+  __papertrailChromeKeydown?: (event: KeyboardEvent) => void
+}
+
 export function setView(view: View): void {
   const previous = document.body.getAttribute('data-view')
   document.body.setAttribute('data-view', view)
   byId('tabEdit').setAttribute('aria-selected', String(view === 'edit'))
   byId('tabPreview').setAttribute('aria-selected', String(view === 'preview'))
+  byId('tabEdit').setAttribute('tabindex', view === 'edit' ? '0' : '-1')
+  byId('tabPreview').setAttribute('tabindex', view === 'preview' ? '0' : '-1')
   // The stage is display:none in the edit view, so the sheet measured 0px wide and the
   // page guides were never drawn. Measure again now that it has a width.
   if (view === 'preview' && previous !== 'preview') refreshPreview()
@@ -25,6 +31,13 @@ const menus: [trigger: string, menu: string][] = [
   ['signInBtn', 'signInMenu'],
   ['newBtn', 'newMenu'],
 ]
+
+const drawers: [drawer: string, trigger: string][] = [
+  ['drawer', 'customizeBtn'],
+  ['libraryDrawer', 'libraryBtn'],
+]
+
+let drawerReturnFocus: HTMLElement | null = null
 
 const FOCUSABLE_SELECTOR = [
   'a[href]',
@@ -48,14 +61,39 @@ function closeMenus(): void {
   })
 }
 
-function closeDrawers(): void {
-  ;['drawer', 'libraryDrawer', 'shortcutsDrawer', 'tailorDrawer'].forEach(id => {
-    byId(id).classList.remove('open')
+function setDrawerState(drawer: HTMLElement, open: boolean): void {
+  drawer.classList.toggle('open', open)
+  drawer.inert = !open
+  drawer.setAttribute('aria-hidden', String(!open))
+}
+
+function closeDrawers(restoreFocus = false): void {
+  drawers.forEach(([drawer, trigger]) => {
+    setDrawerState(byId(drawer), false)
+    byId(trigger).setAttribute('aria-expanded', 'false')
   })
-  ;['customizeBtn', 'libraryBtn', 'tailorBtn'].forEach(id => {
-    byId(id).setAttribute('aria-expanded', 'false')
-  })
+  setDrawerState(byId('shortcutsDrawer'), false)
   closeMenus()
+  if (restoreFocus && drawerReturnFocus?.isConnected && !drawerReturnFocus.hidden) {
+    drawerReturnFocus.focus()
+  }
+  drawerReturnFocus = null
+}
+
+function openDrawer(drawer: HTMLElement, trigger: HTMLElement): void {
+  closeDrawers()
+  drawerReturnFocus = trigger
+  setDrawerState(drawer, true)
+  trigger.setAttribute('aria-expanded', 'true')
+  queueMicrotask(() => focusableIn(drawer)[0]?.focus())
+}
+
+function openShortcuts(trigger: HTMLElement): void {
+  closeDrawers()
+  drawerReturnFocus = trigger
+  const drawer = byId('shortcutsDrawer')
+  setDrawerState(drawer, true)
+  queueMicrotask(() => focusableIn(drawer)[0]?.focus())
 }
 
 function wireMenu(triggerId: string, menuId: string): void {
@@ -66,11 +104,45 @@ function wireMenu(triggerId: string, menuId: string): void {
     e.stopPropagation()
     const open = isTransientHidden(menu)
     closeDrawers()
-    if (open) showTransient(menu)
+    if (open) {
+      showTransient(menu)
+      queueMicrotask(() => menu.querySelector<HTMLElement>('[role="menuitem"]')?.focus())
+    }
     trigger.setAttribute('aria-expanded', String(open))
   })
 
+  trigger.addEventListener('keydown', e => {
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return
+    e.preventDefault()
+    if (isTransientHidden(menu)) trigger.click()
+    const items = [...menu.querySelectorAll<HTMLElement>('[role="menuitem"]')]
+    const target = e.key === 'ArrowUp' ? items.at(-1) : items[0]
+    queueMicrotask(() => target?.focus())
+  })
+
+  menu.addEventListener('keydown', e => {
+    const items = [...menu.querySelectorAll<HTMLElement>('[role="menuitem"]')]
+    const index = items.indexOf(document.activeElement as HTMLElement)
+    let target: HTMLElement | undefined
+    if (e.key === 'ArrowDown') target = items[(index + 1) % items.length]
+    else if (e.key === 'ArrowUp') target = items[(index - 1 + items.length) % items.length]
+    else if (e.key === 'Home') target = items[0]
+    else if (e.key === 'End') target = items.at(-1)
+    else if (e.key === 'Escape') {
+      e.preventDefault()
+      closeMenus()
+      trigger.focus()
+      return
+    } else if (e.key === 'Tab') {
+      closeMenus()
+      return
+    } else return
+    e.preventDefault()
+    target?.focus()
+  })
+
   document.addEventListener('click', e => {
+    if (!menu.isConnected) return
     const target = e.target as Node | null
     if (isTransientHidden(menu) || !target) return
     if (!menu.contains(target) && !trigger.contains(target)) closeMenus()
@@ -94,19 +166,17 @@ function wireDrawer(drawerId: string, btnId: string): void {
 
   btn.addEventListener('click', () => {
     const wasOpen = drawer.classList.contains('open')
-    closeDrawers()
-    if (wasOpen) return
-    drawer.classList.add('open')
-    btn.setAttribute('aria-expanded', 'true')
-    queueMicrotask(() => focusableIn(drawer)[0]?.focus())
+    if (wasOpen) {
+      closeDrawers(true)
+      return
+    }
+    openDrawer(drawer, btn)
   })
 
   drawer.addEventListener('keydown', e => {
     if (e.key === 'Escape') {
       e.preventDefault()
-      drawer.classList.remove('open')
-      btn.setAttribute('aria-expanded', 'false')
-      btn.focus()
+      closeDrawers(true)
       return
     }
     if (e.key !== 'Tab') return
@@ -139,10 +209,12 @@ function wireDrawer(drawerId: string, btnId: string): void {
   )
 
   document.addEventListener('click', () => {
+    if (!drawer.isConnected) return
     if (startedInside) return
     if (!drawer.classList.contains('open')) return
-    drawer.classList.remove('open')
+    setDrawerState(drawer, false)
     btn.setAttribute('aria-expanded', 'false')
+    drawerReturnFocus = null
   })
 }
 
@@ -174,9 +246,14 @@ function isTyping(target: EventTarget | null): boolean {
 }
 
 function wireShortcuts(): void {
-  document.addEventListener('keydown', e => {
+  const chromeDocument = document as ChromeDocument
+  if (chromeDocument.__papertrailChromeKeydown) {
+    document.removeEventListener('keydown', chromeDocument.__papertrailChromeKeydown)
+  }
+
+  function handleKeydown(e: KeyboardEvent): void {
     if (e.key === 'Escape') {
-      closeDrawers()
+      closeDrawers(true)
       return
     }
 
@@ -185,7 +262,8 @@ function wireShortcuts(): void {
       // A bare `?` opens help, but only when the user is not writing.
       if (e.key === '?' && !isTyping(e.target)) {
         e.preventDefault()
-        byId('shortcutsDrawer').classList.toggle('open')
+        if (byId('shortcutsDrawer').classList.contains('open')) closeDrawers(true)
+        else openShortcuts(e.target as HTMLElement)
       }
       return
     }
@@ -215,13 +293,14 @@ function wireShortcuts(): void {
       e.preventDefault()
       byId('libraryBtn').click()
     }
-  })
+  }
+  chromeDocument.__papertrailChromeKeydown = handleKeydown
+  document.addEventListener('keydown', handleKeydown)
 }
 
 export function wireChrome(): void {
   wireDrawer('drawer', 'customizeBtn')
   wireDrawer('libraryDrawer', 'libraryBtn')
-  wireDrawer('tailorDrawer', 'tailorBtn')
 
   byId('draftSwitcherBtn').addEventListener('click', () => byId('libraryBtn').click())
   byId('printBtn').addEventListener('click', () => window.print())
@@ -232,18 +311,17 @@ export function wireChrome(): void {
 
   byId('undoBtn').addEventListener('click', () => applyHistory(undo()))
   byId('redoBtn').addEventListener('click', () => applyHistory(redo()))
-  byId('shortcutsClose').addEventListener('click', closeDrawers)
+  byId('shortcutsClose').addEventListener('click', () => closeDrawers(true))
+  byId('drawerClose').addEventListener('click', () => closeDrawers(true))
   byId('tourBtn').addEventListener('click', () => {
     closeDrawers()
     startTour()
   })
   wireMenuAction('menuLibraryBtn', () => byId('libraryBtn').click())
-  wireMenuAction('menuTailorBtn', () => byId('tailorBtn').click())
   wireMenuAction('menuCustomizeBtn', () => byId('customizeBtn').click())
   wireMenuAction('menuThemeBtn', toggleTheme)
   wireMenuAction('menuShortcutsBtn', () => {
-    closeDrawers()
-    byId('shortcutsDrawer').classList.add('open')
+    openShortcuts(byId('accountBtn'))
   })
   wireMenuAction('menuTourBtn', () => {
     closeDrawers()
@@ -257,6 +335,15 @@ export function wireChrome(): void {
   wireMenuAction('menuPasteImportBtn', () => startImport('paste'))
   wireMenuAction('signOutBtn', () => void signOut())
   menus.forEach(([trigger, menu]) => wireMenu(trigger, menu))
+
+  byId('viewTabs').addEventListener('keydown', e => {
+    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return
+    e.preventDefault()
+    const preview = e.key === 'ArrowRight' || e.key === 'End'
+    const tab = byId<HTMLButtonElement>(preview ? 'tabPreview' : 'tabEdit')
+    tab.click()
+    tab.focus()
+  })
 
   wireAccount()
   setHistoryListener(syncHistoryButtons)

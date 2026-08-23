@@ -176,31 +176,12 @@ export type Revision = {
   label?: string
 }
 
-export type ApplicationStage =
-  'preparing' | 'applied' | 'interview' | 'offer' | 'rejected' | 'withdrawn'
-
-export type Application = {
-  company: string
-  role: string
-  url: string
-  stage: ApplicationStage
-  appliedAt: string
-  notes: string
-}
-
 export type Draft = {
   id: Uid
   name: string
   updated: number
   data: Resume
-  /** The draft this one was tailored from, if it is a tailored variant. */
-  baseId?: Uid
   revisions?: Revision[]
-  /** Short label for the job this variant targets, e.g. "Acme — Senior FE". */
-  target?: string
-  /** Pasted job description, used to compute the keyword match in the Tailor drawer. */
-  jobText?: string
-  application?: Application
   /**
    * Set to a `SAMPLES` key while this draft holds a built-in example. Cycling replaces the
    * data in place instead of littering the library, and Clear removes the draft outright.
@@ -230,9 +211,13 @@ export type Share = {
   updated: number
   views: number
   lastViewed: number | null
+  /** Whether the viewer offers to fork the resume. Off until the owner turns it on. */
+  forkable: boolean
+  /** Distinct accounts that have forked this link, not clicks. */
+  forks: number
 }
 
-export type ShareEventKind = 'open' | 'download' | 'copy' | 'print'
+export type ShareEventKind = 'open' | 'download' | 'copy' | 'print' | 'fork'
 
 /** Anonymous by construction: the server records no IP, user agent or identity of any kind. */
 export type ShareEvent = {

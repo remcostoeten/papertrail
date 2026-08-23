@@ -399,13 +399,13 @@ export const SAMPLES: Sample[] = [
   {
     key: 'researcher',
     label: 'Example — Academic',
-    blurb: 'LaTeX template, publications and grants, wide margins',
+    blurb: 'Academic template, publications and grants, wide margins',
     build: researcher,
   },
   {
     key: 'switcher',
     label: 'Example — Career switcher',
-    blurb: 'Ledger template, relaxed spacing, non-linear history',
+    blurb: 'Modern template, relaxed spacing, non-linear history',
     build: switcher,
   },
 ]

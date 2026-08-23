@@ -5,6 +5,7 @@ import { refreshAll } from '@/app/refresh'
 import { apiRequest } from '@/storage/api'
 import { isSignedIn } from '@/storage/account-sync'
 import { byId } from '@/ui/dom/el'
+import { showNotice } from '@/ui/dom/notice'
 import { uid } from '@/shared/uid'
 import { noop } from '@/shared/noop'
 import type { Draft, Resume } from '@/core/types'
@@ -46,7 +47,7 @@ function writePending(pending: PendingCopy | null): void {
 }
 
 function status(message: string): void {
-  byId('saveState').textContent = message
+  showNotice(message)
 }
 
 /**
@@ -65,18 +66,25 @@ export function claimCopyRequest(): void {
 function promptSignIn(): void {
   const signIn = byId<HTMLButtonElement>('signInBtn')
   if (signIn.hidden) {
-    status('Sign in is unavailable, so the shared resume could not be copied')
+    status('Sign in is unavailable, so the shared resume could not be forked')
     writePending(null)
     return
   }
-  status('Sign in to copy this shared resume into your library')
+  status('Sign in to fork this resume into your library')
   signIn.click()
 }
 
+/**
+ * Goes through the fork route rather than the public read: that one is authenticated, so the
+ * owner's counter can be deduplicated by account, and it is the only route that will hand over
+ * a snapshot the owner has not opened to forking.
+ */
 async function copyShared(token: string): Promise<void> {
-  const shared = await apiRequest<SharedResume>(`/api/shared/${encodeURIComponent(token)}`)
-  if (!shared) {
-    status('That share link has been turned off, so there was nothing to copy')
+  const shared = await apiRequest<SharedResume>(`/api/shared/${encodeURIComponent(token)}/fork`, {
+    method: 'POST',
+  })
+  if (!shared?.data) {
+    status('That link is no longer open to forking, so there was nothing to copy')
     return
   }
   const created: Draft = {
@@ -89,7 +97,7 @@ async function copyShared(token: string): Promise<void> {
   switchDraft(created.id)
   refreshAll()
   persist()
-  status(`Copied "${created.name}" into your library`)
+  status(`Forked "${created.name}" into your library`)
 }
 
 /**

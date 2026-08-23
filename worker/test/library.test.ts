@@ -45,24 +45,6 @@ describe('PUT /api/library', () => {
     expect(library.deleted[0]?.draft).toEqual(removed)
   })
 
-  it('round-trips application metadata', async () => {
-    const { cookie } = await signIn()
-    const application = {
-      company: 'Acme',
-      role: 'Senior Frontend Engineer',
-      url: 'https://example.com/jobs/frontend',
-      stage: 'interview',
-      appliedAt: '2026-08-20',
-      notes: 'Technical interview on Monday.',
-    }
-    await putLibrary(cookie, {
-      currentId: 'a',
-      drafts: [{ ...draft('a', 1000), application }],
-    })
-
-    expect((await readLibrary(cookie)).drafts[0]?.application).toEqual(application)
-  })
-
   it('never deletes by absence: a device that does not know a draft leaves it alone', async () => {
     const { cookie } = await signIn()
     await putLibrary(cookie, { currentId: 'a', drafts: [draft('a', 1000), draft('b', 1000)] })
@@ -228,19 +210,7 @@ describe('PUT /api/library', () => {
       { currentId: 'a', drafts: [], deleted: 'all' },
       {
         currentId: 'a',
-        drafts: [
-          {
-            ...draft('a', 1000),
-            application: {
-              company: 'Acme',
-              role: 'Engineer',
-              url: '',
-              stage: 'maybe',
-              appliedAt: '',
-              notes: '',
-            },
-          },
-        ],
+        drafts: [{ ...draft('a', 1000), revisions: [{ id: 'r1', at: 'soon', data: {} }] }],
       },
     ]
     for (const library of bad) {

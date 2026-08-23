@@ -3,15 +3,35 @@ import { fileURLToPath, URL } from 'node:url'
 import { defineConfig, type Plugin } from 'vite'
 import { viteSingleFile } from 'vite-plugin-singlefile'
 
-/** Only the Worker routes /s/<token> to share.html; in dev this plugin stands in for it. */
-function shareRoute(): Plugin {
+/**
+ * In production the Worker's assets binding serves `app.html` at /app and the Worker itself
+ * routes /s/<token> to `share.html`; in dev this plugin stands in for both.
+ */
+function pageRoutes(): Plugin {
   return {
-    name: 'papertrail-share-route',
+    name: 'papertrail-page-routes',
     configureServer(server) {
       server.middlewares.use((req, _res, next) => {
-        if (req.url && /^\/s\/[^/?]*\/?(\?.*)?$/.test(req.url)) req.url = '/share.html'
+        if (!req.url) return next()
+        if (/^\/s\/[^/?]*\/?(\?.*)?$/.test(req.url)) req.url = '/share.html'
+        else if (/^\/app\/?(\?.*)?$/.test(req.url))
+          req.url = req.url.replace(/^\/app\/?/, '/app.html')
         next()
       })
+    },
+  }
+}
+
+/** The portable build is documented as `dist-single/index.html`; the editor's source is `app.html`. */
+function portableIndex(): Plugin {
+  return {
+    name: 'papertrail-portable-index',
+    enforce: 'post',
+    generateBundle(_options, bundle) {
+      const page = bundle['app.html']
+      if (!page || page.type !== 'asset') return
+      delete bundle['app.html']
+      this.emitFile({ type: 'asset', fileName: 'index.html', source: page.source })
     },
   }
 }
@@ -38,11 +58,26 @@ function inlineHeadIcons(): Plugin {
   }
 }
 
+function page(name: string): string {
+  return fileURLToPath(new URL(`./${name}.html`, import.meta.url))
+}
+
+/**
+ * The hosted build is three pages: the landing at /, the editor at /app and the share viewer at
+ * /s/<token>. The portable build is the editor alone — no server to land on or share from.
+ */
+function pageInputs(mode: string): Record<string, string> {
+  return mode === 'singlefile'
+    ? { app: page('app') }
+    : { index: page('index'), app: page('app'), share: page('share') }
+}
+
 export default defineConfig(({ mode }) => ({
   // The portable build is opened straight off disk; the hosted one is served from the
   // Worker root and has to keep working at /s/<token>, where relative paths would not.
   base: mode === 'singlefile' ? './' : '/',
-  plugins: mode === 'singlefile' ? [inlineHeadIcons(), viteSingleFile()] : [shareRoute()],
+  plugins:
+    mode === 'singlefile' ? [inlineHeadIcons(), viteSingleFile(), portableIndex()] : [pageRoutes()],
   // `public/` holds the share-link preview card, which only a server can be scraped from.
   publicDir: mode === 'singlefile' ? false : 'public',
   server: {
@@ -63,16 +98,9 @@ export default defineConfig(({ mode }) => ({
     target: 'es2022',
     outDir: mode === 'singlefile' ? 'dist-single' : 'dist',
     emptyOutDir: true,
-    // The share viewer is a second page; the portable build has no server to share from.
-    rollupOptions:
-      mode === 'singlefile'
-        ? undefined
-        : {
-            input: {
-              index: fileURLToPath(new URL('./index.html', import.meta.url)),
-              share: fileURLToPath(new URL('./share.html', import.meta.url)),
-            },
-          },
+    // The hosted build is three pages: the landing at /, the editor at /app and the share viewer
+    // at /s/<token>. The portable build is the editor alone — no server to land on or share from.
+    rollupOptions: { input: pageInputs(mode) },
     // The portable build has to carry the fonts inline; the normal build fetches
     // only the family in use, so there they stay separate files.
     assetsInlineLimit: mode === 'singlefile' ? 1024 * 1024 : 4096,

@@ -3,6 +3,7 @@
 @import './appbar.css';
 @import './layout.css';
 @import './nav.css';
+@import './nav-icons.css';
 @import './editor.css';
 @import './drawers.css';
 @import './toolbar.css';
@@ -10,7 +11,7 @@
 @import './tighten.css';
 @import './templates.css';
 @import './library.css';
-@import './tailor.css';
+@import './icon-motion.css';
 @import './tour.css';
 @import './tooltip.css';
 @import './format-bar.css';

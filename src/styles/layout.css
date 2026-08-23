@@ -37,10 +37,17 @@
 .mobile-tabs {
   display: none;
 }
+/* Below 900px the page itself scrolls. The panes must stop being scroll containers, or
+   anything sticky inside them (the stage toolbar) is confined to a pane that never moves. */
 @media (max-width: 900px) {
   .workspace {
     grid-template-columns: 1fr;
     height: auto;
+  }
+  .editor,
+  .stage {
+    overflow: visible;
+    min-width: 0;
   }
   .editor {
     border-right: none;
@@ -64,9 +71,13 @@
     font-weight: 600;
   }
   .mobile-tabs button[aria-selected='true'] {
-    background: var(--accent);
-    color: var(--accent-ink);
-    border-color: transparent;
+    background: var(--active-surface);
+    color: var(--ink);
+    border-color: var(--selected-border);
+  }
+  .mobile-tabs button:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
   }
   body[data-view='edit'] .stage {
     display: none;

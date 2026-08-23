@@ -1,0 +1,362 @@
+/* ---------- Animated section-navigator icons ----------
+   Motion ported from the @pqoqubbw/icons registry (MIT). Those are React
+   components driven by `motion`; the variants are transform/opacity only, so
+   they translate to keyframes here and the bundle keeps no runtime dependency.
+
+   Two ports differ from upstream on purpose, because Reicon draws them as a
+   single filled path where pqoqubbw uses separate stroked children:
+   - `globe` cannot draw its meridians on, so it spins instead of `earth`'s draw-on.
+   - `work` sways as one piece rather than swinging a detached briefcase handle.
+
+   Child selectors are positional. They track the shape order inside each `IC`
+   entry in `src/ui/dom/icons.ts` — reordering paths there re-targets these rules.
+   `pathLength="1"` is stamped by `icon()`, which is what makes the dash offsets
+   geometry-independent. */
+
+.nav-icon svg > *,
+.nav-item .icon-btn svg > * {
+  transform-box: view-box;
+  transform-origin: 12px 12px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* summary — @pqoqubbw/align-left: the ragged lines spring to a new length.
+     Amplitudes are large because the icon renders at 15px: a 1.35× stretch of a
+     9-unit line is under a pixel on screen and reads as no motion at all. */
+  .nav-icon [data-icon='text'] path:nth-child(2),
+  .nav-icon [data-icon='text'] path:nth-child(4) {
+    transform-origin: 3px 12px;
+  }
+  .nav-link:hover .nav-icon [data-icon='text'] path:nth-child(2) {
+    animation: nav-icon-stretch 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .nav-link:hover .nav-icon [data-icon='text'] path:nth-child(4) {
+    animation: nav-icon-stretch 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) 0.08s;
+  }
+  .nav-link:hover .nav-icon [data-icon='text'] path:nth-child(1),
+  .nav-link:hover .nav-icon [data-icon='text'] path:nth-child(3) {
+    animation: nav-icon-shrink 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+    transform-origin: 3px 12px;
+  }
+
+  /* experience — @pqoqubbw/briefcase-business: hangs from the handle and sways */
+  .nav-icon [data-icon='work'] svg {
+    transform-origin: 50% 8%;
+  }
+  .nav-link:hover .nav-icon [data-icon='work'] svg {
+    animation: nav-icon-sway 0.9s cubic-bezier(0.36, 0, 0.2, 1);
+  }
+
+  /* education — @pqoqubbw/graduation-cap: cap bobs, tassel swings behind it */
+  .nav-link:hover .nav-icon [data-icon='cap'] svg {
+    animation: nav-icon-bob 0.6s cubic-bezier(0.42, 0, 0.58, 1);
+  }
+  .nav-icon [data-icon='cap'] path:nth-child(2) {
+    transform-origin: 21.67px 8.5px;
+  }
+  .nav-link:hover .nav-icon [data-icon='cap'] path:nth-child(2) {
+    animation: nav-icon-tassel 0.8s cubic-bezier(0.42, 0, 0.58, 1) 0.1s;
+  }
+
+  /* skills — @pqoqubbw/sparkles: the big sparkle lifts, the small stars blink */
+  .nav-link:hover .nav-icon [data-icon='spark'] path:nth-child(2) {
+    animation: nav-icon-lift 1s cubic-bezier(0.42, 0, 0.58, 1);
+  }
+  .nav-link:hover .nav-icon [data-icon='spark'] path:nth-child(1) {
+    animation: nav-icon-blink 2s cubic-bezier(0.42, 0, 0.58, 1);
+  }
+  .nav-link:hover .nav-icon [data-icon='spark'] path:nth-child(3) {
+    animation: nav-icon-blink 2s cubic-bezier(0.42, 0, 0.58, 1) 0.15s;
+  }
+
+  /* matrix — @pqoqubbw/layout-grid, retimed as a draw-on: Reicon's grid is one
+     framed square with dividers, not four rects that can shuffle positions */
+  .nav-icon [data-icon='grid'] path:nth-child(n + 2) {
+    stroke-dasharray: 1;
+  }
+  .nav-link:hover .nav-icon [data-icon='grid'] path:nth-child(2) {
+    animation: nav-icon-draw 0.5s cubic-bezier(0.42, 0, 0.58, 1);
+  }
+  .nav-link:hover .nav-icon [data-icon='grid'] path:nth-child(3) {
+    animation: nav-icon-draw 0.5s cubic-bezier(0.42, 0, 0.58, 1) 0.06s;
+  }
+  .nav-link:hover .nav-icon [data-icon='grid'] path:nth-child(4) {
+    animation: nav-icon-draw 0.5s cubic-bezier(0.42, 0, 0.58, 1) 0.12s;
+  }
+  .nav-link:hover .nav-icon [data-icon='grid'] path:nth-child(5) {
+    animation: nav-icon-draw 0.5s cubic-bezier(0.42, 0, 0.58, 1) 0.18s;
+  }
+  .nav-link:hover .nav-icon [data-icon='grid'] path:nth-child(6) {
+    animation: nav-icon-draw 0.5s cubic-bezier(0.42, 0, 0.58, 1) 0.24s;
+  }
+
+  /* languages — @pqoqubbw/earth, as a spin (single filled path, see header) */
+  .nav-link:hover .nav-icon [data-icon='globe'] svg {
+    animation: nav-icon-spin 1.2s cubic-bezier(0.42, 0, 0.58, 1);
+  }
+
+  /* interests — @pqoqubbw/heart: three beats */
+  .nav-link:hover .nav-icon [data-icon='heart'] svg {
+    animation: nav-icon-beat 0.45s cubic-bezier(0.42, 0, 0.58, 1) 3;
+  }
+
+  /* custom — @pqoqubbw/blocks: the loose block slides off the corner and back */
+  .nav-link:hover .nav-icon [data-icon='block'] path:nth-child(6) {
+    animation: nav-icon-detach 0.6s cubic-bezier(0.34, 1.5, 0.64, 1);
+  }
+  .nav-link:hover .nav-icon [data-icon='block'] path:nth-child(3),
+  .nav-link:hover .nav-icon [data-icon='block'] path:nth-child(4) {
+    transform-origin: 7px 12px;
+    animation: nav-icon-stretch 0.5s cubic-bezier(0.34, 1.5, 0.64, 1) 0.1s;
+  }
+
+  /* personal details — @pqoqubbw/user: the head nods, the shoulders follow.
+     Not a draw-on: at 15px the two closed contours draw as a smear, and scaling
+     the head about the icon centre threw it across the box. */
+  .nav-icon [data-icon='user'] path:nth-child(1) {
+    transform-origin: 12px 6.5px;
+  }
+  .nav-icon [data-icon='user'] path:nth-child(2) {
+    transform-origin: 12px 21px;
+  }
+  .nav-link:hover .nav-icon [data-icon='user'] path:nth-child(1) {
+    animation: nav-icon-nod 0.6s cubic-bezier(0.34, 1.5, 0.64, 1);
+  }
+  .nav-link:hover .nav-icon [data-icon='user'] path:nth-child(2) {
+    animation: nav-icon-shoulders 0.6s cubic-bezier(0.34, 1.5, 0.64, 1) 0.08s;
+  }
+
+  /* add a section — @pqoqubbw/plus: springs a half turn and holds */
+  .nav-add [data-icon='plus'] svg {
+    transition: transform 0.45s cubic-bezier(0.34, 1.4, 0.64, 1);
+  }
+  .nav-add:hover [data-icon='plus'] svg {
+    transform: rotate(180deg);
+  }
+
+  /* visibility toggle — @pqoqubbw/eye: a blink */
+  .nav-item .icon-btn:hover [data-icon='eye'] path:nth-child(2) {
+    animation: nav-icon-lid 0.4s cubic-bezier(0.42, 0, 0.58, 1);
+  }
+  .nav-item .icon-btn:hover [data-icon='eye'] path:nth-child(1) {
+    animation: nav-icon-pupil 0.4s cubic-bezier(0.42, 0, 0.58, 1);
+  }
+
+  /* visibility toggle — @pqoqubbw/eye-off: the slash strikes through */
+  .nav-item .icon-btn [data-icon='eyeOff'] path:nth-child(5),
+  .nav-item .icon-btn [data-icon='eyeOff'] path:nth-child(6) {
+    stroke-dasharray: 1;
+  }
+  .nav-item .icon-btn:hover [data-icon='eyeOff'] path:nth-child(6) {
+    animation: nav-icon-draw 0.3s cubic-bezier(0.42, 0, 0.58, 1);
+  }
+  .nav-item .icon-btn:hover [data-icon='eyeOff'] path:nth-child(5) {
+    animation: nav-icon-draw 0.3s cubic-bezier(0.42, 0, 0.58, 1) 0.3s;
+  }
+}
+
+@keyframes nav-icon-sway {
+  0% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(11deg);
+  }
+  50% {
+    transform: rotate(-8deg);
+  }
+  75% {
+    transform: rotate(4deg);
+  }
+  100% {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes nav-icon-stretch {
+  0% {
+    transform: scaleX(1);
+  }
+  45% {
+    transform: scaleX(1.6);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes nav-icon-shrink {
+  0% {
+    transform: scaleX(1);
+  }
+  45% {
+    transform: scaleX(0.6);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes nav-icon-detach {
+  0% {
+    transform: translate(0, 0);
+  }
+  45% {
+    transform: translate(-3.5px, 3.5px);
+  }
+  100% {
+    transform: translate(0, 0);
+  }
+}
+
+@keyframes nav-icon-nod {
+  0% {
+    transform: translateY(0) scale(1);
+  }
+  40% {
+    transform: translateY(-2.5px) scale(1.12);
+  }
+  100% {
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes nav-icon-shoulders {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(0.88, 1.08);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes nav-icon-bob {
+  0% {
+    transform: translateY(0) rotate(0deg);
+  }
+  33% {
+    transform: translateY(-8.3%) rotate(-2deg);
+  }
+  66% {
+    transform: translateY(-8.3%) rotate(2deg);
+  }
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+}
+
+@keyframes nav-icon-tassel {
+  0% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(15deg);
+  }
+  50% {
+    transform: rotate(-10deg);
+  }
+  75% {
+    transform: rotate(5deg);
+  }
+  100% {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes nav-icon-lift {
+  0% {
+    transform: translateY(0);
+  }
+  30% {
+    transform: translateY(-1px);
+  }
+  60% {
+    transform: translateY(0);
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+
+@keyframes nav-icon-blink {
+  0% {
+    opacity: 0;
+  }
+  16% {
+    opacity: 1;
+  }
+  32% {
+    opacity: 0;
+  }
+  84% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes nav-icon-draw {
+  from {
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+  to {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+@keyframes nav-icon-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes nav-icon-beat {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.08);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes nav-icon-lid {
+  0% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scaleY(0.1);
+    opacity: 0.3;
+  }
+  100% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+@keyframes nav-icon-pupil {
+  0% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(0.3);
+    opacity: 0.3;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}

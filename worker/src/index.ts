@@ -72,22 +72,7 @@ type LibraryDraft = {
   name: string
   updated: number
   data: unknown
-  baseId?: string
-  target?: string
-  jobText?: string
   revisions?: Revision[]
-  application?: Application
-}
-
-type ApplicationStage = 'preparing' | 'applied' | 'interview' | 'offer' | 'rejected' | 'withdrawn'
-
-type Application = {
-  company: string
-  role: string
-  url: string
-  stage: ApplicationStage
-  appliedAt: string
-  notes: string
 }
 
 type Revision = {
@@ -128,15 +113,11 @@ type UserRow = {
 }
 
 type DraftRow = {
-  application: string | null
   data: string
   deleted_at: number | null
   id: string
   name: string
   updated_at: number
-  base_id: string | null
-  target: string | null
-  job_text: string | null
   revisions: string | null
   deleted_draft: string | null
 }
@@ -299,21 +280,6 @@ function isRevisions(value: unknown): value is Revision[] {
   })
 }
 
-function isApplication(value: unknown): value is Application | undefined {
-  if (value === undefined) return true
-  const application = value as Application
-  return (
-    typeof application?.company === 'string' &&
-    typeof application.role === 'string' &&
-    typeof application.url === 'string' &&
-    ['preparing', 'applied', 'interview', 'offer', 'rejected', 'withdrawn'].includes(
-      application.stage,
-    ) &&
-    typeof application.appliedAt === 'string' &&
-    typeof application.notes === 'string'
-  )
-}
-
 function isLibraryDraft(value: unknown): value is LibraryDraft {
   const draft = value as LibraryDraft
   return (
@@ -323,10 +289,6 @@ function isLibraryDraft(value: unknown): value is LibraryDraft {
     Number.isFinite(draft.updated) &&
     draft.data !== null &&
     typeof draft.data === 'object' &&
-    (draft.baseId === undefined || typeof draft.baseId === 'string') &&
-    (draft.target === undefined || typeof draft.target === 'string') &&
-    (draft.jobText === undefined || typeof draft.jobText === 'string') &&
-    isApplication(draft.application) &&
     isRevisions(draft.revisions)
   )
 }
@@ -362,8 +324,7 @@ function libraryFromPayload(value: unknown): Library | null {
 async function readLibrary(userId: string, env: Env): Promise<Library> {
   const [draftResult, state] = await env.DB.batch([
     env.DB.prepare(
-      `SELECT id, name, updated_at, data, deleted_at, base_id, target, job_text,
-              revisions, application, deleted_draft
+      `SELECT id, name, updated_at, data, deleted_at, revisions, deleted_draft
          FROM drafts WHERE user_id = ?`,
     ).bind(userId),
     env.DB.prepare('SELECT current_draft_id FROM library_state WHERE user_id = ?').bind(userId),
@@ -378,11 +339,7 @@ async function readLibrary(userId: string, env: Env): Promise<Library> {
       name: row.name,
       updated: row.updated_at,
       data: JSON.parse(row.data) as unknown,
-      baseId: row.base_id ?? undefined,
-      target: row.target ?? undefined,
-      jobText: row.job_text ?? undefined,
       revisions: row.revisions ? (JSON.parse(row.revisions) as Revision[]) : undefined,
-      application: row.application ? (JSON.parse(row.application) as Application) : undefined,
     })),
     deleted: rows
       .filter(row => row.deleted_at !== null)
@@ -415,19 +372,14 @@ async function saveLibrary(userId: string, library: Library, env: Env): Promise<
     statements.push(
       env.DB.prepare(
         `INSERT INTO drafts (
-           user_id, id, name, updated_at, data, deleted_at, base_id, target, job_text,
-           revisions, application, deleted_draft
-         ) VALUES (?, ?, ?, ?, ?, NULL, ?, ?, ?, ?, ?, NULL)
+           user_id, id, name, updated_at, data, deleted_at, revisions, deleted_draft
+         ) VALUES (?, ?, ?, ?, ?, NULL, ?, NULL)
            ON CONFLICT(user_id, id) DO UPDATE SET
              name = excluded.name,
              updated_at = excluded.updated_at,
              data = excluded.data,
              deleted_at = NULL,
-             base_id = excluded.base_id,
-             target = excluded.target,
-             job_text = excluded.job_text,
              revisions = excluded.revisions,
-             application = excluded.application,
              deleted_draft = NULL
            WHERE excluded.updated_at >= drafts.updated_at`,
       ).bind(
@@ -436,11 +388,7 @@ async function saveLibrary(userId: string, library: Library, env: Env): Promise<
         draft.name,
         draft.updated,
         JSON.stringify(draft.data),
-        draft.baseId ?? null,
-        draft.target ?? null,
-        draft.jobText ?? null,
         draft.revisions ? JSON.stringify(draft.revisions) : null,
-        draft.application ? JSON.stringify(draft.application) : null,
       ),
     )
   })
@@ -482,6 +430,8 @@ function shareToken(): string {
   return Array.from(raw, byte => tokenAlphabet[byte % tokenAlphabet.length]).join('')
 }
 
+const shareColumns = `token, draft_id, name, note, created_at, updated_at, views, last_viewed_at`
+
 function shareView(row: ShareRow): unknown {
   return {
     token: row.token,
@@ -497,8 +447,7 @@ function shareView(row: ShareRow): unknown {
 
 async function listShares(userId: string, env: Env): Promise<Response> {
   const rows = await env.DB.prepare(
-    `SELECT token, draft_id, name, note, created_at, updated_at, views, last_viewed_at
-       FROM shares WHERE user_id = ? AND revoked_at IS NULL
+    `SELECT ${shareColumns} FROM shares WHERE user_id = ? AND revoked_at IS NULL
        ORDER BY created_at DESC`,
   )
     .bind(userId)
@@ -524,8 +473,7 @@ async function createShare(request: Request, userId: string, env: Env): Promise<
 
   // One live link per draft: sharing a draft twice should hand back the URL already in circulation.
   const existing = await env.DB.prepare(
-    `SELECT token, draft_id, name, note, created_at, updated_at, views, last_viewed_at
-       FROM shares WHERE user_id = ? AND draft_id = ? AND revoked_at IS NULL
+    `SELECT ${shareColumns} FROM shares WHERE user_id = ? AND draft_id = ? AND revoked_at IS NULL
        ORDER BY created_at DESC LIMIT 1`,
   )
     .bind(userId, draftId)
@@ -644,12 +592,12 @@ async function overSharedLimit(request: Request, env: Env): Promise<boolean> {
   return !success
 }
 
-const eventKinds = ['open', 'download', 'copy', 'print'] as const
-type EventKind = (typeof eventKinds)[number]
+const reportedKinds = ['open', 'download', 'copy', 'print'] as const
+type EventKind = (typeof reportedKinds)[number]
 const eventHistory = 200
 
-function isEventKind(value: unknown): value is EventKind {
-  return typeof value === 'string' && (eventKinds as readonly string[]).includes(value)
+function isReportedKind(value: unknown): value is EventKind {
+  return typeof value === 'string' && (reportedKinds as readonly string[]).includes(value)
 }
 
 /** Where a reader arrived from, kept as a bare host: the path could carry anything. */
@@ -728,6 +676,41 @@ async function shareActivity(token: string, userId: string, env: Env): Promise<R
   })
 }
 
+/**
+ * Hands the snapshot to a signed-in reader and counts it once. The count is deduplicated on
+ * `(token, user_id)` rather than on anything the browser carries: the copy is retried after the
+ * sign-in round trip and can be re-run from a second device, and neither is a second fork.
+ * The owner opening their own link is served the same payload but never counted.
+ */
+async function forkShare(
+  request: Request,
+  token: string,
+  session: Session,
+  env: Env,
+  ctx: ExecutionContext,
+): Promise<Response> {
+  const share = await publicShare(token, env)
+  if (!share) return json({ error: 'Not found' }, { status: 404 })
+  if (share.forkable !== 1) return json({ error: 'Forking is off for this link' }, { status: 403 })
+
+  if (share.user_id !== session.id) {
+    const claimed = await env.DB.prepare(
+      'INSERT INTO share_forks (token, user_id, at) VALUES (?, ?, ?) ON CONFLICT DO NOTHING',
+    )
+      .bind(token, session.id, Date.now())
+      .run()
+    if (claimed.meta.changes) {
+      await env.DB.prepare('UPDATE shares SET forks = forks + 1 WHERE token = ?').bind(token).run()
+      recordEvent(token, 'fork', request, env, ctx)
+    }
+  }
+
+  return json(
+    { name: share.name, updated: share.updated_at, data: JSON.parse(share.data) as unknown },
+    { headers: { 'cache-control': 'private, no-store' } },
+  )
+}
+
 function isProvider(value: string): value is Provider {
   return (knownProviders as string[]).includes(value)
 }
@@ -777,7 +760,7 @@ function authorizeUrl(provider: Provider, client: OAuthClient, state: string, en
 /** The cookie carries the provider as well as the nonce, so the callback knows who is answering. */
 function startAuth(provider: Provider, request: Request, env: Env): Response {
   const client = clientFor(provider, env)
-  if (!client) return redirect(appUrl(env, '/').toString())
+  if (!client) return redirect(appUrl(env, '/app').toString())
 
   const nonce = crypto.randomUUID()
   return redirect(authorizeUrl(provider, client, nonce, env), {
@@ -928,7 +911,7 @@ async function finishAuth(request: Request, env: Env): Promise<Response> {
   const state = url.searchParams.get('state')
   const [provider, nonce] = (parseCookies(request).get('papertrail_oauth_state') ?? '').split(':')
   const clearState = cookie('papertrail_oauth_state', '', request, { maxAge: 0 })
-  const home = redirect(appUrl(env, '/').toString(), { 'set-cookie': clearState })
+  const home = redirect(appUrl(env, '/app').toString(), { 'set-cookie': clearState })
 
   if (!code || !state || !nonce || state !== nonce) return home
   if (!provider || !isProvider(provider)) return home
@@ -951,7 +934,7 @@ async function finishAuth(request: Request, env: Env): Promise<Response> {
     ),
   ])
 
-  return redirectWithCookies(appUrl(env, '/').toString(), [
+  return redirectWithCookies(appUrl(env, '/app').toString(), [
     clearState,
     cookie('papertrail_session', sessionId, request, { maxAge: sessionLifetime / 1000 }),
   ])
@@ -977,18 +960,23 @@ async function handleApi(request: Request, env: Env, ctx: ExecutionContext): Pro
     })
   }
 
+  if (url.pathname === '/api/feedback' && request.method === 'POST') {
+    if (!isSameOrigin(request, env)) return new Response(null, { status: 403 })
+    return createFeedback(request, env)
+  }
+
   // Public on purpose: an unguessable token is the whole credential. Everything below the
   // session check needs a signed-in user, so a shared link has to be answered here.
-  const publicRoute = /^\/api\/shared\/([^/]+?)(\/event)?$/.exec(url.pathname)
+  const publicRoute = /^\/api\/shared\/([^/]+?)(\/event|\/fork)?$/.exec(url.pathname)
   const publicToken = publicRoute?.[1]
 
   // What a reader did with the page, reported by the page itself. Same-origin only, so this
   // stays a channel for the share viewer rather than an open write into someone's log.
-  if (publicToken && publicRoute?.[2] && request.method === 'POST') {
+  if (publicToken && publicRoute?.[2] === '/event' && request.method === 'POST') {
     if (!isSameOrigin(request, env)) return new Response(null, { status: 403 })
     if (await overSharedLimit(request, env)) return new Response(null, { status: 429 })
     const payload = await request.json<{ kind?: unknown }>().catch(() => null)
-    if (!isEventKind(payload?.kind)) return json({ error: 'Unknown event' }, { status: 400 })
+    if (!isReportedKind(payload?.kind)) return json({ error: 'Unknown event' }, { status: 400 })
     if (!(await publicShare(publicToken, env))) return new Response(null, { status: 404 })
     recordEvent(publicToken, payload.kind, request, env, ctx)
     return new Response(null, { status: 204 })
@@ -1002,15 +990,36 @@ async function handleApi(request: Request, env: Env, ctx: ExecutionContext): Pro
     if (!share) return json({ error: 'Not found' }, { status: 404 })
     recordEvent(publicToken, 'open', request, env, ctx)
     return json(
-      { name: share.name, updated: share.updated_at, data: JSON.parse(share.data) as unknown },
+      {
+        name: share.name,
+        updated: share.updated_at,
+        forkable: share.forkable === 1,
+        data: JSON.parse(share.data) as unknown,
+      },
       { headers: { 'cache-control': 'private, no-store', 'x-robots-tag': 'noindex, nofollow' } },
     )
   }
 
   const session = await sessionFor(request, env)
   if (!session) return json({ error: 'Unauthorized' }, { status: 401 })
+
+  // Sits under the session check on purpose: the counter is deduplicated by account, so an
+  // anonymous fork is not something this route can count and therefore not something it allows.
+  if (publicToken && publicRoute?.[2] === '/fork' && request.method === 'POST') {
+    if (!isSameOrigin(request, env)) return new Response(null, { status: 403 })
+    return forkShare(request, publicToken, session, env, ctx)
+  }
+
   if (url.pathname === '/api/auth/me' && request.method === 'GET')
     return json({ account: account(session) })
+  if (url.pathname === '/api/account' && request.method === 'DELETE') {
+    if (!isSameOrigin(request, env)) return new Response(null, { status: 403 })
+    await env.DB.prepare('DELETE FROM users WHERE id = ?').bind(session.id).run()
+    return new Response(null, {
+      status: 204,
+      headers: { 'set-cookie': cookie('papertrail_session', '', request, { maxAge: 0 }) },
+    })
+  }
   if (url.pathname === '/api/library' && request.method === 'GET')
     return json({ library: await readLibrary(session.id, env) })
   if (url.pathname === '/api/library' && request.method === 'PUT') {
@@ -1040,7 +1049,7 @@ async function handleApi(request: Request, env: Env, ctx: ExecutionContext): Pro
     if (owned?.[2] === '/refresh' && request.method === 'POST')
       return refreshShare(token, session.id, env)
     if (!owned?.[2] && request.method === 'PATCH')
-      return relabelShare(request, token, session.id, env)
+      return updateShare(request, token, session.id, env)
     if (!owned?.[2] && request.method === 'DELETE') return revokeShare(token, session.id, env)
   }
 
@@ -1097,10 +1106,12 @@ export function shareMetaTags(share: PublicShare, pageUrl: URL): string[] {
     ['description', description, 'name'],
     ['og:title', title],
     ['og:description', description],
+    ['og:locale', 'en_US'],
     ['og:type', 'profile'],
     ['og:site_name', 'Papertrail'],
     ['og:url', new URL(pageUrl.pathname, pageUrl).toString()],
     ['og:image', image],
+    ['og:image:secure_url', image],
     ['og:image:type', 'image/png'],
     ['og:image:width', '1200'],
     ['og:image:height', '630'],
@@ -1109,6 +1120,7 @@ export function shareMetaTags(share: PublicShare, pageUrl: URL): string[] {
     ['twitter:title', title, 'name'],
     ['twitter:description', description, 'name'],
     ['twitter:image', image, 'name'],
+    ['twitter:image:alt', 'A resume typeset by Papertrail', 'name'],
   ]
   return tags.map(
     ([key, value, attribute = 'property']) =>

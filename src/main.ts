@@ -6,7 +6,6 @@ import { wireMetrics } from '@/app/metrics'
 import { wireDrawerControls } from '@/ui/drawer/render-drawer-state'
 import { primeHistory } from '@/core/history'
 import { wireLibrary } from '@/ui/library/render-library'
-import { wireTailor } from '@/ui/tailor/render-tailor'
 import { wireSectionNav } from '@/ui/editor/render-nav'
 import { wireToolbar } from '@/ui/toolbar/render-toolbar'
 import { wireInlineEdit } from '@/ui/preview/inline-edit'
@@ -17,6 +16,8 @@ import { forgetShares, loadShares } from '@/ui/library/share-panel'
 import { maybeStartTour } from '@/ui/tour/tour'
 import { wireTooltips } from '@/ui/dom/tooltip'
 import { claimCopyRequest, settleCopyRequest } from '@/app/copy-shared'
+import { wireTrustControls } from '@/ui/trust'
+import { wireFeedbackControls } from '@/ui/feedback'
 
 setRefreshers({ all: renderAll, preview: renderPreviewOnly, editor: renderEditorOnly })
 claimCopyRequest()
@@ -32,9 +33,10 @@ wireMetrics()
 wireDrawerControls()
 wireToolbar()
 wireLibrary()
-wireTailor()
 wireSectionNav()
 wireInlineEdit()
+wireFeedbackControls()
+wireTrustControls()
 
 const accountReady = initializeAccount(library)
 

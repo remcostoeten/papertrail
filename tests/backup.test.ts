@@ -10,14 +10,6 @@ function library(): Library {
     name: 'Resume',
     updated: 1000,
     data: defaultResume(),
-    application: {
-      company: 'Acme',
-      role: 'Engineer',
-      url: 'https://example.com/job',
-      stage: 'interview',
-      appliedAt: '2026-08-20',
-      notes: 'Meet the team.',
-    },
   }
   createNamedRevision(draft, 'Submitted', 1100)
   return {

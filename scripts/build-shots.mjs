@@ -221,7 +221,7 @@ class Page {
  * `which` picks the current draft; `patch` mutates the library before it is stored.
  */
 async function seed(page, { which = 'default', template, patchSource = '' } = {}) {
-  await page.goto('/')
+  await page.goto('/app')
   await page.eval(`(async () => {
     const { SAMPLES } = await import('/src/core/samples.ts')
     const { defaultResume } = await import('/src/core/state.ts')
@@ -245,7 +245,7 @@ async function seed(page, { which = 'default', template, patchSource = '' } = {}
     localStorage.setItem(LIB_KEY, JSON.stringify(library))
     localStorage.setItem(TOUR_KEY, 'done')
   })()`)
-  await page.goto('/')
+  await page.goto('/app')
 }
 
 async function captureStills(page) {
@@ -264,48 +264,6 @@ async function captureStills(page) {
   await page.click('#libraryBtn')
   await sleep(1200)
   await page.shot('drafts.png', { clip: { x: 0, y: 0, width: WIDTH, height: 600 } })
-
-  await seed(page, {
-    which: 'default',
-    patchSource: `(library, current, uid) => {
-      const base = current
-      const variant = {
-        ...structuredClone(base),
-        id: 'tailored',
-        name: 'My resume — Nova Labs',
-        baseId: base.id,
-        target: 'Nova Labs — Staff Frontend Engineer',
-        updated: Date.now(),
-        application: {
-          company: 'Nova Labs',
-          role: 'Staff Frontend Engineer',
-          url: 'https://novalabs.example/jobs/staff-frontend',
-          stage: 'applied',
-          appliedAt: '2026-08-18',
-          notes: 'Referred by Priya. Take-home due Friday.',
-        },
-        jobText: [
-          'Staff Frontend Engineer — Nova Labs (Amsterdam, hybrid)',
-          'We are looking for a staff frontend engineer to own the architecture of our customer dashboard.',
-          'You will lead design-system work in TypeScript and React, drive performance and accessibility',
-          'across the product, mentor engineers and partner with product and design.',
-          'Requirements: 6+ years building web applications, deep TypeScript and React experience,',
-          'strong grasp of accessibility (WCAG), performance profiling, testing (Vitest, Playwright),',
-          'GraphQL, CI/CD, and experience with Node.js services. Nice to have: Rust, WebGL, design systems.',
-        ].join('\\n'),
-      }
-      variant.data.sections
-        .filter(s => s.type === 'experience')
-        .forEach(s => { if (s.entries[1]) s.entries[1].visible = false })
-      library.drafts.unshift(variant)
-      library.currentId = 'tailored'
-    }`,
-  })
-  await page.click('#tailorBtn')
-  await sleep(1500)
-  await page.eval(`document.getElementById('tailorDrawer').scrollTo({ top: 640 })`)
-  await sleep(400)
-  await page.shot('tailor.png')
 }
 
 async function captureTemplates(page) {
@@ -380,7 +338,7 @@ async function captureShare(page) {
     patterns: [{ urlPattern: '*/api/shared/*', requestStage: 'Request' }],
   })
   const snapshot = await (async () => {
-    await page.goto('/')
+    await page.goto('/app')
     return page.eval(`(async () => {
       const { SAMPLES } = await import('/src/core/samples.ts')
       const sample = SAMPLES.find(s => s.key === 'designer')

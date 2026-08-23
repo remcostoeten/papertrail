@@ -7,7 +7,6 @@ async function boot() {
     const drawer = await import('@/ui/drawer/render-drawer-state')
     const chrome = await import('@/app/chrome')
     const inlineEdit = await import('@/ui/preview/inline-edit')
-    const tailor = await import('@/ui/tailor/render-tailor')
     const history = await import('@/core/history')
 
     chrome.wireChrome()
@@ -15,7 +14,7 @@ async function boot() {
     inlineEdit.wireInlineEdit()
     history.primeHistory(app.getState())
 
-    return { drawer, chrome, history, inlineEdit, tailor }
+    return { drawer, chrome, history, inlineEdit }
   })
 }
 
@@ -52,80 +51,6 @@ describe('the editor boots', () => {
     const addCard = cards[cards.length - 1]
     expect(addCard?.querySelector('.card-title-static')?.textContent).toBe('Add a section')
     expect(addCard?.querySelectorAll('.add-section-row button').length).toBe(SECTION_PRESETS.length)
-  })
-})
-
-describe('resume compatibility', () => {
-  it('describes its limits and reads back the exported PDF on demand', async () => {
-    const { tailor } = await boot()
-    tailor.openTailorDrawer()
-
-    expect(document.querySelector('.tailor-structure > label')?.textContent).toBe('Compatibility')
-    expect(document.querySelector('.tailor-structure .tailor-section-note')?.textContent).toContain(
-      'cannot predict a hiring decision',
-    )
-    expect(document.querySelector('.tailor-parsed summary')?.textContent).toBe('PDF text read-back')
-    expect(document.querySelector('.tailor-parsed pre')?.textContent).toContain('Open this section')
-  })
-
-  it('quotes a wording problem and takes it to the section it came from', async () => {
-    const { app, tailor } = await boot()
-    HTMLElement.prototype.scrollIntoView = vi.fn()
-    const section = app.getState().sections.find(candidate => candidate.type === 'experience')
-    const entry = section && 'entries' in section ? section.entries[0] : undefined
-    if (!section || !entry) throw new Error('no experience entry')
-    entry.desc = '<ul><li>Shipped the the billing rewrite</li></ul>'
-    tailor.openTailorDrawer()
-
-    const finding = document.querySelector('.tailor-proofread .tailor-finding')
-    expect(finding?.querySelector('.tailor-quote')?.textContent).toContain('the the')
-
-    finding?.querySelector<HTMLButtonElement>('.tailor-finding-action')?.click()
-    expect(document.getElementById('tailorDrawer')?.classList.contains('open')).toBe(false)
-    expect(document.querySelector(`[data-nav-id="${section.id}"]`)).toBeTruthy()
-  })
-
-  it('takes a finding to the relevant editor card', async () => {
-    const { app, tailor } = await boot()
-    HTMLElement.prototype.scrollIntoView = vi.fn()
-    app.getState().personal.name = ''
-    tailor.openTailorDrawer()
-
-    const action = [...document.querySelectorAll<HTMLButtonElement>('.tailor-finding-action')].find(
-      button => button.textContent === 'Edit details',
-    )
-    action?.click()
-
-    expect(document.getElementById('tailorDrawer')?.classList.contains('open')).toBe(false)
-    expect(document.activeElement).toBe(
-      document.querySelector('[data-nav-id="personal"] input, [data-nav-id="personal"] textarea'),
-    )
-  })
-})
-
-describe('application details', () => {
-  it('updates the stage and records the application date', async () => {
-    const { app, tailor } = await boot()
-    app.draft().application = {
-      company: 'Acme',
-      role: 'Senior Frontend Engineer',
-      url: '',
-      stage: 'preparing',
-      appliedAt: '',
-      notes: '',
-    }
-    tailor.openTailorDrawer()
-
-    const stage = document.querySelector<HTMLSelectElement>('[aria-label="Application stage"]')
-    if (!stage) throw new Error('missing application stage')
-    stage.value = 'applied'
-    stage.dispatchEvent(new Event('change'))
-
-    expect(app.draft().application?.stage).toBe('applied')
-    expect(app.draft().application?.appliedAt).toMatch(/^\d{4}-\d{2}-\d{2}$/)
-    expect(document.querySelector<HTMLInputElement>('[aria-label="Applied date"]')?.value).toBe(
-      app.draft().application?.appliedAt,
-    )
   })
 })
 
@@ -290,6 +215,31 @@ describe('inline editing on the preview', () => {
     name?.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }))
     expect(name?.getAttribute('contenteditable')).toBe('true')
     expect(name?.classList.contains('is-editing')).toBe(true)
+  })
+
+  it('opens a value for editing on a touch double-tap, which iOS never reports as dblclick', async () => {
+    await boot()
+    const name = document.querySelector<HTMLElement>('.r-name')
+    if (!name) throw new Error('no name on the sheet')
+
+    function tap(x: number, y: number, pointerType = 'touch'): void {
+      name?.dispatchEvent(
+        new PointerEvent('pointerup', { pointerType, clientX: x, clientY: y, bubbles: true }),
+      )
+    }
+
+    tap(40, 40, 'mouse')
+    tap(40, 40, 'mouse')
+    expect(name.getAttribute('contenteditable')).toBeNull()
+
+    tap(40, 40)
+    expect(name.getAttribute('contenteditable')).toBeNull()
+    tap(400, 40)
+    expect(name.getAttribute('contenteditable')).toBeNull()
+
+    tap(404, 42)
+    expect(name.getAttribute('contenteditable')).toBe('true')
+    expect(name.classList.contains('is-editing')).toBe(true)
   })
 
   it('opens a focused value for editing with Enter or typing', async () => {

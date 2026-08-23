@@ -1,9 +1,20 @@
 import { el } from './el'
 
-export function icon(path: string): HTMLSpanElement {
+/**
+ * Renders an icon from the `IC` map. Passing `name` stamps `data-icon` on the wrapper
+ * and normalises every child to `pathLength="1"`, which is what lets the stylesheets
+ * drive stroke draw-on with a plain `stroke-dashoffset: 1 → 0` regardless of geometry.
+ */
+export function icon(path: string, name?: IconName): HTMLSpanElement {
   const span = document.createElement('span')
   span.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">${path}</svg>`
   span.style.display = 'flex'
+  if (name) {
+    span.dataset.icon = name
+    span.firstElementChild
+      ?.querySelectorAll('path, polyline, line, circle, rect')
+      .forEach(shape => shape.setAttribute('pathLength', '1'))
+  }
   return span
 }
 
@@ -59,9 +70,12 @@ export const IC = {
     '<path fill-rule="evenodd" clip-rule="evenodd" d="M1.25 6.5C1.25 4.43 2.93 2.75 5 2.75C7.07 2.75 8.75 4.43 8.75 6.5C8.75 8.57 7.07 10.25 5 10.25C2.93 10.25 1.25 8.57 1.25 6.5ZM5 4.25C3.76 4.25 2.75 5.26 2.75 6.5C2.75 7.74 3.76 8.75 5 8.75C6.24 8.75 7.25 7.74 7.25 6.5C7.25 5.26 6.24 4.25 5 4.25Z" fill="currentColor"/> <path d="M13 7.25C12.59 7.25 12.25 6.91 12.25 6.5C12.25 6.09 12.59 5.75 13 5.75H22C22.41 5.75 22.75 6.09 22.75 6.5C22.75 6.91 22.41 7.25 22 7.25H13Z" fill="currentColor"/> <path d="M11 18.25C11.41 18.25 11.75 17.91 11.75 17.5C11.75 17.09 11.41 16.75 11 16.75H2C1.59 16.75 1.25 17.09 1.25 17.5C1.25 17.91 1.59 18.25 2 18.25H11Z" fill="currentColor"/> <path fill-rule="evenodd" clip-rule="evenodd" d="M19 13.75C16.93 13.75 15.25 15.43 15.25 17.5C15.25 19.57 16.93 21.25 19 21.25C21.07 21.25 22.75 19.57 22.75 17.5C22.75 15.43 21.07 13.75 19 13.75ZM16.75 17.5C16.75 16.26 17.76 15.25 19 15.25C20.24 15.25 21.25 16.26 21.25 17.5C21.25 18.74 20.24 19.75 19 19.75C17.76 19.75 16.75 18.74 16.75 17.5Z" fill="currentColor"/>',
 } as const
 
+export type IconName = keyof typeof IC
+
 type IconButtonOptions = {
   danger?: boolean
   disabled?: boolean
+  name?: IconName
 }
 
 export function iconBtn(
@@ -78,7 +92,7 @@ export function iconBtn(
       'data-tip': label,
       onclick: handler,
     },
-    [icon(path)],
+    [icon(path, opts.name)],
   )
   if (opts.disabled) button.disabled = true
   return button

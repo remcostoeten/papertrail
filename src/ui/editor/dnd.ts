@@ -70,36 +70,47 @@ export function clearDropMarks(): void {
   })
 }
 
+/**
+ * Turns `source` into the drag source that reorders `owner`, dragging `target`
+ * (the element the user sees move, which may be an ancestor of `source`).
+ */
+export function dragSource(
+  source: HTMLElement,
+  kind: string,
+  owner: unknown,
+  index: number,
+  target: HTMLElement,
+): void {
+  source.draggable = true
+  source.addEventListener('dragstart', e => {
+    dragState = { kind, owner, index }
+    if (e.dataTransfer) {
+      e.dataTransfer.effectAllowed = 'move'
+      e.dataTransfer.setData('text/plain', '')
+      e.dataTransfer.setDragImage(target, 16, 16)
+    }
+    target.classList.add('dragging')
+  })
+  source.addEventListener('dragend', () => {
+    dragState = null
+    target.classList.remove('dragging')
+    clearDropMarks()
+  })
+}
+
 export function dragGrip(
   kind: string,
   owner: unknown,
   index: number,
   target: HTMLElement,
 ): HTMLSpanElement {
-  return el(
+  const grip = el(
     'span',
-    {
-      class: 'drag-grip',
-      draggable: 'true',
-      'data-tip': 'Drag to reorder',
-      'aria-hidden': 'true',
-      ondragstart: (e: DragEvent) => {
-        dragState = { kind, owner, index }
-        if (e.dataTransfer) {
-          e.dataTransfer.effectAllowed = 'move'
-          e.dataTransfer.setData('text/plain', '')
-          e.dataTransfer.setDragImage(target, 16, 16)
-        }
-        target.classList.add('dragging')
-      },
-      ondragend: () => {
-        dragState = null
-        target.classList.remove('dragging')
-        clearDropMarks()
-      },
-    },
-    [icon(IC.grip)],
+    { class: 'drag-grip', 'data-tip': 'Drag to reorder', 'aria-hidden': 'true' },
+    [icon(IC.grip, 'grip')],
   )
+  dragSource(grip, kind, owner, index, target)
+  return grip
 }
 
 export function dropTarget<T>(

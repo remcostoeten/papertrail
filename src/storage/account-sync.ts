@@ -1,4 +1,5 @@
 import { byId, clear, el } from '@/ui/dom/el'
+import { showNotice } from '@/ui/dom/notice'
 import { ACCOUNT_KEY } from '@/core/constants'
 import { noop } from '@/shared/noop'
 import { apiRequest, apiUrl } from '@/storage/api'
@@ -112,6 +113,10 @@ function renderAccount(): void {
 }
 
 function setAccount(next: Account | null, nextState: AccountState): void {
+  if (!next && syncTimer) {
+    window.clearTimeout(syncTimer)
+    syncTimer = undefined
+  }
   account = next
   state = nextState
   writeCachedAccount(next)
@@ -140,7 +145,7 @@ async function syncLibrary(library: Library): Promise<void> {
     body: JSON.stringify({ library }),
   })
 
-  if (!result) byId('saveState').textContent = 'Saved locally'
+  if (!result) showNotice('Saved locally')
 }
 
 export function beginSignIn(provider: Provider): void {

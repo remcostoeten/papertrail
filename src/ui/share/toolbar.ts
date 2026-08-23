@@ -127,6 +127,19 @@ function handleKey(e: KeyboardEvent, state: Resume): void {
 }
 
 /**
+ * The controls stick just under the app bar, which wraps to a second row on a phone, so the
+ * offset is measured rather than assumed.
+ */
+function publishAppbarHeight(): void {
+  const appbar = byId('appbar')
+  function publish(): void {
+    document.documentElement.style.setProperty('--appbar-h', `${appbar.offsetHeight}px`)
+  }
+  if (typeof ResizeObserver !== 'undefined') new ResizeObserver(publish).observe(appbar)
+  publish()
+}
+
+/**
  * Builds the reader's controls and keeps them in step with the layout. `onFit` fires twice
  * per render — the rough DOM estimate, then the real PDF page count — and both are welcome:
  * the rail appears immediately and corrects itself a moment later.
@@ -134,6 +147,7 @@ function handleKey(e: KeyboardEvent, state: Resume): void {
 export function wireShareToolbar(state: Resume, download: () => void): void {
   onDownload = download
   step = readStep()
+  publishAppbarHeight()
 
   const bar = byId('shareTools')
   bar.appendChild(pagerGroup())

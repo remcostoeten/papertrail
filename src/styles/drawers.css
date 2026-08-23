@@ -36,6 +36,95 @@
   letter-spacing: 0.07em;
   margin: 0 0 4px;
 }
+.drawer-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+.drawer-heading .drawer-close {
+  margin: -8px -10px 0 0;
+}
+.drawer-kicker {
+  margin: 0 0 3px;
+  color: var(--ink-soft);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.trust-drawer {
+  width: min(430px, 92vw);
+}
+.feedback-intro {
+  margin: 18px 0 0;
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+.feedback-form {
+  display: grid;
+  gap: 8px;
+  margin-top: 20px;
+}
+.feedback-form label {
+  margin-top: 8px;
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 700;
+}
+.feedback-form label span {
+  color: var(--ink-soft);
+  font-weight: 500;
+}
+.feedback-form textarea {
+  min-height: 150px;
+  resize: vertical;
+}
+.feedback-privacy {
+  margin: 8px 0 4px;
+  color: var(--ink-soft);
+  font-size: 11px;
+}
+.feedback-form .btn {
+  justify-content: center;
+}
+.trust-list {
+  display: grid;
+  gap: 16px;
+  margin-top: 22px;
+}
+.trust-list section {
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--line);
+}
+.trust-list h3,
+.account-delete h3 {
+  margin: 0 0 5px;
+  font-size: 13px;
+}
+.trust-list p,
+.account-delete p {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+.account-delete {
+  margin-top: 20px;
+  padding: 14px;
+  border: 1px solid color-mix(in srgb, var(--danger) 35%, var(--line));
+  border-radius: 9px;
+}
+.account-delete > .btn {
+  margin-top: 12px;
+}
+.delete-confirm {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.delete-confirm .backup-row {
+  flex-wrap: wrap;
+}
 .drawer .group {
   margin-top: 18px;
 }
@@ -59,10 +148,22 @@
   border-radius: 50%;
   border: 2px solid transparent;
   padding: 0;
+  transition:
+    border-color 200ms var(--ease-out),
+    box-shadow 200ms var(--ease-out),
+    transform 200ms var(--ease-out);
+}
+.swatch:hover {
+  transform: scale(1.08);
 }
 .swatch[aria-pressed='true'] {
-  border-color: var(--ink);
-  box-shadow: 0 0 0 2px var(--panel) inset;
+  border-color: var(--panel);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--ink) 40%, transparent);
+}
+@media (prefers-reduced-motion: reduce) {
+  .swatch:hover {
+    transform: none;
+  }
 }
 input.swatch {
   appearance: none;
@@ -99,8 +200,8 @@ input.swatch::-moz-color-swatch {
   border-left: 1px solid var(--line);
 }
 .seg button[aria-pressed='true'] {
-  background: var(--accent);
-  color: var(--accent-ink);
+  background: var(--active-surface);
+  color: var(--ink);
 }
 
 .range-row {
@@ -143,7 +244,8 @@ input.swatch::-moz-color-swatch {
   align-items: center;
 }
 .tpl-option[aria-pressed='true'] {
-  border-color: var(--accent);
+  border-color: var(--selected-border);
+  box-shadow: 0 0 0 2px var(--selected-ring);
 }
 .tpl-option span {
   font-size: 11px;
@@ -196,9 +298,6 @@ input.swatch::-moz-color-swatch {
 .share-link {
   width: 100%;
   padding: 6px 8px;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  background: var(--panel-2);
   color: var(--ink);
   font-family: ui-monospace, monospace;
   font-size: 11px;
@@ -206,15 +305,9 @@ input.swatch::-moz-color-swatch {
 .share-note {
   width: 100%;
   padding: 6px 8px;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  background: var(--panel);
   color: var(--ink);
   font: inherit;
   font-size: 12px;
-}
-.share-note::placeholder {
-  color: var(--ink-soft);
 }
 .share-row {
   display: flex;
@@ -225,6 +318,18 @@ input.swatch::-moz-color-swatch {
 .share-meta {
   font-size: 11px;
   color: var(--ink-soft);
+}
+.share-toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--ink);
+  cursor: pointer;
+}
+.share-toggle input {
+  accent-color: var(--accent);
+  margin: 0;
 }
 .share-activity {
   display: flex;

@@ -21,11 +21,19 @@
   font-size: 14px;
   padding: 4px 6px;
   border-radius: 6px;
+  transition:
+    border-color 220ms var(--ease-out),
+    background-color 220ms var(--ease-out);
 }
-.card-title-input:hover,
-.card-title-input:focus {
+.card-title-input:hover {
   border-color: var(--line);
-  background: var(--panel-2);
+  background-color: var(--field-bg-hover);
+}
+.card-title-input:focus,
+.card-title-input:focus-visible {
+  border-color: var(--focus-border);
+  background-color: var(--field-bg-focus);
+  outline: none;
 }
 .card-title-static {
   flex: 1;
@@ -42,13 +50,16 @@
   border: none;
   background: transparent;
   color: var(--ink-soft);
-  transition: transform 160ms var(--ease-out);
+  transition:
+    background 140ms ease,
+    color 140ms ease,
+    transform 140ms var(--ease-out);
 }
 .icon-btn:active:not(:disabled) {
-  transform: scale(0.97);
+  transform: translateY(1px);
 }
 .icon-btn:hover {
-  background: var(--panel-2);
+  background: var(--hover-surface);
   color: var(--ink);
 }
 .icon-btn:disabled {
@@ -76,7 +87,8 @@
 .field {
   margin-top: 10px;
 }
-.field label {
+.field label,
+.field-label {
   display: block;
   font-size: 11px;
   font-weight: 600;
@@ -90,23 +102,9 @@
 .field select {
   width: 100%;
   padding: 8px 10px;
-  border: 1px solid var(--line);
-  border-radius: 7px;
-  background: var(--panel-2);
-  transition:
-    border-color 120ms ease,
-    box-shadow 120ms ease;
 }
-.field input:focus,
-.field textarea:focus,
-.field select:focus {
-  outline: none;
-  border-color: var(--accent);
-  box-shadow:
-    0 0 0 1px var(--accent),
-    0 0 0 4px color-mix(in srgb, var(--accent) 22%, transparent);
-}
-.field:has(input:focus, textarea:focus, select:focus) label {
+.field:has(input:focus, textarea:focus, select:focus, .rich-box:focus) label,
+.field:has(input:focus, textarea:focus, select:focus, .rich-box:focus) .field-label {
   color: var(--ink);
 }
 .field textarea {
@@ -135,7 +133,7 @@
   font-weight: 700;
 }
 .rich-toolbar button:hover {
-  background: var(--panel-2);
+  background: var(--hover-surface);
   color: var(--ink);
 }
 .rich-toolbar button i {
@@ -151,12 +149,19 @@
   padding: 8px 10px;
   border: 1px solid var(--line);
   border-radius: 0 0 7px 7px;
-  background: var(--panel-2);
+  background-color: var(--field-bg);
   overflow-wrap: break-word;
+  transition:
+    border-color 220ms var(--ease-out),
+    background-color 220ms var(--ease-out);
+}
+.rich-box:hover {
+  background-color: var(--field-bg-hover);
 }
 .rich-box:focus {
-  outline: 1.5px solid var(--ring);
-  outline-offset: -1px;
+  outline: none;
+  border-color: var(--focus-border);
+  background-color: var(--field-bg-focus);
 }
 .rich-box ul,
 .rich-box ol {
@@ -186,9 +191,6 @@
   flex: 1;
   min-width: 0;
   padding: 5px 8px;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  background: var(--panel-2);
   font-size: 13px;
 }
 .field-row {
@@ -238,10 +240,6 @@
 }
 .contact-row input {
   width: 100%;
-  padding: 7px 9px;
-  border: 1px solid var(--line);
-  border-radius: 7px;
-  background: var(--panel-2);
   min-width: 0;
 }
 .contact-row .row-label {
@@ -301,8 +299,9 @@
   font-weight: 600;
 }
 .add-entry:hover {
-  border-color: var(--accent);
-  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 42%, var(--line));
+  background: var(--hover-surface);
+  color: var(--ink);
 }
 .add-section-row {
   display: flex;
@@ -337,7 +336,7 @@
     transition-duration: 100ms;
   }
   .icon-btn:active:not(:disabled) {
-    transform: scale(0.99);
+    transform: none;
   }
 }
 

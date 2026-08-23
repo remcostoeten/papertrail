@@ -1,5 +1,6 @@
-import { byId, el } from '@/ui/dom/el'
+import { el } from '@/ui/dom/el'
 import { enterTransient } from '@/ui/dom/motion'
+import { showNotice } from '@/ui/dom/notice'
 import { IC, iconBtn } from '@/ui/dom/icons'
 import { isSignedIn } from '@/storage/account-sync'
 import {
@@ -8,6 +9,7 @@ import {
   refreshShare,
   relabelShare,
   revokeShare,
+  setShareForkable,
   shareUrl,
 } from '@/storage/share-api'
 import {
@@ -44,9 +46,8 @@ export function forgetShares(): void {
   shares = []
 }
 
-/** Reuses the app's status line, the same place a failed PDF export reports itself. */
 function failed(message: string): void {
-  byId('saveState').textContent = message
+  showNotice(message, 'assertive')
 }
 
 function replaceShare(next: Share): void {
@@ -102,11 +103,46 @@ function noteField(share: Share, draftId: Uid): HTMLElement {
       const note = (e.target as HTMLInputElement).value.trim()
       if (note === share.note) return
       void run(draftId, async () => {
-        if (await relabelShare(share.token, note)) replaceShare({ ...share, note })
-        else failed('That label could not be saved. Check your connection and try again.')
+        const saved = await relabelShare(share.token, note)
+        if (saved) {
+          replaceShare(saved)
+          showNotice('Share label saved.')
+        } else failed('That label could not be saved. Check your connection and try again.')
       })
     },
   })
+}
+
+/**
+ * Opt-in, and off for every link that already exists: a resume sent to one recruiter should not
+ * become a template the whole thread can take without the owner deciding so.
+ */
+function forkToggle(share: Share, draftId: Uid): HTMLElement {
+  const input = el('input', {
+    type: 'checkbox',
+    checked: share.forkable,
+    onchange: (e: Event) => {
+      const forkable = (e.target as HTMLInputElement).checked
+      void run(draftId, async () => {
+        const saved = await setShareForkable(share.token, forkable)
+        if (saved) {
+          replaceShare(saved)
+          showNotice(forkable ? 'Readers can now fork this résumé.' : 'Forking turned off.')
+        } else failed('That setting could not be saved. Check your connection and try again.')
+      })
+    },
+  })
+
+  return el('label', { class: 'share-toggle' }, [
+    input,
+    el('span', { text: 'Let readers fork this into their own Papertrail' }),
+  ])
+}
+
+function forksLine(share: Share): string {
+  if (!share.forkable) return 'Forking is off'
+  if (share.forks === 0) return 'Forking is on · not forked yet'
+  return `Forking is on · forked by ${share.forks === 1 ? '1 person' : `${share.forks} people`}`
 }
 
 function linkRow(share: Share): HTMLElement {
@@ -146,9 +182,10 @@ export function shareAction(draftId: Uid): HTMLElement | null {
         if (created) {
           enteringDraftId = draftId
           replaceShare(created)
+          showNotice('Share link created.')
         } else failed('That link could not be made. Check your connection and try again.')
       }),
-    { disabled: busy },
+    { disabled: busy, name: 'share' },
   )
 }
 
@@ -174,17 +211,24 @@ export function sharePanel(draftId: Uid, draftUpdated: number): HTMLElement | nu
       : 'This link already shows the current version',
     onclick: () =>
       void run(draftId, async () => {
-        if (await refreshShare(share.token)) replaceShare({ ...share, updated: Date.now() })
-        else failed('That link could not be updated. Check your connection and try again.')
+        if (await refreshShare(share.token)) {
+          replaceShare({ ...share, updated: Date.now() })
+          showNotice('Shared résumé updated.')
+        } else failed('That link could not be updated. Check your connection and try again.')
       }),
   })
 
   const actions = el('div', { class: 'share-row' }, [
     update,
-    iconBtn(IC.chart, isActivityOpen(share.token) ? 'Hide activity' : 'Show activity', () => {
-      toggleActivity(share.token)
-      redraw()
-    }),
+    iconBtn(
+      IC.chart,
+      isActivityOpen(share.token) ? 'Hide activity' : 'Show activity',
+      () => {
+        toggleActivity(share.token)
+        redraw()
+      },
+      { name: 'chart' },
+    ),
     el('button', {
       class: 'btn small ghost danger-text',
       text: revokingToken === share.token ? 'Really turn off?' : 'Turn off',
@@ -202,21 +246,27 @@ export function sharePanel(draftId: Uid, draftUpdated: number): HTMLElement | nu
         }
         revokingToken = null
         void run(draftId, async () => {
-          await revokeShare(share.token)
+          if (!(await revokeShare(share.token))) {
+            failed('That link could not be turned off. Check your connection and try again.')
+            return
+          }
           forgetActivity(share.token)
           shares = shares.filter(entry => entry.token !== share.token)
+          showNotice('Share link turned off.')
         })
       },
     }),
   ])
 
   panel.appendChild(actions)
+  panel.appendChild(forkToggle(share, draftId))
   panel.appendChild(
     el('span', {
       class: 'share-meta',
       text: `${viewsLine(share)}${stale(share, draftUpdated) ? ' · draft has newer edits' : ''}`,
     }),
   )
+  panel.appendChild(el('span', { class: 'share-meta', text: forksLine(share) }))
   const activity = activityPanel(share.token, redraw)
   if (activity) panel.appendChild(activity)
   return panel

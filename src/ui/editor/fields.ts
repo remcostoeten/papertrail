@@ -9,6 +9,13 @@ type FieldOptions = {
   textarea?: boolean
 }
 
+let fieldNumber = 0
+
+function fieldId(): string {
+  fieldNumber += 1
+  return `resume-field-${fieldNumber}`
+}
+
 function commit(onChange: (value: string) => void, value: string): void {
   onChange(value)
   refreshPreview()
@@ -21,14 +28,16 @@ export function fieldInput(
   onChange: (value: string) => void,
   opts: FieldOptions = {},
 ): HTMLDivElement {
+  const id = fieldId()
   const input = el(opts.textarea ? 'textarea' : 'input', {
+    id,
     placeholder: opts.placeholder ?? '',
     oninput: (e: Event) => commit(onChange, (e.target as HTMLInputElement).value),
   })
   input.value = value
 
   return el('div', { class: 'field' }, [
-    el('label', { text: labelText }),
+    el('label', { for: id, text: labelText }),
     input,
     opts.hint ? el('div', { class: 'hint', text: opts.hint }) : null,
   ])
@@ -63,12 +72,13 @@ export function richField(
   onChange: (value: string) => void,
   opts: FieldOptions = {},
 ): HTMLDivElement {
+  const labelId = fieldId()
   const box = el('div', {
     class: 'rich-box',
     contenteditable: 'true',
     role: 'textbox',
     'aria-multiline': 'true',
-    'aria-label': labelText,
+    'aria-labelledby': labelId,
     oninput: () => commit(onChange, box.innerHTML),
     onblur: () => {
       let cleaned = sanitizeHtml(box.innerHTML)
@@ -164,7 +174,7 @@ export function richField(
   })
 
   return el('div', { class: 'field' }, [
-    el('label', { text: labelText }),
+    el('span', { class: 'field-label', id: labelId, text: labelText }),
     el('div', { class: 'rich-toolbar' }, [
       cmd('Bold (Ctrl+B)', 'B', 'bold'),
       cmd('Italic (Ctrl+I)', '<i>I</i>', 'italic'),
