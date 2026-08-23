@@ -48,9 +48,25 @@ function run(command: string, arg?: string): void {
   place()
 }
 
+function linkRowOpen(): boolean {
+  return !!linkRow && linkRow.style.display !== 'none'
+}
+
 function closeLinkRow(): void {
   if (linkRow) linkRow.style.display = 'none'
   savedRange = null
+}
+
+/** Writes the URL as its own text and selects it, so a bare caret still gets a link. */
+function insertLinkText(text: string): void {
+  const selection = window.getSelection()
+  if (!selection?.rangeCount) return
+  const range = selection.getRangeAt(0)
+  const node = document.createTextNode(text)
+  range.insertNode(node)
+  range.selectNode(node)
+  selection.removeAllRanges()
+  selection.addRange(range)
 }
 
 function applyLink(): void {
@@ -59,10 +75,13 @@ function applyLink(): void {
     closeLinkRow()
     return
   }
+  const collapsed = savedRange.collapsed
   host.focus()
   restoreRange()
   closeLinkRow()
-  if (url) run('createLink', url)
+  if (!url) return
+  if (collapsed) insertLinkText(url)
+  run('createLink', url)
 }
 
 function anchorOf(selection: Selection): Element | null {
@@ -80,7 +99,8 @@ export function toggleLink(): void {
     run('unlink')
     return
   }
-  const range = selection && !selection.isCollapsed ? selection.getRangeAt(0) : selectedRange
+  const live = selection?.rangeCount ? selection.getRangeAt(0) : null
+  const range = live && !live.collapsed ? live : (selectedRange ?? live)
   if (!range) return
   savedRange = range.cloneRange()
   linkInput.value = ''
@@ -160,16 +180,21 @@ function build(): HTMLDivElement {
 function place(): void {
   if (!bar || !host) return
   const selection = selectionInHost()
-  const linkOpen = linkRow?.style.display !== 'none'
   if (selection && !selection.isCollapsed) selectedRange = selection.getRangeAt(0).cloneRange()
-  if (!selection || (selection.isCollapsed && !linkOpen && !anchorOf(selection))) {
+
+  // Focusing the URL field moves the selection out of the host, so while the row is open the
+  // bar stays pinned to the range it was opened on rather than following the selection away.
+  const pinned = linkRowOpen() ? savedRange : null
+  const live =
+    selection && (!selection.isCollapsed || anchorOf(selection)) ? selection.getRangeAt(0) : null
+  const range = pinned ?? live
+  if (!range) {
     bar.hidden = true
     return
   }
 
   bar.hidden = false
-  const rect =
-    savedRange?.getBoundingClientRect() ?? selection.getRangeAt(0).getBoundingClientRect()
+  const rect = range.getBoundingClientRect()
   const box = bar.getBoundingClientRect()
   const width = window.innerWidth
   const left = Math.min(

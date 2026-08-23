@@ -10,6 +10,12 @@ import {
   revokeShare,
   shareUrl,
 } from '@/storage/share-api'
+import {
+  activityPanel,
+  forgetActivity,
+  isActivityOpen,
+  toggleActivity,
+} from '@/ui/library/share-activity'
 import type { Share, Uid } from '@/core/types'
 
 let shares: Share[] = []
@@ -175,6 +181,10 @@ export function sharePanel(draftId: Uid, draftUpdated: number): HTMLElement | nu
 
   const actions = el('div', { class: 'share-row' }, [
     update,
+    iconBtn(IC.chart, isActivityOpen(share.token) ? 'Hide activity' : 'Show activity', () => {
+      toggleActivity(share.token)
+      redraw()
+    }),
     el('button', {
       class: 'btn small ghost danger-text',
       text: revokingToken === share.token ? 'Really turn off?' : 'Turn off',
@@ -193,6 +203,7 @@ export function sharePanel(draftId: Uid, draftUpdated: number): HTMLElement | nu
         revokingToken = null
         void run(draftId, async () => {
           await revokeShare(share.token)
+          forgetActivity(share.token)
           shares = shares.filter(entry => entry.token !== share.token)
         })
       },
@@ -206,5 +217,7 @@ export function sharePanel(draftId: Uid, draftUpdated: number): HTMLElement | nu
       text: `${viewsLine(share)}${stale(share, draftUpdated) ? ' · draft has newer edits' : ''}`,
     }),
   )
+  const activity = activityPanel(share.token, redraw)
+  if (activity) panel.appendChild(activity)
   return panel
 }

@@ -7,7 +7,8 @@
 
 .share-stage {
   display: flex;
-  justify-content: center;
+  flex-direction: column;
+  align-items: center;
   padding: 28px 20px 64px;
 }
 @media (max-width: 640px) {
@@ -20,10 +21,140 @@
   font-size: 14px;
   padding-top: 40px;
 }
-.share-message[hidden] {
+.share-message[hidden],
+.share-heading[hidden],
+.share-tools[hidden] {
   display: none;
+}
+
+/* ---------- Reader's controls ---------- */
+.share-tools {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px 20px;
+  background: color-mix(in srgb, var(--panel) 92%, transparent);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--line);
+}
+.share-tool-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--panel);
+}
+.share-tool-group[hidden] {
+  display: none;
+}
+.share-tools .icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink-soft);
+  cursor: pointer;
+  transition: transform 160ms var(--ease-out);
+}
+.share-tools .icon-btn:hover:not(:disabled) {
+  background: var(--panel-2);
+  color: var(--ink);
+}
+.share-tools .icon-btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+.share-tools .icon-btn:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+.share-zoom-label,
+.share-page-label {
+  min-width: 4.2em;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-soft);
+}
+.share-page-label {
+  min-width: 6.6em;
+}
+
+/* ---------- Who this is ---------- */
+.share-heading {
+  width: 100%;
+  max-width: var(--share-width, 820px);
+  margin-bottom: 18px;
+}
+.share-title {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+.share-subtitle {
+  margin: 2px 0 0;
+  font-size: 14px;
+  color: var(--ink-soft);
+}
+.share-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+.share-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 11px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--panel);
+  color: var(--ink-soft);
+  font-size: 12.5px;
+  text-decoration: none;
+}
+a.share-chip:hover {
+  color: var(--ink);
+  border-color: color-mix(in srgb, var(--accent, #0e7569) 45%, var(--line));
+}
+
+/* The zoom is the sheet's own width: everything inside it is sized off that, so the
+   text is laid out larger rather than scaled up. */
+body.share .sheet-wrap {
+  max-width: var(--share-width, 820px);
 }
 /* How many pages it runs to is the author's business, not the reader's. */
 body.share .fit-badge {
   display: none;
+}
+
+@media (max-width: 640px) {
+  .share-tools .icon-btn {
+    width: 34px;
+    height: 34px;
+  }
+}
+
+@media print {
+  .share-tools,
+  .share-heading {
+    display: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .share-tools .icon-btn {
+    transition-duration: 100ms;
+  }
 }

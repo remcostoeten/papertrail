@@ -226,6 +226,39 @@ input.swatch::-moz-color-swatch {
   font-size: 11px;
   color: var(--ink-soft);
 }
+.share-activity {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 2px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--line);
+}
+.share-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 24px;
+}
+.share-bar {
+  flex: 1;
+  min-width: 3px;
+  border-radius: 2px;
+  background: var(--accent);
+}
+.share-bar[data-empty] {
+  background: var(--line);
+}
+.share-events {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 11px;
+  color: var(--ink-soft);
+}
 .current-tag {
   font-size: 10px;
   font-weight: 700;

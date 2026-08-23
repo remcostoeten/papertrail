@@ -232,6 +232,16 @@ export type Share = {
   lastViewed: number | null
 }
 
+export type ShareEventKind = 'open' | 'download' | 'copy' | 'print'
+
+/** Anonymous by construction: the server records no IP, user agent or identity of any kind. */
+export type ShareEvent = {
+  at: number
+  kind: ShareEventKind
+  country: string
+  referrer: string
+}
+
 export type FontPair = {
   head: string
   body: string

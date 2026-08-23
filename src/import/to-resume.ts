@@ -1,4 +1,5 @@
 import { defaultResume } from '@/core/state'
+import { linkifyHtml } from '@/shared/linkify'
 import { escapeHtml, safeHref } from '@/shared/sanitize'
 import { uid } from '@/shared/uid'
 import type {
@@ -122,16 +123,16 @@ function kindOf(title: string): SectionKind {
 }
 
 function runHtml(run: DocRun): string {
-  let html = escapeHtml(run.text)
+  const href = run.href ? safeHref(run.href) : ''
+  let html = href ? escapeHtml(run.text) : linkifyHtml(run.text)
   if (run.bold) html = `<b>${html}</b>`
   if (run.italic) html = `<i>${html}</i>`
-  const href = run.href ? safeHref(run.href) : ''
   return href ? `<a href="${escapeHtml(href)}">${html}</a>` : html
 }
 
 function paraHtml(para: DocParagraph): string {
   const inner = para.runs.map(runHtml).join('')
-  return inner || escapeHtml(para.text)
+  return inner || linkifyHtml(para.text)
 }
 
 /** Turns a run of paragraphs into the editor's rich text, keeping bullets as a list. */

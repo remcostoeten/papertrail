@@ -61,11 +61,28 @@ describe('resume compatibility', () => {
     tailor.openTailorDrawer()
 
     expect(document.querySelector('.tailor-structure > label')?.textContent).toBe('Compatibility')
-    expect(document.querySelector('.tailor-section-note')?.textContent).toContain(
+    expect(document.querySelector('.tailor-structure .tailor-section-note')?.textContent).toContain(
       'cannot predict a hiring decision',
     )
     expect(document.querySelector('.tailor-parsed summary')?.textContent).toBe('PDF text read-back')
     expect(document.querySelector('.tailor-parsed pre')?.textContent).toContain('Open this section')
+  })
+
+  it('quotes a wording problem and takes it to the section it came from', async () => {
+    const { app, tailor } = await boot()
+    HTMLElement.prototype.scrollIntoView = vi.fn()
+    const section = app.getState().sections.find(candidate => candidate.type === 'experience')
+    const entry = section && 'entries' in section ? section.entries[0] : undefined
+    if (!section || !entry) throw new Error('no experience entry')
+    entry.desc = '<ul><li>Shipped the the billing rewrite</li></ul>'
+    tailor.openTailorDrawer()
+
+    const finding = document.querySelector('.tailor-proofread .tailor-finding')
+    expect(finding?.querySelector('.tailor-quote')?.textContent).toContain('the the')
+
+    finding?.querySelector<HTMLButtonElement>('.tailor-finding-action')?.click()
+    expect(document.getElementById('tailorDrawer')?.classList.contains('open')).toBe(false)
+    expect(document.querySelector(`[data-nav-id="${section.id}"]`)).toBeTruthy()
   })
 
   it('takes a finding to the relevant editor card', async () => {
@@ -433,6 +450,67 @@ describe('inline editing on the preview', () => {
     expect(bar?.hidden).toBe(true)
     const section = app.getState().sections[0]
     expect(section && 'text' in section && section.text).toMatch(/^<b>.*<\/b>$/)
+  })
+
+  it('keeps the link row visible while the URL field holds the selection', async () => {
+    await boot()
+    const summary = document.querySelector<HTMLElement>('.r-summary')
+    if (!summary) throw new Error('no summary on the sheet')
+
+    summary.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }))
+    const bar = document.querySelector<HTMLElement>('.format-bar')
+    Range.prototype.getBoundingClientRect = () => new DOMRect(100, 200, 80, 16)
+    const range = document.createRange()
+    range.selectNodeContents(summary)
+    window.getSelection()?.removeAllRanges()
+    window.getSelection()?.addRange(range)
+    document.dispatchEvent(new Event('selectionchange'))
+
+    bar?.querySelector<HTMLButtonElement>('[aria-label^="Link selected"]')?.click()
+    const linkInput = bar?.querySelector<HTMLInputElement>('[aria-label="Link URL"]')
+    expect(linkInput?.parentElement?.style.display).toBe('flex')
+
+    window.getSelection()?.removeAllRanges()
+    document.dispatchEvent(new Event('selectionchange'))
+    expect(bar?.hidden).toBe(false)
+
+    const exec = vi.fn(() => true)
+    document.execCommand = exec
+    if (linkInput) linkInput.value = 'https://example.com/cv'
+    linkInput?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
+    expect(exec).toHaveBeenLastCalledWith('createLink', false, 'https://example.com/cv')
+    expect(linkInput?.parentElement?.style.display).toBe('none')
+
+    summary.dispatchEvent(new FocusEvent('focusout', { bubbles: true }))
+  })
+
+  it('links a bare caret by writing the URL as its own text', async () => {
+    await boot()
+    const summary = document.querySelector<HTMLElement>('.r-summary')
+    if (!summary) throw new Error('no summary on the sheet')
+
+    summary.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }))
+    const bar = document.querySelector<HTMLElement>('.format-bar')
+    Range.prototype.getBoundingClientRect = () => new DOMRect(100, 200, 80, 16)
+    const caret = document.createRange()
+    caret.selectNodeContents(summary)
+    caret.collapse(false)
+    window.getSelection()?.removeAllRanges()
+    window.getSelection()?.addRange(caret)
+    document.dispatchEvent(new Event('selectionchange'))
+
+    summary.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true, bubbles: true }))
+    const linkInput = bar?.querySelector<HTMLInputElement>('[aria-label="Link URL"]')
+    expect(linkInput?.parentElement?.style.display).toBe('flex')
+
+    const exec = vi.fn(() => true)
+    document.execCommand = exec
+    if (linkInput) linkInput.value = 'example.com'
+    bar?.querySelector<HTMLButtonElement>('.link-row .btn:not(.ghost)')?.click()
+    expect(exec).toHaveBeenLastCalledWith('createLink', false, 'https://example.com')
+    expect(summary.textContent).toContain('https://example.com')
+
+    summary.dispatchEvent(new FocusEvent('focusout', { bubbles: true }))
   })
 
   it('offers the format bar on a one-line field and stores its inline markup', async () => {

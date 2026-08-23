@@ -1,5 +1,5 @@
 import { apiRequest, apiUrl } from '@/storage/api'
-import type { Share, Uid } from '@/core/types'
+import type { Share, ShareEvent, Uid } from '@/core/types'
 
 /** Absolute, because this string is meant to be pasted into a mail rather than clicked here. */
 export function shareUrl(token: string): string {
@@ -34,6 +34,12 @@ export async function relabelShare(token: string, note: string): Promise<boolean
     body: JSON.stringify({ note }),
   })
   return result !== null
+}
+
+/** Null when the log could not be read at all, which the panel reports as such rather than as silence. */
+export async function shareActivity(token: string): Promise<ShareEvent[] | null> {
+  const result = await apiRequest<{ events: ShareEvent[] }>(`/api/shares/${token}/activity`)
+  return result?.events ?? null
 }
 
 export async function revokeShare(token: string): Promise<void> {

@@ -1,12 +1,15 @@
 import '@/styles/share.css'
 
-import { byId } from '@/ui/dom/el'
+import { byId, el } from '@/ui/dom/el'
 import { COPY_PARAM } from '@/core/constants'
 import { migrate } from '@/core/state'
 import { renderPreview } from '@/ui/preview/render-preview'
 import { fileNameFor } from '@/pdf/photo'
 import { downloadPdf, renderPdf } from '@/pdf/render-pdf'
 import { inlineText } from '@/shared/sanitize'
+import { trackShareEvent } from '@/storage/share-events'
+import { contactBar } from '@/ui/share/contacts'
+import { wireShareToolbar } from '@/ui/share/toolbar'
 import type { Resume } from '@/core/types'
 
 type SharedResume = {
@@ -33,12 +36,18 @@ function stripEditAffordance(): void {
     })
 }
 
-function wireDownload(shared: SharedResume, state: Resume): void {
+function draw(state: Resume): void {
+  renderPreview(state)
+  stripEditAffordance()
+}
+
+function downloader(shared: SharedResume, state: Resume, token: string): () => void {
   const button = byId<HTMLButtonElement>('pdfBtn')
   const label = button.lastChild
   button.hidden = false
 
-  button.addEventListener('click', () => {
+  return () => {
+    if (button.disabled) return
     button.disabled = true
     if (label) label.nodeValue = ' Generating… '
     const name = shared.name || inlineText(state.personal.name) || 'resume'
@@ -46,6 +55,7 @@ function wireDownload(shared: SharedResume, state: Resume): void {
     renderPdf(state, name)
       .then(bytes => {
         downloadPdf(bytes, fileNameFor(name))
+        trackShareEvent(token, 'download')
         if (label) label.nodeValue = ' Download PDF '
       })
       .catch((e: Error) => {
@@ -55,7 +65,7 @@ function wireDownload(shared: SharedResume, state: Resume): void {
       .finally(() => {
         button.disabled = false
       })
-  })
+  }
 }
 
 /** Sends the reader to the editor, which asks for a sign-in and then adds the resume to their library. */
@@ -63,6 +73,7 @@ function wireCopy(token: string): void {
   const button = byId<HTMLButtonElement>('copyBtn')
   button.hidden = false
   button.addEventListener('click', () => {
+    trackShareEvent(token, 'copy')
     window.location.assign(`/?${COPY_PARAM}=${encodeURIComponent(token)}`)
   })
 }
@@ -73,11 +84,24 @@ function wireReflow(state: Resume): void {
   let timer: number | undefined
   window.addEventListener('resize', () => {
     if (timer) clearTimeout(timer)
-    timer = window.setTimeout(() => {
-      renderPreview(state)
-      stripEditAffordance()
-    }, 150)
+    timer = window.setTimeout(() => draw(state), 150)
   })
+}
+
+function wireHeader(shared: SharedResume, state: Resume): void {
+  document.title = `${shared.name || 'Resume'} · Papertrail`
+  byId('shareName').textContent = shared.name
+
+  const who = inlineText(state.personal.name).trim()
+  const role = inlineText(state.personal.title).trim()
+  const heading = byId('shareHeading')
+  heading.appendChild(el('h1', { class: 'share-title', text: who || shared.name || 'Resume' }))
+  if (role) heading.appendChild(el('p', { class: 'share-subtitle', text: role }))
+  const contacts = contactBar(state.personal)
+  if (contacts) heading.appendChild(contacts)
+  heading.hidden = false
+
+  byId('shareState').textContent = `Shared ${new Date(shared.updated).toLocaleDateString()}`
 }
 
 async function show(): Promise<void> {
@@ -96,17 +120,18 @@ async function show(): Promise<void> {
   const shared = (await response.json()) as SharedResume
   const state = migrate(shared.data)
 
-  document.title = `${shared.name || 'Resume'} · Papertrail`
-  byId('shareName').textContent = shared.name
-  byId('shareState').textContent = `Shared ${new Date(shared.updated).toLocaleDateString()}`
+  wireHeader(shared, state)
   byId('shareMessage').hidden = true
   byId('shareSheetWrap').hidden = false
 
-  renderPreview(state)
-  stripEditAffordance()
-  wireDownload(shared, state)
+  draw(state)
   wireCopy(token)
   wireReflow(state)
+
+  const download = downloader(shared, state, token)
+  byId('pdfBtn').addEventListener('click', download)
+  wireShareToolbar(state, download)
+  window.addEventListener('beforeprint', () => trackShareEvent(token, 'print'), { once: true })
 }
 
 void show().catch(() => fail('Could not load this resume.'))

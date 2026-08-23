@@ -5,6 +5,8 @@ import { extractKeywords, matchKeywords, resumeText } from '@/core/keywords'
 import type { Keyword } from '@/core/keywords'
 import { atsFindings } from '@/core/ats'
 import type { AtsFinding, AtsSeverity } from '@/core/ats'
+import { proofreadFindings } from '@/core/proofread'
+import type { ProofFinding, ProofSeverity } from '@/core/proofread'
 import { diffVariant } from '@/core/variant-diff'
 import { APPLICATION_STAGES, applicationFromDraft, applicationTarget } from '@/core/application'
 import type { Application, ApplicationStage, Draft, Resume } from '@/core/types'
@@ -291,6 +293,55 @@ function findingRow(finding: AtsFinding, state: Resume): HTMLElement {
   ])
 }
 
+const PROOF_LABEL: Record<ProofSeverity, string> = {
+  error: 'Fix',
+  warning: 'Check',
+  note: 'Note',
+}
+
+const PROOF_CLASS: Record<ProofSeverity, string> = {
+  error: 'blocker',
+  warning: 'warning',
+  note: 'note',
+}
+
+function proofRow(finding: ProofFinding): HTMLElement {
+  return el('li', { class: `tailor-finding ${PROOF_CLASS[finding.severity]}` }, [
+    el('span', { class: 'tailor-badge', text: PROOF_LABEL[finding.severity] }),
+    el('div', {}, [
+      el('p', { class: 'tailor-finding-title', text: finding.title }),
+      el('p', { class: 'tailor-muted', text: finding.detail }),
+      finding.quote ? el('p', { class: 'tailor-quote', text: finding.quote }) : null,
+      finding.sectionId
+        ? el('button', {
+            type: 'button',
+            class: 'tailor-finding-action',
+            text: 'Edit section',
+            onclick: () => openFindingTarget(finding.sectionId ?? ''),
+          })
+        : null,
+    ]),
+  ])
+}
+
+function renderProofread(state: Resume): HTMLElement {
+  const wrap = el('div', { class: 'group tailor-proofread' }, [
+    el('label', { text: 'Wording' }),
+    el('p', {
+      class: 'tailor-section-note',
+      text: 'Typos and inconsistencies in the visible text. Nothing here is rewritten for you.',
+    }),
+  ])
+  const findings = proofreadFindings(state)
+
+  if (findings.length) {
+    wrap.appendChild(el('ul', { class: 'tailor-findings' }, findings.map(proofRow)))
+  } else {
+    wrap.appendChild(el('p', { class: 'tailor-clear', text: 'Nothing caught in the wording.' }))
+  }
+  return wrap
+}
+
 async function loadPdfReadback(state: Resume, name: string, output: HTMLElement): Promise<void> {
   try {
     const [{ renderPdf }, { readPdfText }] = await Promise.all([
@@ -434,6 +485,7 @@ export function renderTailor(): void {
   )
   body.appendChild(matchSlot)
   body.appendChild(adviceSlot)
+  body.appendChild(renderProofread(state))
   body.appendChild(renderStructure(state, entry.name || state.personal.name || 'resume'))
 
   const compare = renderCompare(entry)

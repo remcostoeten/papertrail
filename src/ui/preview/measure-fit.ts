@@ -12,6 +12,18 @@ const EXACT_DELAY = 220
 let exactTimer: number | undefined
 let generation = 0
 
+type FitListener = (pages: number, pageHeight: number, exact: boolean) => void
+let fitListener: FitListener | null = null
+
+/**
+ * Reports every page count this module settles on — the DOM estimate first, the real
+ * PDF layout moments later. The share viewer builds its page rail from it, so it never
+ * has to run its own second layout pass to learn how long the resume is.
+ */
+export function onFit(listener: FitListener): void {
+  fitListener = listener
+}
+
 function drawGuides(pages: number, pageHeight: number): void {
   const guides = byId('pageGuides')
   guides.innerHTML = ''
@@ -73,6 +85,7 @@ function scheduleExactCount(state: Resume): void {
         sheet.style.minHeight = `${pages * pageHeight}px`
         drawGuides(pages, pageHeight)
         reportMissingGlyphs(state)
+        fitListener?.(pages, pageHeight, true)
       })
       .catch(noop)
   }, EXACT_DELAY)
@@ -97,6 +110,7 @@ export function measureFit(state: Resume): void {
     setBadge(estimate, false)
     sheet.style.minHeight = `${estimate * pageHeight}px`
     drawGuides(estimate, pageHeight)
+    fitListener?.(estimate, pageHeight, false)
     scheduleExactCount(state)
   })
 }

@@ -102,8 +102,21 @@ against the same URL when you do want that. Links do not expire — they are tur
 which avoids the failure where a link mailed last month quietly stops working. The drawer shows
 how often each link was opened and when it was last read.
 
+**Activity.** Behind that counter, each link keeps a log of its last 200 events — opens,
+PDF downloads, copies and prints — reachable from the chart button in the drafts drawer, which
+shows a fortnight of opens and the most recent events. The log is anonymous by construction:
+the Worker stores a timestamp, the kind of event, the country Cloudflare reports and the bare
+host a reader arrived from, and never an IP address, user agent or anything identifying. Opens
+are recorded server-side; the other three are reported by the viewer over `POST
+/api/shared/:token/event`, which is same-origin and rate-limited.
+
 The viewer is a second entry point (`share.html` → `src/share.ts`) that reuses `renderPreview`
-and `renderPdf` without loading the editor or the draft store.
+and `renderPdf` without loading the editor or the draft store. Above the sheet it names the
+person and repeats their contacts as real `mailto:`/`tel:`/`https:` links — the sheet itself is
+a picture of a printed page, where an address is ink. A sticky toolbar carries page navigation
+for a resume that runs past one page (fed by the same measured page count the editor uses), a
+zoom that widens the sheet rather than scaling it — so the text is laid out larger and stays
+crisp — and print. Keys: `j`/`k` page, `+`/`-`/`0` zoom, `p` print, `d` download.
 
 A reader can also take the resume as a starting point: **Open a copy in Papertrail** sends them
 to the editor with the token (`/?copy=<token>`), which asks for a sign-in and then adds the
@@ -133,6 +146,14 @@ frequency-ranked single words and repeated two-word phrases (special characters 
 like `c++`, `c#`, `node.js`, survive tokenizing) and checks them word-boundary-aware against
 `resumeText()`, which walks every visible piece of the resume and skips hidden entries and
 invisible sections.
+
+The **Wording** block above it proofreads the visible text: a word typed twice, a doubled space or a
+space before a comma, an empty bullet, bullets in one section that end inconsistently or mix past and
+present tense, duty-shaped openers like "Responsible for", first-person bullets, roles whose bullets
+carry no numbers, and dates written more than one way across the resume. Findings are grouped by
+section and quote the offending wording, so each one links back to the card that holds it.
+`src/core/proofread.ts` is DOM-free and never rewrites anything — it names what it found and leaves
+the decision alone. Hidden entries and invisible sections are skipped, as they are everywhere else.
 
 The compatibility checklist flags common extraction problems without producing an ATS score or a
 hiring prediction. Its read-back is generated lazily from the exported PDF and passed through the
@@ -355,6 +376,7 @@ same schema, and "Download .json" writes the plain Papertrail export envelope.
 | `tests/golden.test.ts`     | Byte comparison against a reference PDF per template                   |
 | `tests/app.test.ts`        | A real boot of the UI against `index.html` under jsdom                 |
 | `tests/pdf-import.test.ts` | The PDF reader, including a round trip through our own PDF writer      |
+| `tests/proofread.test.ts`  | The wording rules, including what each one deliberately leaves alone   |
 
 The font tests run against the checked-in `.woff` files rather than a fixture, so a bad
 `pnpm build:fonts` run fails here rather than silently shipping.

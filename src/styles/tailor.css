@@ -293,6 +293,19 @@ span.tailor-chip.missing {
   color: var(--fit-ok-fg);
 }
 
+.tailor-quote {
+  margin: 5px 0 0;
+  padding: 4px 7px;
+  border-left: 2px solid var(--line);
+  background: var(--panel);
+  border-radius: 0 4px 4px 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--ink-soft);
+  overflow-wrap: anywhere;
+}
+
 .tailor-parsed {
   margin-top: 12px;
 }

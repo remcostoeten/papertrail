@@ -644,13 +644,88 @@ async function overSharedLimit(request: Request, env: Env): Promise<boolean> {
   return !success
 }
 
-function countView(token: string, env: Env, ctx: ExecutionContext): void {
-  ctx.waitUntil(
-    env.DB.prepare('UPDATE shares SET views = views + 1, last_viewed_at = ? WHERE token = ?')
-      .bind(Date.now(), token)
-      .run()
-      .then(() => undefined),
+const eventKinds = ['open', 'download', 'copy', 'print'] as const
+type EventKind = (typeof eventKinds)[number]
+const eventHistory = 200
+
+function isEventKind(value: unknown): value is EventKind {
+  return typeof value === 'string' && (eventKinds as readonly string[]).includes(value)
+}
+
+/** Where a reader arrived from, kept as a bare host: the path could carry anything. */
+function referrerHost(request: Request): string | null {
+  const raw = request.headers.get('referer')
+  if (!raw) return null
+  try {
+    const host = new URL(raw).host
+    return host && host !== new URL(request.url).host ? host.slice(0, 120) : null
+  } catch {
+    return null
+  }
+}
+
+/**
+ * The activity log behind the owner's counter. It records what happened, roughly where from
+ * and nothing about who: no IP, no user agent, no cookie. The trailing delete keeps a hot
+ * link from growing without bound, so a link's history is its last {@link eventHistory} events.
+ */
+function recordEvent(
+  token: string,
+  kind: EventKind,
+  request: Request,
+  env: Env,
+  ctx: ExecutionContext,
+): void {
+  const now = Date.now()
+  const country = (request.cf?.country as string | undefined) ?? null
+  const statements = [
+    env.DB.prepare(
+      'INSERT INTO share_events (token, at, kind, country, referrer) VALUES (?, ?, ?, ?, ?)',
+    ).bind(token, now, kind, country, referrerHost(request)),
+    env.DB.prepare(
+      `DELETE FROM share_events WHERE token = ? AND id NOT IN
+         (SELECT id FROM share_events WHERE token = ? ORDER BY at DESC LIMIT ?)`,
+    ).bind(token, token, eventHistory),
+  ]
+  if (kind === 'open') {
+    statements.unshift(
+      env.DB.prepare(
+        'UPDATE shares SET views = views + 1, last_viewed_at = ? WHERE token = ?',
+      ).bind(now, token),
+    )
+  }
+  ctx.waitUntil(env.DB.batch(statements).then(() => undefined))
+}
+
+type EventRow = {
+  at: number
+  country: string | null
+  kind: string
+  referrer: string | null
+}
+
+async function shareActivity(token: string, userId: string, env: Env): Promise<Response> {
+  const owned = await env.DB.prepare(
+    'SELECT token FROM shares WHERE token = ? AND user_id = ? AND revoked_at IS NULL',
   )
+    .bind(token, userId)
+    .first<{ token: string }>()
+  if (!owned) return json({ error: 'No such link' }, { status: 404 })
+
+  const rows = await env.DB.prepare(
+    'SELECT at, kind, country, referrer FROM share_events WHERE token = ? ORDER BY at DESC LIMIT ?',
+  )
+    .bind(token, eventHistory)
+    .all<EventRow>()
+
+  return json({
+    events: rows.results.map(row => ({
+      at: row.at,
+      kind: row.kind,
+      country: row.country ?? '',
+      referrer: row.referrer ?? '',
+    })),
+  })
 }
 
 function isProvider(value: string): value is Provider {
@@ -904,14 +979,28 @@ async function handleApi(request: Request, env: Env, ctx: ExecutionContext): Pro
 
   // Public on purpose: an unguessable token is the whole credential. Everything below the
   // session check needs a signed-in user, so a shared link has to be answered here.
-  const publicToken = /^\/api\/shared\/([^/]+)$/.exec(url.pathname)?.[1]
-  if (publicToken && request.method === 'GET') {
+  const publicRoute = /^\/api\/shared\/([^/]+?)(\/event)?$/.exec(url.pathname)
+  const publicToken = publicRoute?.[1]
+
+  // What a reader did with the page, reported by the page itself. Same-origin only, so this
+  // stays a channel for the share viewer rather than an open write into someone's log.
+  if (publicToken && publicRoute?.[2] && request.method === 'POST') {
+    if (!isSameOrigin(request, env)) return new Response(null, { status: 403 })
+    if (await overSharedLimit(request, env)) return new Response(null, { status: 429 })
+    const payload = await request.json<{ kind?: unknown }>().catch(() => null)
+    if (!isEventKind(payload?.kind)) return json({ error: 'Unknown event' }, { status: 400 })
+    if (!(await publicShare(publicToken, env))) return new Response(null, { status: 404 })
+    recordEvent(publicToken, payload.kind, request, env, ctx)
+    return new Response(null, { status: 204 })
+  }
+
+  if (publicToken && !publicRoute?.[2] && request.method === 'GET') {
     if (await overSharedLimit(request, env)) {
       return json({ error: 'Too many requests' }, { status: 429, headers: { 'retry-after': '60' } })
     }
     const share = await publicShare(publicToken, env)
     if (!share) return json({ error: 'Not found' }, { status: 404 })
-    countView(publicToken, env, ctx)
+    recordEvent(publicToken, 'open', request, env, ctx)
     return json(
       { name: share.name, updated: share.updated_at, data: JSON.parse(share.data) as unknown },
       { headers: { 'cache-control': 'private, no-store', 'x-robots-tag': 'noindex, nofollow' } },
@@ -942,11 +1031,14 @@ async function handleApi(request: Request, env: Env, ctx: ExecutionContext): Pro
     }
   }
 
-  const owned = /^\/api\/shares\/([^/]+?)(\/refresh)?$/.exec(url.pathname)
+  const owned = /^\/api\/shares\/([^/]+?)(\/refresh|\/activity)?$/.exec(url.pathname)
   const token = owned?.[1]
   if (token) {
+    if (owned?.[2] === '/activity' && request.method === 'GET')
+      return shareActivity(token, session.id, env)
     if (!isSameOrigin(request, env)) return new Response(null, { status: 403 })
-    if (owned?.[2] && request.method === 'POST') return refreshShare(token, session.id, env)
+    if (owned?.[2] === '/refresh' && request.method === 'POST')
+      return refreshShare(token, session.id, env)
     if (!owned?.[2] && request.method === 'PATCH')
       return relabelShare(request, token, session.id, env)
     if (!owned?.[2] && request.method === 'DELETE') return revokeShare(token, session.id, env)

@@ -216,6 +216,24 @@ describe('reading the document', () => {
 })
 
 describe('mapping to a resume', () => {
+  it('links a bare url in the copy and keeps a real hyperlink as it was', () => {
+    const rels = parseRels(
+      `<?xml version="1.0"?><Relationships><Relationship Id="rId7" Target="https://example.com/cv"/></Relationships>`,
+    )
+    const resume = importXml(
+      para('Vince de Leeuw') +
+        para('Profile', { bold: true }) +
+        para('Work at github.com/vince, mail vince@example.com.') +
+        `<w:p><w:hyperlink r:id="rId7">${run('my site')}</w:hyperlink></w:p>`,
+      rels,
+    )
+    const summary = resume.sections[0]
+    const text = summary && 'text' in summary ? summary.text : ''
+    expect(text).toContain('<a href="https://github.com/vince">github.com/vince</a>')
+    expect(text).toContain('<a href="mailto:vince@example.com">vince@example.com</a>')
+    expect(text).toContain('<a href="https://example.com/cv">my site</a>')
+  })
+
   it('takes the name and job title from the first two lines', () => {
     const resume = importXml(
       para('Vince de Leeuw') + para('SAP IBP Consultant') + para('Work experience', { bold: true }),
