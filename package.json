@@ -25,7 +25,8 @@
     "format:check": "prettier --check .",
     "build:single": "tsc --noEmit && vite build --mode singlefile",
     "build:fonts": "node scripts/build-fonts.mjs",
-    "build:og": "node scripts/build-og.mjs"
+    "build:og": "node scripts/build-og.mjs",
+    "build:shots": "node scripts/build-shots.mjs"
   },
   "devDependencies": {
     "@cloudflare/vitest-pool-workers": "^0.22.0",

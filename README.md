@@ -9,6 +9,17 @@ A local-first resume builder. Drafts live in browser storage; **Download PDF** w
 vector PDF — tagged for screen readers, with the exact typefaces you designed with embedded
 as subsetted fonts. No print dialog, no server, no runtime dependencies in the shipped bundle.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/media/editor-dark.png" />
+  <img src="docs/media/editor-light.png" alt="The Papertrail editor: a section list, a form pane, and the live resume sheet beside them" />
+</picture>
+
+The sheet on the right is not a preview you edit elsewhere — double-click any value on it and you
+are typing into the resume, with the page counter underneath reporting what the exported PDF will
+actually be.
+
+![Double-clicking a job title on the sheet and typing a new one, with the resume reflowing live](docs/media/inline-edit.gif)
+
 ## Commands
 
 | Command             | Does                                                          |
@@ -19,6 +30,7 @@ as subsetted fonts. No print dialog, no server, no runtime dependencies in the s
 | `pnpm build:single` | Everything inlined into one portable `dist-single/index.html` |
 | `pnpm build:fonts`  | Regenerate `src/assets/fonts/` from the upstream releases     |
 | `pnpm build:og`     | Regenerate the social card and maskable app icon              |
+| `pnpm build:shots`  | Regenerate the screenshots and GIFs in `docs/media/`          |
 | `pnpm preview`      | Serve the production build                                    |
 | `pnpm typecheck`    | `tsc --noEmit`                                                |
 | `pnpm lint`         | ESLint, zero warnings tolerated                               |
@@ -26,6 +38,13 @@ as subsetted fonts. No print dialog, no server, no runtime dependencies in the s
 | `pnpm test`         | Vitest, including the golden-file PDF comparisons             |
 
 CI runs typecheck, lint, format check, tests, and build on every push and pull request.
+
+## Drafts
+
+![The drafts drawer: five resume cards in a grid, each with edit, duplicate, tailor and delete actions, filtered by application stage](docs/media/drafts.png)
+
+Every resume is a draft in a library you can filter by application stage and sort by when you last
+touched it. A card carries its own thumbnail, so you pick the right variant by looking at it.
 
 ## Sign-in and sync
 
@@ -91,6 +110,8 @@ pnpm build:worker
 
 ## Share links
 
+![The read-only share viewer: the person's name and clickable contacts above the resume sheet, with zoom, print, download and "Open a copy in Papertrail" in the bar](docs/media/share.png)
+
 A signed-in user can hand any draft a link at `/s/<token>`, from the **Share** button in the
 drafts drawer. The token is 22 random characters and is the whole credential: anyone holding the
 link can read the resume and download its PDF, and nobody else can. Pages are served
@@ -134,6 +155,8 @@ command refreshes the maskable PWA icon used by `public/site.webmanifest`.
 
 ## Tailoring
 
+![The Tailor drawer: a keyword match reading "17 of 40 possible terms already appear", terms split into "already in your resume" and "worth reviewing", and a wording note flagging a role with no numbers](docs/media/tailor.png)
+
 **Tailor for a job…**, a card action in the drafts drawer, duplicates a draft into a variant that
 remembers where it came from (`Draft.baseId`) and what it targets (`Draft.target`), then opens the
 **Tailor** drawer (the target icon in the app bar).
@@ -172,6 +195,22 @@ resume variant. The drafts drawer shows that context and can filter the library 
 stage. Tailoring and application fields are optional, so an older client or draft is unaffected;
 the Worker stores them in dedicated columns on `drafts` (`worker/migrations/0004_tailoring.sql` and
 `worker/migrations/0006_applications.sql`) rather than folding them into the resume JSON blob.
+
+## Templates and appearance
+
+![The six templates side by side: Classic, Sidebar, Ledger, LaTeX, Compact and Plain (ATS), each showing the same resume](docs/media/templates.png)
+
+Six templates render the same resume six ways. Switching between them is instant and lossless —
+nothing about the content changes, only how it is set:
+
+![Cycling through the template picker, the resume sheet re-typesetting on each choice](docs/media/templates.gif)
+
+![The Appearance drawer open beside the sheet: template thumbnails, accent colour swatches and the typeface picker](docs/media/customize.png)
+
+The **Customize** drawer carries the template picker, accent colour, typeface, size, spacing, page
+size and margins. None of this is a branch in the rendering code: `src/core/style.ts` maps a
+`TemplateKey` to a `Style` record describing every visual difference, and both the on-screen sheet
+and the PDF writer read that one record. Adding a template means adding a row, not an `if`.
 
 ## Layout
 
