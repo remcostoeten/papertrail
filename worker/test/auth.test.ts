@@ -29,7 +29,7 @@ describe('GET /api/auth/providers', () => {
   it('offers every provider that has credentials configured', async () => {
     const response = await call('/api/auth/providers')
     expect(response.status).toBe(200)
-    expect(await response.json()).toEqual({ providers: ['google', 'github'] })
+    expect(await response.json()).toEqual({ providers: ['google', 'github', 'email'] })
   })
 })
 

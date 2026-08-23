@@ -207,6 +207,26 @@ body:has(.library-view.open) .draft-switcher svg {
   margin: 6px 4px;
   background: var(--line);
 }
+.account-menu-form {
+  display: grid;
+  gap: 6px;
+  padding: 2px 4px 4px;
+}
+.account-menu-input {
+  width: 100%;
+  padding: 7px 9px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--panel);
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+}
+.account-menu-form .btn {
+  justify-content: center;
+  width: 100%;
+  font-size: 13px;
+}
 .account-name,
 .account-email {
   max-width: 220px;

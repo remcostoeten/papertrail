@@ -20,7 +20,8 @@ framework of any kind — and the shipped bundle carries zero runtime dependenci
 writes a real vector PDF, tagged for screen readers, with the exact typefaces you designed with
 embedded as subsetted fonts. No print dialog and no server round trip.
 
-Sign in with Google or GitHub and the same library syncs to Cloudflare D1, merged by timestamp so
+Sign in with Google, GitHub or a link mailed to you — there is no password — and the same library
+syncs to Cloudflare D1, merged by timestamp so
 a guest draft is never lost by signing in. Any draft can also become a read-only link at
 `/s/<token>`, with its own anonymous view and download log.
 
@@ -44,7 +45,7 @@ actually be.
 | PDF     | A PDF 1.7 writer written for this project, in `src/pdf/`.                       |
 | Fonts   | A TrueType parser and subsetter written for this project, in `src/font/`.       |
 | Storage | `localStorage` behind a `DraftStore` seam, then Cloudflare D1 once you sign in. |
-| Auth    | Google and GitHub OAuth, with server-side sessions in D1.                       |
+| Auth    | Google and GitHub OAuth or a mailed link, with server-side sessions in D1.      |
 | Backend | One Cloudflare Worker, plain `URL` pathname routing, no server framework.       |
 | Tests   | Vitest, including byte-for-byte golden PDF comparisons.                         |
 
@@ -102,14 +103,39 @@ from the same panel. **Download backup** writes the whole library (drafts, check
 and restoring that file deliberately replaces the current library while writing newer timestamps
 and deletion records, so the restored state also wins on the next account sync.
 
-**Google and GitHub** both sign you in. An account is a row in `users`; each provider is a row in
-`identities` pointing at it, so the same person reaches the same library either way. A provider
-that is new to an account links onto the account already holding that email address. That is safe
-only because every provider here reports an address it verified itself (Google's `email_verified`,
-GitHub's `/user/emails`). An identity that already exists keeps the account it was first attached
-to even if the provider later reports a different email, so nobody can take an account over by
-moving their address to it. Only providers with credentials configured are offered, and the
-sign-in menu is what the app builds from `/api/auth/providers`.
+**Google, GitHub and a mailed link** all sign you in. An account is a row in `users`; each provider
+is a row in `identities` pointing at it, so the same person reaches the same library whichever they
+use. A provider that is new to an account links onto the account already holding that email
+address. That is safe only because every provider here reports an address it verified itself
+(Google's `email_verified`, GitHub's `/user/emails`, and for a mailed link the fact that the link
+arrived at all). An identity that already exists keeps the account it was first attached to even if
+the provider later reports a different email, so nobody can take an account over by moving their
+address to it. Only providers with credentials configured are offered, and the sign-in menu is what
+the app builds from `/api/auth/providers`.
+
+There is no password anywhere. **Email sign-in** posts an address to `/api/auth/email`, which mails
+a one-time link to `/api/auth/email/callback?token=…`. Only the SHA-256 of the token is stored, in
+`login_tokens`; the link expires after 15 minutes and is spent by the single `UPDATE` that stamps
+`used_at`, so a replay finds nothing to spend. The route answers `204` whatever happened — unknown
+address, failed send, cooldown — because any other answer would tell a caller which addresses have
+an account. One live link per address per minute, and a per-IP budget on top, keeps the form from
+being used to mail someone repeatedly. A mailed link carries no display name, so signing in that
+way never overwrites the name Google or GitHub already put on the account.
+
+Mail goes out through [Resend](https://resend.com) over plain HTTP — one POST, no SDK. Its free
+tier is 3,000 messages a month and 100 a day, which is what this is sized for. Verify the sending
+domain there first (it hands you the SPF/DKIM/DMARC records; on Cloudflare DNS they are three
+entries), then set both secrets. `EMAIL_FROM` must be on that verified domain, and email sign-in is
+offered only when both are present:
+
+```sh
+wrangler secret put RESEND_API_KEY --config worker/wrangler.jsonc
+wrangler secret put EMAIL_FROM --config worker/wrangler.jsonc   # "Papertrail <no-reply@your-domain>"
+```
+
+One caveat worth knowing: the link is spent by the `GET` the mail client issues, so a corporate
+scanner that pre-fetches links will burn it before the reader clicks. Gmail and the like do not;
+if it ever becomes a problem, the fix is a confirmation page that spends the token on a `POST`.
 
 The Cloudflare Worker in `worker/` serves the built app, runs the OAuth callbacks, stores
 server-side sessions in D1, and exposes the authenticated draft API. Create the OAuth clients with

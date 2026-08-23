@@ -13,9 +13,11 @@ type Account = {
 
 type AccountState = 'pending' | 'signed-in' | 'signed-out'
 
-type Provider = 'google' | 'github'
+type Provider = 'google' | 'github' | 'email'
 
-const providerNames: Record<Provider, string> = {
+type OAuthProvider = Exclude<Provider, 'email'>
+
+const providerNames: Record<OAuthProvider, string> = {
   google: 'Google',
   github: 'GitHub',
 }
@@ -71,10 +73,53 @@ function renderAvatar(next: Account): void {
   node.appendChild(img)
 }
 
+/**
+ * The link is sent to whatever address was typed, so the reply says only that it went — telling
+ * an unknown address apart from a known one here would answer a question the server refuses to.
+ */
+function emailSignInForm(): HTMLElement {
+  const input = el('input', {
+    class: 'account-menu-input',
+    type: 'email',
+    name: 'email',
+    required: true,
+    autocomplete: 'email',
+    placeholder: 'you@example.com',
+    'aria-label': 'Email address',
+  })
+
+  const submit = el('button', { class: 'btn primary', type: 'submit', text: 'Email me a link' })
+
+  const form = el(
+    'form',
+    {
+      class: 'account-menu-form',
+      onsubmit: (event: SubmitEvent) => {
+        event.preventDefault()
+        const address = input.value.trim()
+        if (!address) return
+        submit.disabled = true
+        void apiRequest('/api/auth/email', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ email: address }),
+        }).then(() => {
+          input.value = ''
+          submit.disabled = false
+          showNotice('Check your inbox for a sign-in link')
+        })
+      },
+    },
+    [input, submit],
+  )
+  return form
+}
+
 function renderSignInMenu(): void {
   const menu = byId('signInMenu')
   clear(menu)
   providers.forEach(provider => {
+    if (provider === 'email') return
     menu.appendChild(
       el('button', {
         class: 'account-menu-item',
@@ -85,6 +130,10 @@ function renderSignInMenu(): void {
       }),
     )
   })
+
+  if (!providers.includes('email')) return
+  if (menu.childElementCount > 0) menu.appendChild(el('div', { class: 'account-menu-sep' }))
+  menu.appendChild(emailSignInForm())
 }
 
 function renderAccount(): void {
@@ -148,7 +197,7 @@ async function syncLibrary(library: Library): Promise<void> {
   if (!result) showNotice('Saved locally')
 }
 
-export function beginSignIn(provider: Provider): void {
+export function beginSignIn(provider: OAuthProvider): void {
   state = 'pending'
   renderAccount()
   window.location.assign(apiUrl(`/api/auth/${provider}`))
@@ -176,7 +225,9 @@ export function wireAccount(): void {
 
 function knownProviders(value: unknown): Provider[] {
   if (!Array.isArray(value)) return []
-  return value.filter((entry): entry is Provider => entry === 'google' || entry === 'github')
+  return value.filter(
+    (entry): entry is Provider => entry === 'google' || entry === 'github' || entry === 'email',
+  )
 }
 
 export async function initializeAccount(localLibrary: Library): Promise<Library | null> {

@@ -20,6 +20,8 @@ export default defineConfig(async () => {
             GITHUB_CLIENT_SECRET: 'github-test-secret',
             GOOGLE_CLIENT_ID: 'google-test-id',
             GOOGLE_CLIENT_SECRET: 'google-test-secret',
+            EMAIL_FROM: 'Papertrail <no-reply@example.com>',
+            RESEND_API_KEY: 'resend-test-key',
           },
         },
       }),

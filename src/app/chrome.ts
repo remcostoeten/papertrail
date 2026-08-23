@@ -121,6 +121,9 @@ function wireMenu(triggerId: string, menuId: string): void {
   })
 
   menu.addEventListener('keydown', e => {
+    // A menu can hold a form (the email sign-in). Arrow keys and Tab belong to the field being
+    // typed into, not to the menu, or the menu would close mid-entry.
+    if (e.key !== 'Escape' && (e.target as HTMLElement).closest('form')) return
     const items = [...menu.querySelectorAll<HTMLElement>('[role="menuitem"]')]
     const index = items.indexOf(document.activeElement as HTMLElement)
     let target: HTMLElement | undefined

@@ -2,19 +2,28 @@ export type Env = {
   APP_ORIGIN: string
   ASSETS: Fetcher
   DB: D1Database
+  EMAIL_FROM?: string
   GITHUB_CLIENT_ID?: string
   GITHUB_CLIENT_SECRET?: string
   GOOGLE_CLIENT_ID?: string
   GOOGLE_CLIENT_SECRET?: string
+  RESEND_API_KEY?: string
   SHARED_RATE_LIMIT: RateLimit
 }
 
-export type Provider = 'google' | 'github'
+export type OAuthProvider = 'google' | 'github'
 
-/** What a provider tells us about the person, once its own checks have passed. */
+/** `email` is the magic link: no authorize URL, no client, but an identity row like any other. */
+export type Provider = OAuthProvider | 'email'
+
+/**
+ * What a provider tells us about the person, once its own checks have passed. `name` is absent
+ * when the provider has none to give — a magic link proves an address and nothing else — and
+ * absent must never overwrite a name some other provider already supplied.
+ */
 export type Profile = {
   email: string
-  name: string
+  name?: string
   picture?: string
   subject: string
 }
@@ -122,8 +131,11 @@ type DraftRow = {
   deleted_draft: string | null
 }
 
-const knownProviders: Provider[] = ['google', 'github']
+const oauthProviders: OAuthProvider[] = ['google', 'github']
 const sessionLifetime = 30 * 24 * 60 * 60 * 1000
+const loginTokenLifetime = 15 * 60 * 1000
+/** One live link per address at a time, so the form cannot be pointed at someone as a mail cannon. */
+const loginTokenCooldown = 60 * 1000
 const tombstoneLifetime = 90 * 24 * 60 * 60 * 1000
 const shareLimit = 20
 const tokenAlphabet = 'abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789'
@@ -592,6 +604,16 @@ async function overSharedLimit(request: Request, env: Env): Promise<boolean> {
   return !success
 }
 
+/**
+ * Every accepted send spends part of a finite monthly mail quota, so the budget is per client IP
+ * rather than per address — otherwise one caller walking a word list drains it for everyone.
+ */
+async function overLoginLimit(request: Request, env: Env): Promise<boolean> {
+  const client = request.headers.get('cf-connecting-ip') ?? 'unknown'
+  const { success } = await env.SHARED_RATE_LIMIT.limit({ key: `login:${client}` })
+  return !success
+}
+
 const reportedKinds = ['open', 'download', 'copy', 'print'] as const
 type EventKind = (typeof reportedKinds)[number]
 const eventHistory = 200
@@ -711,33 +733,48 @@ async function forkShare(
   )
 }
 
-function isProvider(value: string): value is Provider {
-  return (knownProviders as string[]).includes(value)
+function isOAuthProvider(value: string): value is OAuthProvider {
+  return (oauthProviders as string[]).includes(value)
 }
 
-function clientFor(provider: Provider, env: Env): OAuthClient | null {
+function clientFor(provider: OAuthProvider, env: Env): OAuthClient | null {
   const id = provider === 'google' ? env.GOOGLE_CLIENT_ID : env.GITHUB_CLIENT_ID
   const secret = provider === 'google' ? env.GOOGLE_CLIENT_SECRET : env.GITHUB_CLIENT_SECRET
   return id && secret ? { id, secret } : null
 }
 
+function mailer(env: Env): { from: string; key: string } | null {
+  return env.RESEND_API_KEY && env.EMAIL_FROM
+    ? { from: env.EMAIL_FROM, key: env.RESEND_API_KEY }
+    : null
+}
+
 /** A provider with no credentials configured is not offered, so the UI cannot lead into a dead end. */
 function configuredProviders(env: Env): Provider[] {
-  return knownProviders.filter(provider => clientFor(provider, env) !== null)
+  const configured: Provider[] = oauthProviders.filter(
+    provider => clientFor(provider, env) !== null,
+  )
+  if (mailer(env)) configured.push('email')
+  return configured
 }
 
 /**
  * Google's redirect URI was registered before there was a second provider and is left alone;
  * new providers get the per-provider path their own consoles default to.
  */
-function callbackUrl(provider: Provider, env: Env): string {
+function callbackUrl(provider: OAuthProvider, env: Env): string {
   return appUrl(
     env,
     provider === 'google' ? '/api/auth/callback' : `/api/auth/callback/${provider}`,
   ).toString()
 }
 
-function authorizeUrl(provider: Provider, client: OAuthClient, state: string, env: Env): string {
+function authorizeUrl(
+  provider: OAuthProvider,
+  client: OAuthClient,
+  state: string,
+  env: Env,
+): string {
   const authorize = new URL(
     provider === 'google'
       ? 'https://accounts.google.com/o/oauth2/v2/auth'
@@ -758,7 +795,7 @@ function authorizeUrl(provider: Provider, client: OAuthClient, state: string, en
 }
 
 /** The cookie carries the provider as well as the nonce, so the callback knows who is answering. */
-function startAuth(provider: Provider, request: Request, env: Env): Response {
+function startAuth(provider: OAuthProvider, request: Request, env: Env): Response {
   const client = clientFor(provider, env)
   if (!client) return redirect(appUrl(env, '/app').toString())
 
@@ -869,6 +906,7 @@ export async function linkIdentity(
 ): Promise<string | null> {
   const now = Date.now()
   const email = profile.email.trim().toLowerCase()
+  const name = profile.name ?? null
   const picture = profile.picture ?? null
 
   const known = await env.DB.prepare(
@@ -877,22 +915,29 @@ export async function linkIdentity(
     .bind(provider, profile.subject)
     .first<{ user_id: string }>()
   if (known) {
-    await env.DB.prepare('UPDATE users SET name = ?, picture = ?, updated_at = ? WHERE id = ?')
-      .bind(profile.name, picture, now, known.user_id)
+    await env.DB.prepare(
+      `UPDATE users
+         SET name = COALESCE(?, name), picture = COALESCE(?, picture), updated_at = ?
+         WHERE id = ?`,
+    )
+      .bind(name, picture, now, known.user_id)
       .run()
     return known.user_id
   }
 
+  // `users.name` is NOT NULL, so a provider with no name to give needs something on the insert.
+  // The conflict clause binds the raw nullable name instead of `excluded.name`, or that stand-in
+  // would overwrite the real one an earlier provider already put on the account.
   const user = await env.DB.prepare(
     `INSERT INTO users (id, email, name, picture, created_at, updated_at)
        VALUES (?, ?, ?, ?, ?, ?)
        ON CONFLICT(email) DO UPDATE SET
-         name = excluded.name,
-         picture = excluded.picture,
+         name = COALESCE(?, users.name),
+         picture = COALESCE(?, users.picture),
          updated_at = excluded.updated_at
        RETURNING id`,
   )
-    .bind(crypto.randomUUID(), email, profile.name, picture, now, now)
+    .bind(crypto.randomUUID(), email, name ?? email.split('@')[0], picture, now, now, name, picture)
     .first<{ id: string }>()
   if (!user) return null
 
@@ -905,6 +950,135 @@ export async function linkIdentity(
   return user.id
 }
 
+/**
+ * Deliberately loose: the address is only ever a delivery target, and anything that survives this
+ * and is not a real inbox simply never produces a sign-in. A stricter pattern would reject valid
+ * addresses for no gain.
+ */
+function readEmail(value: unknown): string | null {
+  if (typeof value !== 'string') return null
+  const address = value.trim().toLowerCase()
+  if (address.length > 254 || !/^[^\s@]+@[^\s@.]+\.[^\s@]+$/.test(address)) return null
+  return address
+}
+
+function loginToken(): string {
+  const raw = crypto.getRandomValues(new Uint8Array(32))
+  return Array.from(raw, byte => tokenAlphabet[byte % tokenAlphabet.length]).join('')
+}
+
+async function tokenHash(token: string): Promise<string> {
+  const digest = await crypto.subtle.digest('SHA-256', textEncoder.encode(token))
+  return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('')
+}
+
+function loginEmailBody(link: string): { html: string; text: string } {
+  return {
+    text: `Sign in to Papertrail:\n\n${link}\n\nThe link works once and expires in 15 minutes.\nIf you did not ask for it, ignore this email.`,
+    html: `<p>Sign in to Papertrail:</p><p><a href="${link}">Sign in</a></p><p>The link works once and expires in 15 minutes. If you did not ask for it, ignore this email.</p>`,
+  }
+}
+
+/**
+ * Resend over plain HTTP rather than an SDK: one POST is the whole integration, and the Worker
+ * bundle stays dependency-free. A failed send leaves no row behind, so the address is free to
+ * try again immediately instead of sitting out the cooldown for a mail that never left.
+ */
+async function sendLoginEmail(address: string, link: string, env: Env): Promise<boolean> {
+  const post = mailer(env)
+  if (!post) return false
+
+  const response = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: {
+      authorization: `Bearer ${post.key}`,
+      'content-type': 'application/json',
+    },
+    body: JSON.stringify({
+      from: post.from,
+      to: [address],
+      subject: 'Your Papertrail sign-in link',
+      ...loginEmailBody(link),
+    }),
+  }).catch(() => null)
+  return response?.ok === true
+}
+
+/**
+ * Always answers 204, whatever happened. Anything else — unknown address, send failure, cooldown
+ * — would turn the form into an oracle for which emails have an account here.
+ */
+async function startEmailAuth(request: Request, env: Env): Promise<Response> {
+  const accepted = new Response(null, { status: 204 })
+  if (!mailer(env)) return accepted
+  if (await overLoginLimit(request, env)) return accepted
+
+  const payload = await request.json<{ email?: unknown }>().catch(() => null)
+  const address = readEmail(payload?.email)
+  if (!address) return accepted
+
+  const now = Date.now()
+  await env.DB.prepare('DELETE FROM login_tokens WHERE expires_at <= ?').bind(now).run()
+  const recent = await env.DB.prepare(
+    'SELECT created_at FROM login_tokens WHERE email = ? AND used_at IS NULL AND created_at > ?',
+  )
+    .bind(address, now - loginTokenCooldown)
+    .first<{ created_at: number }>()
+  if (recent) return accepted
+
+  const token = loginToken()
+  const link = appUrl(env, '/api/auth/email/callback')
+  link.searchParams.set('token', token)
+  if (!(await sendLoginEmail(address, link.toString(), env))) return accepted
+
+  await env.DB.prepare(
+    'INSERT INTO login_tokens (hash, email, created_at, expires_at) VALUES (?, ?, ?, ?)',
+  )
+    .bind(await tokenHash(token), address, now, now + loginTokenLifetime)
+    .run()
+  return accepted
+}
+
+/**
+ * Spending the link is the single UPDATE: stamping `used_at` and reading the address back happen
+ * in one statement, so a replay cannot slip between the check and the write.
+ */
+async function finishEmailAuth(request: Request, env: Env): Promise<Response> {
+  const home = redirect(appUrl(env, '/app').toString())
+  const token = new URL(request.url).searchParams.get('token')
+  if (!token) return home
+
+  const now = Date.now()
+  const spent = await env.DB.prepare(
+    `UPDATE login_tokens SET used_at = ?
+       WHERE hash = ? AND used_at IS NULL AND expires_at > ?
+       RETURNING email`,
+  )
+    .bind(now, await tokenHash(token), now)
+    .first<{ email: string }>()
+  if (!spent) return home
+
+  // The address is the subject: it is what the link proved, and it is stable across sends.
+  const id = await linkIdentity('email', { email: spent.email, subject: spent.email }, env)
+  if (!id) return home
+  return redirectWithCookies(appUrl(env, '/app').toString(), [await startSession(id, request, env)])
+}
+
+/** The one place a session is minted, so the magic link and the OAuth callback cannot drift apart. */
+async function startSession(userId: string, request: Request, env: Env): Promise<string> {
+  const now = Date.now()
+  const sessionId = crypto.randomUUID()
+  await env.DB.batch([
+    env.DB.prepare('DELETE FROM sessions WHERE expires_at <= ?').bind(now),
+    env.DB.prepare('INSERT INTO sessions (id, user_id, expires_at) VALUES (?, ?, ?)').bind(
+      sessionId,
+      userId,
+      now + sessionLifetime,
+    ),
+  ])
+  return cookie('papertrail_session', sessionId, request, { maxAge: sessionLifetime / 1000 })
+}
+
 async function finishAuth(request: Request, env: Env): Promise<Response> {
   const url = new URL(request.url)
   const code = url.searchParams.get('code')
@@ -914,7 +1088,7 @@ async function finishAuth(request: Request, env: Env): Promise<Response> {
   const home = redirect(appUrl(env, '/app').toString(), { 'set-cookie': clearState })
 
   if (!code || !state || !nonce || state !== nonce) return home
-  if (!provider || !isProvider(provider)) return home
+  if (!provider || !isOAuthProvider(provider)) return home
   const client = clientFor(provider, env)
   if (!client) return home
 
@@ -923,20 +1097,9 @@ async function finishAuth(request: Request, env: Env): Promise<Response> {
   const id = await linkIdentity(provider, profile, env)
   if (!id) return home
 
-  const now = Date.now()
-  const sessionId = crypto.randomUUID()
-  await env.DB.batch([
-    env.DB.prepare('DELETE FROM sessions WHERE expires_at <= ?').bind(now),
-    env.DB.prepare('INSERT INTO sessions (id, user_id, expires_at) VALUES (?, ?, ?)').bind(
-      sessionId,
-      id,
-      now + sessionLifetime,
-    ),
-  ])
-
   return redirectWithCookies(appUrl(env, '/app').toString(), [
     clearState,
-    cookie('papertrail_session', sessionId, request, { maxAge: sessionLifetime / 1000 }),
+    await startSession(id, request, env),
   ])
 }
 
@@ -945,8 +1108,17 @@ async function handleApi(request: Request, env: Env, ctx: ExecutionContext): Pro
   if (url.pathname === '/api/auth/providers' && request.method === 'GET')
     return json({ providers: configuredProviders(env) })
 
+  // A POST rather than the OAuth providers' GET redirect: nothing to redirect to, and the send
+  // is a write. Same-origin only, so the send form stays this app's rather than anyone's.
+  if (url.pathname === '/api/auth/email' && request.method === 'POST') {
+    if (!isSameOrigin(request, env)) return new Response(null, { status: 403 })
+    return startEmailAuth(request, env)
+  }
+  if (url.pathname === '/api/auth/email/callback' && request.method === 'GET')
+    return finishEmailAuth(request, env)
+
   const startPath = /^\/api\/auth\/([a-z]+)$/.exec(url.pathname)?.[1]
-  if (startPath && isProvider(startPath) && request.method === 'GET')
+  if (startPath && isOAuthProvider(startPath) && request.method === 'GET')
     return startAuth(startPath, request, env)
   if (/^\/api\/auth\/callback(\/[a-z]+)?$/.test(url.pathname) && request.method === 'GET')
     return finishAuth(request, env)
