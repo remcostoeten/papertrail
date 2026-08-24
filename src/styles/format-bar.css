@@ -1,26 +1,26 @@
 /* ---------- Floating format bar over an inline rich edit ---------- */
 .format-bar {
-  position: fixed;
-  top: 0;
-  left: 0;
-  z-index: 190;
-  display: flex;
-  flex-direction: column;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--panel);
-  box-shadow: var(--shadow);
-  overflow: hidden;
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 190;
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--panel);
+    box-shadow: var(--shadow);
+    overflow: hidden;
 }
 .format-bar[hidden] {
-  display: none;
+    display: none;
 }
 .format-bar .format-bar-row {
-  border: none;
-  border-radius: 0;
+    border: none;
+    border-radius: 0;
 }
 .format-bar .link-row {
-  border: none;
-  border-top: 1px solid var(--line);
-  min-width: 280px;
+    border: none;
+    border-top: 1px solid var(--line);
+    min-width: 280px;
 }

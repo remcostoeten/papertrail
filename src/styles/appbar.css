@@ -1,446 +1,446 @@
 /* ---------- App bar ---------- */
 .appbar {
-  position: sticky;
-  top: 0;
-  z-index: 30;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 20px;
-  background: var(--panel);
-  border-bottom: 1px solid var(--line);
-  flex-wrap: wrap;
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 20px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--line);
+    flex-wrap: wrap;
 }
 /* Transparent on a wide screen so the bar stays one flat flex row; on a narrow one it
    becomes the second row, which is why the actions are grouped in the markup at all. */
 .appbar-actions {
-  display: contents;
+    display: contents;
 }
 .appbar-group {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
 }
 .trust-actions {
-  margin-left: auto;
+    margin-left: auto;
 }
 .appbar-sep {
-  width: 1px;
-  height: 20px;
-  background: var(--line);
+    width: 1px;
+    height: 20px;
+    background: var(--line);
 }
 .brand {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-right: auto;
-  min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-right: auto;
+    min-width: 0;
 }
 .brand-mark {
-  display: block;
-  flex: none;
-  width: 26px;
-  height: 26px;
-  object-fit: contain;
+    display: block;
+    flex: none;
+    width: 26px;
+    height: 26px;
+    object-fit: contain;
 }
 .brand strong {
-  font-size: 15px;
-  font-weight: 650;
-  letter-spacing: -0.02em;
+    font-size: 15px;
+    font-weight: 650;
+    letter-spacing: -0.02em;
 }
 .brand-sep {
-  flex: none;
-  width: 1px;
-  height: 16px;
-  background: var(--line);
-  transform: rotate(18deg);
+    flex: none;
+    width: 1px;
+    height: 16px;
+    background: var(--line);
+    transform: rotate(18deg);
 }
 .draft-switcher {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  min-width: 0;
-  margin: -4px -6px;
-  padding: 4px 6px;
-  border: 0;
-  border-radius: 6px;
-  background: transparent;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    min-width: 0;
+    margin: -4px -6px;
+    padding: 4px 6px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
 }
 .draft-switcher:hover,
 body:has(.library-view.open) .draft-switcher {
-  background: var(--hover-surface);
+    background: var(--hover-surface);
 }
 .draft-switcher svg {
-  flex: none;
-  color: var(--ink-soft);
-  transition: transform 0.15s ease;
+    flex: none;
+    color: var(--ink-soft);
+    transition: transform 0.15s ease;
 }
 body:has(.library-view.open) .draft-switcher svg {
-  transform: rotate(180deg);
+    transform: rotate(180deg);
 }
 @media (prefers-reduced-motion: reduce) {
-  .draft-switcher svg {
-    transition: none;
-  }
+    .draft-switcher svg {
+        transition: none;
+    }
 }
 .draft-switcher .draft-name {
-  font-size: 13px;
-  color: var(--ink);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  max-width: 200px;
+    font-size: 13px;
+    color: var(--ink);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 200px;
 }
 .brand:has(.draft-name:empty) .brand-sep,
 .brand .draft-switcher:has(.draft-name:empty) {
-  display: none;
+    display: none;
 }
 .notice {
-  position: fixed;
-  z-index: 50;
-  right: 20px;
-  bottom: 20px;
-  max-width: min(360px, calc(100vw - 40px));
-  padding: 9px 12px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--panel);
-  box-shadow: 0 8px 24px color-mix(in srgb, var(--ink) 14%, transparent);
-  color: var(--ink);
-  font-size: 13px;
-  line-height: 1.35;
+    position: fixed;
+    z-index: 50;
+    right: 20px;
+    bottom: 20px;
+    max-width: min(360px, calc(100vw - 40px));
+    padding: 9px 12px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--panel);
+    box-shadow: 0 8px 24px color-mix(in srgb, var(--ink) 14%, transparent);
+    color: var(--ink);
+    font-size: 13px;
+    line-height: 1.35;
 }
 @media (max-width: 600px) {
-  .notice {
-    right: 12px;
-    bottom: 12px;
-    max-width: calc(100vw - 24px);
-  }
+    .notice {
+        right: 12px;
+        bottom: 12px;
+        max-width: calc(100vw - 24px);
+    }
 }
 .account {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
 }
 .account-btn {
-  display: grid;
-  place-items: center;
-  padding: 2px;
-  border: none;
-  border-radius: 50%;
-  background: transparent;
+    display: grid;
+    place-items: center;
+    padding: 2px;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
 }
 .account-btn:hover .avatar,
 .account-btn[aria-expanded='true'] .avatar {
-  border-color: var(--selected-border);
+    border-color: var(--selected-border);
 }
 .appbar-menu {
-  position: relative;
-  display: inline-flex;
+    position: relative;
+    display: inline-flex;
 }
 .btn-caret {
-  opacity: 0.6;
-  margin-left: -2px;
+    opacity: 0.6;
+    margin-left: -2px;
 }
 .account-menu {
-  position: absolute;
-  top: calc(100% + 8px);
-  right: 0;
-  min-width: 200px;
-  padding: 6px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--panel);
-  box-shadow: var(--shadow);
-  z-index: 40;
-  transform-origin: top right;
-  transition:
-    opacity 180ms var(--ease-out),
-    transform 180ms var(--ease-out);
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    min-width: 200px;
+    padding: 6px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--panel);
+    box-shadow: var(--shadow);
+    z-index: 40;
+    transform-origin: top right;
+    transition:
+        opacity 180ms var(--ease-out),
+        transform 180ms var(--ease-out);
 }
 .account-menu.start {
-  right: auto;
-  left: 0;
-  min-width: 240px;
-  transform-origin: top left;
+    right: auto;
+    left: 0;
+    min-width: 240px;
+    transform-origin: top left;
 }
 .account-menu[data-starting-style],
 .account-menu[data-ending-style] {
-  opacity: 0;
-  transform: scale(0.95);
-  pointer-events: none;
+    opacity: 0;
+    transform: scale(0.95);
+    pointer-events: none;
 }
 .account-menu-head {
-  display: grid;
-  gap: 2px;
-  padding: 8px 10px 10px;
-  border-bottom: 1px solid var(--line);
-  margin-bottom: 6px;
+    display: grid;
+    gap: 2px;
+    padding: 8px 10px 10px;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 6px;
 }
 .account-menu-item {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  width: 100%;
-  padding: 8px 10px;
-  border: none;
-  border-radius: 7px;
-  background: transparent;
-  text-align: left;
-  font-size: 13px;
-  font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    width: 100%;
+    padding: 8px 10px;
+    border: none;
+    border-radius: 7px;
+    background: transparent;
+    text-align: left;
+    font-size: 13px;
+    font-weight: 600;
 }
 .account-menu-item:hover {
-  background: var(--hover-surface);
+    background: var(--hover-surface);
 }
 .account-menu-hint {
-  font-family: inherit;
-  font-size: 11px;
-  font-weight: 500;
-  color: var(--ink-soft);
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--ink-soft);
 }
 .account-menu-sep {
-  height: 1px;
-  margin: 6px 4px;
-  background: var(--line);
+    height: 1px;
+    margin: 6px 4px;
+    background: var(--line);
 }
 .account-menu-form {
-  display: grid;
-  gap: 6px;
-  padding: 2px 4px 4px;
+    display: grid;
+    gap: 6px;
+    padding: 2px 4px 4px;
 }
 .account-menu-input {
-  width: 100%;
-  padding: 7px 9px;
-  border: 1px solid var(--line);
-  border-radius: 7px;
-  background: var(--panel);
-  color: inherit;
-  font: inherit;
-  font-size: 13px;
+    width: 100%;
+    padding: 7px 9px;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    background: var(--panel);
+    color: inherit;
+    font: inherit;
+    font-size: 13px;
 }
 .account-menu-form .btn {
-  justify-content: center;
-  width: 100%;
-  font-size: 13px;
+    justify-content: center;
+    width: 100%;
+    font-size: 13px;
 }
 .account-name,
 .account-email {
-  max-width: 220px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+    max-width: 220px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 .account-name {
-  font-size: 13px;
-  font-weight: 600;
+    font-size: 13px;
+    font-weight: 600;
 }
 .account-email {
-  font-size: 12px;
-  color: var(--ink-soft);
+    font-size: 12px;
+    color: var(--ink-soft);
 }
 .avatar,
 .account-pending {
-  flex: none;
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  border: 1px solid var(--line);
-  background: var(--panel-2);
+    flex: none;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: 1px solid var(--line);
+    background: var(--panel-2);
 }
 .avatar {
-  position: relative;
-  display: grid;
-  place-items: center;
-  overflow: hidden;
-  font-size: 10px;
-  font-weight: 700;
-  color: var(--ink-soft);
+    position: relative;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--ink-soft);
 }
 .avatar::after {
-  content: attr(data-fallback);
+    content: attr(data-fallback);
 }
 .avatar img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
 }
 .account-pending {
-  animation: account-pulse 1.2s ease-in-out infinite;
+    animation: account-pulse 1.2s ease-in-out infinite;
 }
 @keyframes account-pulse {
-  50% {
-    opacity: 0.4;
-  }
+    50% {
+        opacity: 0.4;
+    }
 }
 @media (prefers-reduced-motion: reduce) {
-  .account-pending {
-    animation: none;
-  }
+    .account-pending {
+        animation: none;
+    }
 }
 .btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 7px 14px;
-  border-radius: 7px;
-  border: 1px solid var(--line);
-  background: var(--panel);
-  font-weight: 600;
-  font-size: 13px;
-  transition:
-    background 140ms ease,
-    filter 140ms ease,
-    transform 140ms var(--ease-out);
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 14px;
+    border-radius: 7px;
+    border: 1px solid var(--line);
+    background: var(--panel);
+    font-weight: 600;
+    font-size: 13px;
+    transition:
+        background 140ms ease,
+        filter 140ms ease,
+        transform 140ms var(--ease-out);
 }
 .btn:active:not(:disabled) {
-  transform: translateY(1px);
+    transform: translateY(1px);
 }
 .btn:hover {
-  background: var(--hover-surface);
+    background: var(--hover-surface);
 }
 .btn.primary {
-  background: var(--accent);
-  color: var(--accent-ink);
-  border-color: transparent;
+    background: var(--accent);
+    color: var(--accent-ink);
+    border-color: transparent;
 }
 .btn.primary:hover {
-  filter: brightness(1.025);
-  background: var(--accent);
+    filter: brightness(1.025);
+    background: var(--accent);
 }
 .btn.ghost {
-  border-color: transparent;
-  background: transparent;
+    border-color: transparent;
+    background: transparent;
 }
 .btn.ghost:hover {
-  background: var(--hover-surface);
+    background: var(--hover-surface);
 }
 .btn.danger-text {
-  color: var(--danger);
+    color: var(--danger);
 }
 .btn.small {
-  padding: 4px 10px;
-  font-size: 12px;
+    padding: 4px 10px;
+    font-size: 12px;
 }
 .btn svg {
-  flex: none;
+    flex: none;
 }
 .btn:disabled {
-  opacity: 0.4;
-  cursor: default;
+    opacity: 0.4;
+    cursor: default;
 }
 .btn:disabled:hover {
-  background: var(--panel);
+    background: var(--panel);
 }
 .btn:focus-visible,
 .account-btn:focus-visible,
 .draft-switcher:focus-visible,
 .welcome-dismiss:focus-visible {
-  outline: 3px solid var(--ring);
-  outline-offset: 3px;
+    outline: 3px solid var(--ring);
+    outline-offset: 3px;
 }
 .btn.icon-only {
-  padding: 7px 9px;
+    padding: 7px 9px;
 }
 .btn-pair {
-  display: inline-flex;
+    display: inline-flex;
 }
 .btn-pair .btn:first-child {
-  border-top-right-radius: 0;
-  border-bottom-right-radius: 0;
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
 }
 .btn-pair .btn:last-child {
-  border-top-left-radius: 0;
-  border-bottom-left-radius: 0;
-  margin-left: -1px;
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
+    margin-left: -1px;
 }
 
 /* On a phone the bar is two rows: the brand and account, then one horizontally scrolling row
    of actions. The primary button is sticky at the row's right edge so the scroller never
    hides it, and the rest slide underneath; its shadow is the only cue that they do. */
 @media (max-width: 640px) {
-  .appbar {
-    gap: 8px;
-    padding: 8px 12px;
-  }
-  .appbar-actions {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    order: 1;
-    flex-basis: calc(100% + 24px);
-    margin: 0 -12px;
-    padding: 2px 12px;
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    scrollbar-width: none;
-  }
-  .appbar-actions::-webkit-scrollbar {
-    display: none;
-  }
-  .appbar-actions > * {
-    flex: none;
-  }
-  .trust-actions {
-    margin-left: 0;
-  }
-  .appbar-actions #pdfBtn {
-    order: 1;
-    position: sticky;
-    right: 0;
-    margin-left: auto;
-    box-shadow: -14px 0 12px -6px var(--panel);
-  }
-  .appbar .wide-only {
-    display: none;
-  }
-  .account {
-    margin-left: auto;
-  }
-  /* Wrapping is decided on the items' natural widths, before any shrinking, so a long draft
+    .appbar {
+        gap: 8px;
+        padding: 8px 12px;
+    }
+    .appbar-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        order: 1;
+        flex-basis: calc(100% + 24px);
+        margin: 0 -12px;
+        padding: 2px 12px;
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+        scrollbar-width: none;
+    }
+    .appbar-actions::-webkit-scrollbar {
+        display: none;
+    }
+    .appbar-actions > * {
+        flex: none;
+    }
+    .trust-actions {
+        margin-left: 0;
+    }
+    .appbar-actions #pdfBtn {
+        order: 1;
+        position: sticky;
+        right: 0;
+        margin-left: auto;
+        box-shadow: -14px 0 12px -6px var(--panel);
+    }
+    .appbar .wide-only {
+        display: none;
+    }
+    .account {
+        margin-left: auto;
+    }
+    /* Wrapping is decided on the items' natural widths, before any shrinking, so a long draft
      name would push the account onto its own row. A zero basis keeps them on one line and
      lets the name take whatever is left. */
-  .brand {
-    flex: 1 1 0;
-  }
-  .brand strong {
-    font-size: 15px;
-  }
-  .brand .draft-name {
-    max-width: 40vw;
-  }
-  .account-menu {
-    right: -4px;
-    min-width: 220px;
-  }
-  /* The scrolling row clips on both axes, so a menu opened from inside it has to leave it:
+    .brand {
+        flex: 1 1 0;
+    }
+    .brand strong {
+        font-size: 15px;
+    }
+    .brand .draft-name {
+        max-width: 40vw;
+    }
+    .account-menu {
+        right: -4px;
+        min-width: 220px;
+    }
+    /* The scrolling row clips on both axes, so a menu opened from inside it has to leave it:
      pinned to the viewport just under the bar, which is itself pinned to the top. */
-  .appbar-actions .account-menu {
-    position: fixed;
-    top: calc(var(--appbar-h) + 4px);
-    left: 12px;
-    right: auto;
-    max-width: calc(100vw - 24px);
-  }
+    .appbar-actions .account-menu {
+        position: fixed;
+        top: calc(var(--appbar-h) + 4px);
+        left: 12px;
+        right: auto;
+        max-width: calc(100vw - 24px);
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .account-menu {
-    transition: opacity 100ms var(--ease-out);
-  }
-  .account-menu[data-starting-style],
-  .account-menu[data-ending-style] {
-    transform: none;
-  }
-  .btn {
-    transition-duration: 100ms;
-  }
-  .btn:active:not(:disabled) {
-    transform: none;
-  }
+    .account-menu {
+        transition: opacity 100ms var(--ease-out);
+    }
+    .account-menu[data-starting-style],
+    .account-menu[data-ending-style] {
+        transform: none;
+    }
+    .btn {
+        transition-duration: 100ms;
+    }
+    .btn:active:not(:disabled) {
+        transform: none;
+    }
 }

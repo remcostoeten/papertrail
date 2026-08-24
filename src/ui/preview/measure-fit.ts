@@ -21,46 +21,46 @@ let fitListener: FitListener | null = null
  * has to run its own second layout pass to learn how long the resume is.
  */
 export function onFit(listener: FitListener): void {
-  fitListener = listener
+    fitListener = listener
 }
 
 function drawGuides(pages: number, pageHeight: number): void {
-  const guides = byId('pageGuides')
-  guides.innerHTML = ''
-  for (let i = 1; i < pages; i++) {
-    const guide = el('div', { class: 'page-guide' }, [el('span', { text: `Page ${i + 1}` })])
-    guide.style.top = `${i * pageHeight}px`
-    guides.appendChild(guide)
-  }
+    const guides = byId('pageGuides')
+    guides.innerHTML = ''
+    for (let i = 1; i < pages; i++) {
+        const guide = el('div', { class: 'page-guide' }, [el('span', { text: `Page ${i + 1}` })])
+        guide.style.top = `${i * pageHeight}px`
+        guides.appendChild(guide)
+    }
 }
 
 function setBadge(pages: number, exact: boolean): void {
-  const badge = byId('fitBadge')
-  const text = byId('fitBadgeText')
-  badge.setAttribute('data-fit', pages <= 1 ? 'ok' : 'warn')
-  badge.setAttribute('data-exact', String(exact))
-  const suffix = exact ? '' : '~'
-  text.textContent = pages <= 1 ? 'Fits on one page' : `${suffix}${pages} pages`
-  badge.hidden = false
+    const badge = byId('fitBadge')
+    const text = byId('fitBadgeText')
+    badge.setAttribute('data-fit', pages <= 1 ? 'ok' : 'warn')
+    badge.setAttribute('data-exact', String(exact))
+    const suffix = exact ? '' : '~'
+    text.textContent = pages <= 1 ? 'Fits on one page' : `${suffix}${pages} pages`
+    badge.hidden = false
 }
 
 function reportMissingGlyphs(state: Resume): void {
-  const warning = byId('glyphWarning')
-  const fonts = createFontSet()
-  const fams = PDF_FAMS[state.settings.font] ?? PDF_FAMS.serif
-  const missing = missingCharacters(state, fonts.get(fams.body, 0))
+    const warning = byId('glyphWarning')
+    const fonts = createFontSet()
+    const fams = PDF_FAMS[state.settings.font] ?? PDF_FAMS.serif
+    const missing = missingCharacters(state, fonts.get(fams.body, 0))
 
-  if (!missing.length) {
-    warning.hidden = true
-    warning.textContent = ''
-    return
-  }
-  const shown = missing.slice(0, 12).join(' ')
-  warning.textContent =
-    `The embedded fonts have no glyph for ${shown}` +
-    (missing.length > 12 ? ` and ${missing.length - 12} more` : '') +
-    '. Those characters will be blank in the PDF.'
-  warning.hidden = false
+    if (!missing.length) {
+        warning.hidden = true
+        warning.textContent = ''
+        return
+    }
+    const shown = missing.slice(0, 12).join(' ')
+    warning.textContent =
+        `The embedded fonts have no glyph for ${shown}` +
+        (missing.length > 12 ? ` and ${missing.length - 12} more` : '') +
+        '. Those characters will be blank in the PDF.'
+    warning.hidden = false
 }
 
 /**
@@ -68,49 +68,49 @@ function reportMissingGlyphs(state: Resume): void {
  * will actually have. Debounced, because it runs the full layout pass.
  */
 function scheduleExactCount(state: Resume): void {
-  if (exactTimer) clearTimeout(exactTimer)
-  generation += 1
-  const mine = generation
+    if (exactTimer) clearTimeout(exactTimer)
+    generation += 1
+    const mine = generation
 
-  exactTimer = window.setTimeout(() => {
-    loadFamilies(familiesFor(state.settings.font), fetchFontBytes)
-      .then(() => {
-        if (mine !== generation) return
-        const pages = buildPdfDoc(state, null, createFontSet()).pages.length
-        setBadge(pages, true)
-        renderTightenOffer(state, pages)
-        const sheet = byId('sheet')
-        const geo = geometryOf(state.settings)
-        const pageHeight = sheet.clientWidth * (geo.h / geo.w)
-        sheet.style.minHeight = `${pages * pageHeight}px`
-        drawGuides(pages, pageHeight)
-        reportMissingGlyphs(state)
-        fitListener?.(pages, pageHeight, true)
-      })
-      .catch(noop)
-  }, EXACT_DELAY)
+    exactTimer = window.setTimeout(() => {
+        loadFamilies(familiesFor(state.settings.font), fetchFontBytes)
+            .then(() => {
+                if (mine !== generation) return
+                const pages = buildPdfDoc(state, null, createFontSet()).pages.length
+                setBadge(pages, true)
+                renderTightenOffer(state, pages)
+                const sheet = byId('sheet')
+                const geo = geometryOf(state.settings)
+                const pageHeight = sheet.clientWidth * (geo.h / geo.w)
+                sheet.style.minHeight = `${pages * pageHeight}px`
+                drawGuides(pages, pageHeight)
+                reportMissingGlyphs(state)
+                fitListener?.(pages, pageHeight, true)
+            })
+            .catch(noop)
+    }, EXACT_DELAY)
 }
 
 export function measureFit(state: Resume): void {
-  const sheet = byId('sheet')
+    const sheet = byId('sheet')
 
-  requestAnimationFrame(() => {
-    const width = sheet.clientWidth
-    if (!width) {
-      byId('fitBadge').hidden = true
-      renderTightenOffer(state, 1)
-      return
-    }
-    const geo = geometryOf(state.settings)
-    const pageHeight = width * (geo.h / geo.w)
-    sheet.style.minHeight = `${pageHeight}px`
+    requestAnimationFrame(() => {
+        const width = sheet.clientWidth
+        if (!width) {
+            byId('fitBadge').hidden = true
+            renderTightenOffer(state, 1)
+            return
+        }
+        const geo = geometryOf(state.settings)
+        const pageHeight = width * (geo.h / geo.w)
+        sheet.style.minHeight = `${pageHeight}px`
 
-    // An immediate estimate from the rendered DOM, refined moments later by the real layout.
-    const estimate = Math.max(1, Math.ceil(sheet.scrollHeight / pageHeight - 0.02))
-    setBadge(estimate, false)
-    sheet.style.minHeight = `${estimate * pageHeight}px`
-    drawGuides(estimate, pageHeight)
-    fitListener?.(estimate, pageHeight, false)
-    scheduleExactCount(state)
-  })
+        // An immediate estimate from the rendered DOM, refined moments later by the real layout.
+        const estimate = Math.max(1, Math.ceil(sheet.scrollHeight / pageHeight - 0.02))
+        setBadge(estimate, false)
+        sheet.style.minHeight = `${estimate * pageHeight}px`
+        drawGuides(estimate, pageHeight)
+        fitListener?.(estimate, pageHeight, false)
+        scheduleExactCount(state)
+    })
 }

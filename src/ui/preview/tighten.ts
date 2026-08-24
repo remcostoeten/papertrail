@@ -2,13 +2,13 @@ import { refreshAll } from '@/app/refresh'
 import { getState, persist } from '@/app/store'
 import { SPACING, spacingScale } from '@/core/constants'
 import type {
-  MarginKey,
-  MarginValue,
-  Resume,
-  Settings,
-  SizeKey,
-  SpacingKey,
-  SpacingValue,
+    MarginKey,
+    MarginValue,
+    Resume,
+    Settings,
+    SizeKey,
+    SpacingKey,
+    SpacingValue
 } from '@/core/types'
 import { buildPdfDoc } from '@/pdf/build-doc'
 import { createFontSet } from '@/pdf/fonts'
@@ -19,133 +19,133 @@ import { IC, icon } from '@/ui/dom/icons'
 import { hideTransient, showTransient } from '@/ui/dom/motion'
 
 export type Candidate = {
-  label: string
-  apply(settings: Settings): Settings
+    label: string
+    apply(settings: Settings): Settings
 }
 
 export type EvaluatedCandidate = {
-  candidate: Candidate
-  pages: number
+    candidate: Candidate
+    pages: number
 }
 
 const SIZE_LABEL: Record<SizeKey, string> = { s: 'Small', m: 'Medium', l: 'Large' }
 const SIZE_DOWN: Record<SizeKey, SizeKey | null> = { l: 'm', m: 's', s: null }
 const SPACING_DOWN: Record<SpacingKey, SpacingKey | null> = {
-  relaxed: 'normal',
-  normal: 'compact',
-  compact: null,
+    relaxed: 'normal',
+    normal: 'compact',
+    compact: null
 }
 const MARGIN_DOWN: Record<MarginKey, MarginKey | null> = {
-  wide: 'normal',
-  normal: 'narrow',
-  narrow: null,
+    wide: 'normal',
+    normal: 'narrow',
+    narrow: null
 }
 
 function spacingBucket(spacing: SpacingValue): SpacingKey {
-  const scale = spacingScale(spacing)
-  if (scale <= (SPACING.compact + SPACING.normal) / 2) return 'compact'
-  if (scale <= (SPACING.normal + SPACING.relaxed) / 2) return 'normal'
-  return 'relaxed'
+    const scale = spacingScale(spacing)
+    if (scale <= (SPACING.compact + SPACING.normal) / 2) return 'compact'
+    if (scale <= (SPACING.normal + SPACING.relaxed) / 2) return 'normal'
+    return 'relaxed'
 }
 
 function marginBucket(margin: MarginValue): MarginKey {
-  const mm = marginMm(margin)
-  const narrowMm = marginMm('narrow')
-  const normalMm = marginMm('normal')
-  const wideMm = marginMm('wide')
-  if (mm <= (narrowMm + normalMm) / 2) return 'narrow'
-  if (mm <= (normalMm + wideMm) / 2) return 'normal'
-  return 'wide'
+    const mm = marginMm(margin)
+    const narrowMm = marginMm('narrow')
+    const normalMm = marginMm('normal')
+    const wideMm = marginMm('wide')
+    if (mm <= (narrowMm + normalMm) / 2) return 'narrow'
+    if (mm <= (normalMm + wideMm) / 2) return 'normal'
+    return 'wide'
 }
 
 function layoutKey(settings: Settings): string {
-  return [
-    settings.template,
-    settings.size,
-    spacingScale(settings.spacing).toFixed(3),
-    marginMm(settings.margin),
-  ].join('|')
+    return [
+        settings.template,
+        settings.size,
+        spacingScale(settings.spacing).toFixed(3),
+        marginMm(settings.margin)
+    ].join('|')
 }
 
 function withSettings(partial: Partial<Settings>): (settings: Settings) => Settings {
-  return settings => ({ ...settings, ...partial })
+    return settings => ({ ...settings, ...partial })
 }
 
 function pushIfChanged(
-  out: Candidate[],
-  seen: Set<string>,
-  base: Settings,
-  label: string,
-  partial: Partial<Settings>,
+    out: Candidate[],
+    seen: Set<string>,
+    base: Settings,
+    label: string,
+    partial: Partial<Settings>
 ): void {
-  const apply = withSettings(partial)
-  const key = layoutKey(apply(base))
-  if (key === layoutKey(base) || seen.has(key)) return
-  seen.add(key)
-  out.push({ label, apply })
+    const apply = withSettings(partial)
+    const key = layoutKey(apply(base))
+    if (key === layoutKey(base) || seen.has(key)) return
+    seen.add(key)
+    out.push({ label, apply })
 }
 
 function buildGroups(state: Resume): { singles: Candidate[]; combos: Candidate[] } {
-  const settings = state.settings
-  const seen = new Set<string>([layoutKey(settings)])
-  const singles: Candidate[] = []
+    const settings = state.settings
+    const seen = new Set<string>([layoutKey(settings)])
+    const singles: Candidate[] = []
 
-  const spacingBelow = SPACING_DOWN[spacingBucket(settings.spacing)]
-  if (spacingBelow) {
-    pushIfChanged(
-      singles,
-      seen,
-      settings,
-      spacingBelow === 'compact' ? 'Compact spacing' : 'Denser spacing',
-      { spacing: spacingBelow },
-    )
-  }
-  pushIfChanged(singles, seen, settings, 'Compact spacing', { spacing: 'compact' })
+    const spacingBelow = SPACING_DOWN[spacingBucket(settings.spacing)]
+    if (spacingBelow) {
+        pushIfChanged(
+            singles,
+            seen,
+            settings,
+            spacingBelow === 'compact' ? 'Compact spacing' : 'Denser spacing',
+            { spacing: spacingBelow }
+        )
+    }
+    pushIfChanged(singles, seen, settings, 'Compact spacing', { spacing: 'compact' })
 
-  const marginBelow = MARGIN_DOWN[marginBucket(settings.margin)]
-  if (marginBelow) {
-    pushIfChanged(singles, seen, settings, `${MARGINS[marginBelow].label} margins`, {
-      margin: marginBelow,
+    const marginBelow = MARGIN_DOWN[marginBucket(settings.margin)]
+    if (marginBelow) {
+        pushIfChanged(singles, seen, settings, `${MARGINS[marginBelow].label} margins`, {
+            margin: marginBelow
+        })
+    }
+    pushIfChanged(singles, seen, settings, 'Narrowest margins', {
+        margin: marginFromMm(MARGIN_MM_RANGE.min)
     })
-  }
-  pushIfChanged(singles, seen, settings, 'Narrowest margins', {
-    margin: marginFromMm(MARGIN_MM_RANGE.min),
-  })
 
-  const sizeBelow = SIZE_DOWN[settings.size]
-  if (sizeBelow) {
-    pushIfChanged(singles, seen, settings, `${SIZE_LABEL[sizeBelow]} text`, { size: sizeBelow })
-  }
+    const sizeBelow = SIZE_DOWN[settings.size]
+    if (sizeBelow) {
+        pushIfChanged(singles, seen, settings, `${SIZE_LABEL[sizeBelow]} text`, { size: sizeBelow })
+    }
 
-  if (settings.template !== 'compact') {
-    pushIfChanged(singles, seen, settings, 'Compact template', {
-      template: 'compact',
+    if (settings.template !== 'compact') {
+        pushIfChanged(singles, seen, settings, 'Compact template', {
+            template: 'compact'
+        })
+    }
+
+    const combos: Candidate[] = []
+    pushIfChanged(combos, seen, settings, 'Denser spacing + narrower margins', {
+        spacing: spacingBelow ?? 'compact',
+        margin: marginBelow ?? marginFromMm(MARGIN_MM_RANGE.min)
     })
-  }
-
-  const combos: Candidate[] = []
-  pushIfChanged(combos, seen, settings, 'Denser spacing + narrower margins', {
-    spacing: spacingBelow ?? 'compact',
-    margin: marginBelow ?? marginFromMm(MARGIN_MM_RANGE.min),
-  })
-  pushIfChanged(combos, seen, settings, 'Compact spacing + narrowest margins', {
-    spacing: 'compact',
-    margin: marginFromMm(MARGIN_MM_RANGE.min),
-  })
-  if (settings.template !== 'compact') {
-    pushIfChanged(combos, seen, settings, 'Compact template + compact spacing', {
-      template: 'compact',
-      spacing: 'compact',
+    pushIfChanged(combos, seen, settings, 'Compact spacing + narrowest margins', {
+        spacing: 'compact',
+        margin: marginFromMm(MARGIN_MM_RANGE.min)
     })
-  }
+    if (settings.template !== 'compact') {
+        pushIfChanged(combos, seen, settings, 'Compact template + compact spacing', {
+            template: 'compact',
+            spacing: 'compact'
+        })
+    }
 
-  return { singles, combos }
+    return { singles, combos }
 }
 
 /** Ordered, deduplicated settings tweaks that would shrink the layout, singles before combos. */
 export function tightenCandidates(state: Resume): Candidate[] {
-  const { singles, combos } = buildGroups(state)
-  return [...singles, ...combos]
+    const { singles, combos } = buildGroups(state)
+    return [...singles, ...combos]
 }
 
 /**
@@ -155,70 +155,70 @@ export function tightenCandidates(state: Resume): Candidate[] {
  * one of them does too.
  */
 export function evaluateCandidates(state: Resume, fonts: FontSet): EvaluatedCandidate[] {
-  const { singles, combos } = buildGroups(state)
-  const results: EvaluatedCandidate[] = []
-  let reachedOne = false
+    const { singles, combos } = buildGroups(state)
+    const results: EvaluatedCandidate[] = []
+    let reachedOne = false
 
-  singles.forEach(candidate => {
-    const next: Resume = { ...state, settings: candidate.apply(state.settings) }
-    const pages = buildPdfDoc(next, null, fonts).pages.length
-    if (pages <= 1) reachedOne = true
-    results.push({ candidate, pages })
-  })
+    singles.forEach(candidate => {
+        const next: Resume = { ...state, settings: candidate.apply(state.settings) }
+        const pages = buildPdfDoc(next, null, fonts).pages.length
+        if (pages <= 1) reachedOne = true
+        results.push({ candidate, pages })
+    })
 
-  for (const candidate of combos) {
-    if (reachedOne) break
-    const next: Resume = { ...state, settings: candidate.apply(state.settings) }
-    const pages = buildPdfDoc(next, null, fonts).pages.length
-    if (pages <= 1) reachedOne = true
-    results.push({ candidate, pages })
-  }
+    for (const candidate of combos) {
+        if (reachedOne) break
+        const next: Resume = { ...state, settings: candidate.apply(state.settings) }
+        const pages = buildPdfDoc(next, null, fonts).pages.length
+        if (pages <= 1) reachedOne = true
+        results.push({ candidate, pages })
+    }
 
-  return results
+    return results
 }
 
 let closeOpenMenu: (() => void) | null = null
 
 function closePopover(): void {
-  if (closeOpenMenu) closeOpenMenu()
-  closeOpenMenu = null
+    if (closeOpenMenu) closeOpenMenu()
+    closeOpenMenu = null
 }
 
 function pagesLabel(pages: number): string {
-  return pages <= 1 ? '1 page' : `${pages} pages`
+    return pages <= 1 ? '1 page' : `${pages} pages`
 }
 
 function optionRow(entry: EvaluatedCandidate): HTMLElement {
-  const fits = entry.pages <= 1
-  return el(
-    'button',
-    {
-      type: 'button',
-      class: 'tighten-option',
-      role: 'menuitem',
-      'data-fits': String(fits),
-      onclick: () => {
-        Object.assign(getState().settings, entry.candidate.apply(getState().settings))
-        persist()
-        refreshAll()
-        closePopover()
-      },
-    },
-    [
-      el('span', { class: 'tighten-option-mark' }, [fits ? icon(IC.check) : null]),
-      el('span', { class: 'tighten-option-label', text: entry.candidate.label }),
-      el('span', { class: 'tighten-option-pages', text: `→ ${pagesLabel(entry.pages)}` }),
-    ],
-  )
+    const fits = entry.pages <= 1
+    return el(
+        'button',
+        {
+            type: 'button',
+            class: 'tighten-option',
+            role: 'menuitem',
+            'data-fits': String(fits),
+            onclick: () => {
+                Object.assign(getState().settings, entry.candidate.apply(getState().settings))
+                persist()
+                refreshAll()
+                closePopover()
+            }
+        },
+        [
+            el('span', { class: 'tighten-option-mark' }, [fits ? icon(IC.check) : null]),
+            el('span', { class: 'tighten-option-label', text: entry.candidate.label }),
+            el('span', { class: 'tighten-option-pages', text: `→ ${pagesLabel(entry.pages)}` })
+        ]
+    )
 }
 
 function buildMenu(evaluated: EvaluatedCandidate[]): HTMLElement {
-  const fits = evaluated.filter(entry => entry.pages <= 1)
-  const rest = evaluated.filter(entry => entry.pages > 1)
-  return el('div', { class: 'tighten-menu', role: 'menu' }, [
-    ...fits.map(optionRow),
-    ...rest.map(optionRow),
-  ])
+    const fits = evaluated.filter(entry => entry.pages <= 1)
+    const rest = evaluated.filter(entry => entry.pages > 1)
+    return el('div', { class: 'tighten-menu', role: 'menu' }, [
+        ...fits.map(optionRow),
+        ...rest.map(optionRow)
+    ])
 }
 
 /**
@@ -226,61 +226,61 @@ function buildMenu(evaluated: EvaluatedCandidate[]): HTMLElement {
  * container isn't in the document, e.g. the read-only share page.
  */
 export function renderTightenOffer(state: Resume, pages: number): void {
-  const node = document.getElementById('tightenOffer')
-  if (!node) return
-  const container = node
+    const node = document.getElementById('tightenOffer')
+    if (!node) return
+    const container = node
 
-  closePopover()
-  container.innerHTML = ''
+    closePopover()
+    container.innerHTML = ''
 
-  if (pages <= 1) {
-    container.hidden = true
-    return
-  }
-  container.hidden = false
-
-  const button = el(
-    'button',
-    {
-      type: 'button',
-      class: 'tighten-btn',
-      'aria-haspopup': 'true',
-      'aria-expanded': 'false',
-      onclick: () => toggle(),
-    },
-    [el('span', { text: 'Fit to one page' }), icon(IC.down)],
-  )
-  container.appendChild(button)
-
-  function toggle(): void {
-    if (closeOpenMenu) {
-      closePopover()
-      return
+    if (pages <= 1) {
+        container.hidden = true
+        return
     }
+    container.hidden = false
 
-    const evaluated = evaluateCandidates(state, createFontSet())
-    if (!evaluated.length) return
+    const button = el(
+        'button',
+        {
+            type: 'button',
+            class: 'tighten-btn',
+            'aria-haspopup': 'true',
+            'aria-expanded': 'false',
+            onclick: () => toggle()
+        },
+        [el('span', { text: 'Fit to one page' }), icon(IC.down)]
+    )
+    container.appendChild(button)
 
-    const menu = buildMenu(evaluated)
-    menu.hidden = true
-    container.appendChild(menu)
-    showTransient(menu)
-    button.setAttribute('aria-expanded', 'true')
+    function toggle(): void {
+        if (closeOpenMenu) {
+            closePopover()
+            return
+        }
 
-    function onKeydown(e: KeyboardEvent): void {
-      if (e.key === 'Escape') closePopover()
+        const evaluated = evaluateCandidates(state, createFontSet())
+        if (!evaluated.length) return
+
+        const menu = buildMenu(evaluated)
+        menu.hidden = true
+        container.appendChild(menu)
+        showTransient(menu)
+        button.setAttribute('aria-expanded', 'true')
+
+        function onKeydown(e: KeyboardEvent): void {
+            if (e.key === 'Escape') closePopover()
+        }
+        function onOutside(e: MouseEvent): void {
+            if (!container.contains(e.target as Node)) closePopover()
+        }
+        document.addEventListener('keydown', onKeydown)
+        document.addEventListener('mousedown', onOutside)
+
+        closeOpenMenu = () => {
+            hideTransient(menu, () => menu.remove())
+            button.setAttribute('aria-expanded', 'false')
+            document.removeEventListener('keydown', onKeydown)
+            document.removeEventListener('mousedown', onOutside)
+        }
     }
-    function onOutside(e: MouseEvent): void {
-      if (!container.contains(e.target as Node)) closePopover()
-    }
-    document.addEventListener('keydown', onKeydown)
-    document.addEventListener('mousedown', onOutside)
-
-    closeOpenMenu = () => {
-      hideTransient(menu, () => menu.remove())
-      button.setAttribute('aria-expanded', 'false')
-      document.removeEventListener('keydown', onKeydown)
-      document.removeEventListener('mousedown', onOutside)
-    }
-  }
 }

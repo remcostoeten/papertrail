@@ -1,70 +1,76 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="robots" content="noindex, nofollow" />
-    <title>Shared resume — Papertrail</title>
-    <link rel="icon" type="image/png" href="/src/assets/brand/favicon.png" />
-    <link rel="apple-touch-icon" href="/src/assets/brand/apple-touch-icon.png" />
-    <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
-    <script type="module" src="/src/share.ts"></script>
-  </head>
-  <body class="share">
-    <header class="appbar" id="appbar">
-      <div class="brand">
-        <img class="brand-mark" src="/src/assets/brand/mark.png" alt="" width="26" height="26" />
-        <strong>Papertrail</strong>
-        <span class="brand-sep" aria-hidden="true"></span>
-        <span class="draft-name" id="shareName"></span>
-      </div>
-      <span class="save-state" id="shareState" role="status" aria-live="polite"></span>
-      <button class="btn" id="copyBtn" hidden>
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <path
-            fill-rule="evenodd"
-            clip-rule="evenodd"
-            d="M15 1.25H10.94C9.11 1.25 7.65 1.25 6.51 1.4C5.34 1.56 4.39 1.89 3.64 2.64C2.89 3.39 2.56 4.34 2.4 5.51C2.25 6.65 2.25 8.11 2.25 9.94V16C2.25 17.87 3.62 19.42 5.42 19.7C5.55 20.47 5.82 21.12 6.35 21.65C6.95 22.25 7.71 22.51 8.61 22.63C9.48 22.75 10.58 22.75 11.95 22.75H15.05C16.42 22.75 17.52 22.75 18.39 22.63C19.29 22.51 20.05 22.25 20.65 21.65C21.25 21.05 21.51 20.29 21.63 19.39C21.75 18.52 21.75 17.42 21.75 16.05V10.95C21.75 9.58 21.75 8.48 21.63 7.61C21.51 6.71 21.25 5.95 20.65 5.35C20.12 4.82 19.47 4.55 18.7 4.42C18.42 2.62 16.87 1.25 15 1.25ZM17.13 4.27C16.83 3.39 15.99 2.75 15 2.75H11C9.09 2.75 7.74 2.75 6.71 2.89C5.7 3.03 5.13 3.28 4.7 3.7C4.28 4.13 4.03 4.7 3.89 5.71C3.75 6.74 3.75 8.09 3.75 10V16C3.75 16.99 4.39 17.83 5.27 18.13C5.25 17.52 5.25 16.83 5.25 16.05V10.95C5.25 9.58 5.25 8.48 5.37 7.61C5.49 6.71 5.75 5.95 6.35 5.35C6.95 4.75 7.71 4.49 8.61 4.37C9.48 4.25 10.58 4.25 11.95 4.25H15.05C15.83 4.25 16.52 4.25 17.13 4.27ZM7.41 6.41C7.69 6.13 8.07 5.95 8.81 5.85C9.56 5.75 10.56 5.75 12 5.75H15C16.44 5.75 17.44 5.75 18.19 5.85C18.93 5.95 19.31 6.13 19.59 6.41C19.87 6.69 20.05 7.07 20.15 7.81C20.25 8.56 20.25 9.56 20.25 11V16C20.25 17.44 20.25 18.44 20.15 19.19C20.05 19.93 19.87 20.31 19.59 20.59C19.31 20.87 18.93 21.05 18.19 21.15C17.44 21.25 16.44 21.25 15 21.25H12C10.56 21.25 9.56 21.25 8.81 21.15C8.07 21.05 7.69 20.87 7.41 20.59C7.13 20.31 6.95 19.93 6.85 19.19C6.75 18.44 6.75 17.44 6.75 16V11C6.75 9.56 6.75 8.56 6.85 7.81C6.95 7.07 7.13 6.69 7.41 6.41Z"
-            fill="currentColor"
-          />
-        </svg>
-        Fork this resume
-      </button>
-      <button class="btn primary" id="pdfBtn" hidden>
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <path
-            fill-rule="evenodd"
-            clip-rule="evenodd"
-            d="M12 1.25C12.41 1.25 12.75 1.59 12.75 2V12.97L14.43 11.01C14.7 10.7 15.17 10.66 15.49 10.93C15.8 11.2 15.84 11.67 15.57 11.99L12.57 15.49C12.43 15.65 12.22 15.75 12 15.75C11.78 15.75 11.57 15.65 11.43 15.49L8.43 11.99C8.16 11.67 8.2 11.2 8.51 10.93C8.83 10.66 9.3 10.7 9.57 11.01L11.25 12.97V2C11.25 1.59 11.59 1.25 12 1.25ZM7 8.25C7.41 8.25 7.75 8.58 7.75 9C7.75 9.41 7.42 9.75 7 9.75C5.91 9.76 5.14 9.79 4.55 9.89C3.98 10 3.65 10.17 3.41 10.41C3.13 10.69 2.95 11.07 2.85 11.81C2.75 12.56 2.75 13.56 2.75 15V16C2.75 17.44 2.75 18.44 2.85 19.19C2.95 19.93 3.13 20.31 3.41 20.59C3.69 20.87 4.07 21.05 4.81 21.15C5.56 21.25 6.56 21.25 8 21.25H16C17.44 21.25 18.44 21.25 19.19 21.15C19.93 21.05 20.31 20.87 20.59 20.59C20.87 20.31 21.05 19.93 21.15 19.19C21.25 18.44 21.25 17.44 21.25 16V15C21.25 13.56 21.25 12.56 21.15 11.81C21.05 11.07 20.87 10.69 20.59 10.41C20.35 10.17 20.02 10 19.45 9.89C18.86 9.79 18.09 9.76 17 9.75C16.58 9.75 16.25 9.41 16.25 9C16.25 8.58 16.59 8.25 17 8.25C18.09 8.26 18.99 8.28 19.72 8.42C20.48 8.56 21.13 8.82 21.65 9.35C22.25 9.95 22.51 10.71 22.63 11.61C22.75 12.48 22.75 13.58 22.75 14.95V16.06C22.75 17.42 22.75 18.52 22.63 19.39C22.51 20.29 22.25 21.05 21.65 21.65C21.05 22.25 20.29 22.51 19.39 22.63C18.52 22.75 17.42 22.75 16.05 22.75H7.95C6.58 22.75 5.48 22.75 4.61 22.63C3.71 22.51 2.95 22.25 2.35 21.65C1.75 21.05 1.49 20.29 1.37 19.39C1.25 18.52 1.25 17.42 1.25 16.06V14.95C1.25 13.58 1.25 12.48 1.37 11.61C1.49 10.71 1.75 9.95 2.35 9.35C2.87 8.82 3.52 8.56 4.28 8.42C5.01 8.28 5.91 8.26 7 8.25Z"
-            fill="currentColor"
-          />
-        </svg>
-        Download PDF
-      </button>
-    </header>
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="robots" content="noindex, nofollow" />
+        <title>Shared resume — Papertrail</title>
+        <link rel="icon" type="image/png" href="/src/assets/brand/favicon.png" />
+        <link rel="apple-touch-icon" href="/src/assets/brand/apple-touch-icon.png" />
+        <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)" />
+        <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
+        <script type="module" src="/src/share.ts"></script>
+    </head>
+    <body class="share">
+        <header class="appbar" id="appbar">
+            <div class="brand">
+                <img
+                    class="brand-mark"
+                    src="/src/assets/brand/mark.png"
+                    alt=""
+                    width="26"
+                    height="26"
+                />
+                <strong>Papertrail</strong>
+                <span class="brand-sep" aria-hidden="true"></span>
+                <span class="draft-name" id="shareName"></span>
+            </div>
+            <span class="save-state" id="shareState" role="status" aria-live="polite"></span>
+            <button class="btn" id="copyBtn" hidden>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path
+                        fill-rule="evenodd"
+                        clip-rule="evenodd"
+                        d="M15 1.25H10.94C9.11 1.25 7.65 1.25 6.51 1.4C5.34 1.56 4.39 1.89 3.64 2.64C2.89 3.39 2.56 4.34 2.4 5.51C2.25 6.65 2.25 8.11 2.25 9.94V16C2.25 17.87 3.62 19.42 5.42 19.7C5.55 20.47 5.82 21.12 6.35 21.65C6.95 22.25 7.71 22.51 8.61 22.63C9.48 22.75 10.58 22.75 11.95 22.75H15.05C16.42 22.75 17.52 22.75 18.39 22.63C19.29 22.51 20.05 22.25 20.65 21.65C21.25 21.05 21.51 20.29 21.63 19.39C21.75 18.52 21.75 17.42 21.75 16.05V10.95C21.75 9.58 21.75 8.48 21.63 7.61C21.51 6.71 21.25 5.95 20.65 5.35C20.12 4.82 19.47 4.55 18.7 4.42C18.42 2.62 16.87 1.25 15 1.25ZM17.13 4.27C16.83 3.39 15.99 2.75 15 2.75H11C9.09 2.75 7.74 2.75 6.71 2.89C5.7 3.03 5.13 3.28 4.7 3.7C4.28 4.13 4.03 4.7 3.89 5.71C3.75 6.74 3.75 8.09 3.75 10V16C3.75 16.99 4.39 17.83 5.27 18.13C5.25 17.52 5.25 16.83 5.25 16.05V10.95C5.25 9.58 5.25 8.48 5.37 7.61C5.49 6.71 5.75 5.95 6.35 5.35C6.95 4.75 7.71 4.49 8.61 4.37C9.48 4.25 10.58 4.25 11.95 4.25H15.05C15.83 4.25 16.52 4.25 17.13 4.27ZM7.41 6.41C7.69 6.13 8.07 5.95 8.81 5.85C9.56 5.75 10.56 5.75 12 5.75H15C16.44 5.75 17.44 5.75 18.19 5.85C18.93 5.95 19.31 6.13 19.59 6.41C19.87 6.69 20.05 7.07 20.15 7.81C20.25 8.56 20.25 9.56 20.25 11V16C20.25 17.44 20.25 18.44 20.15 19.19C20.05 19.93 19.87 20.31 19.59 20.59C19.31 20.87 18.93 21.05 18.19 21.15C17.44 21.25 16.44 21.25 15 21.25H12C10.56 21.25 9.56 21.25 8.81 21.15C8.07 21.05 7.69 20.87 7.41 20.59C7.13 20.31 6.95 19.93 6.85 19.19C6.75 18.44 6.75 17.44 6.75 16V11C6.75 9.56 6.75 8.56 6.85 7.81C6.95 7.07 7.13 6.69 7.41 6.41Z"
+                        fill="currentColor"
+                    />
+                </svg>
+                Fork this resume
+            </button>
+            <button class="btn primary" id="pdfBtn" hidden>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path
+                        fill-rule="evenodd"
+                        clip-rule="evenodd"
+                        d="M12 1.25C12.41 1.25 12.75 1.59 12.75 2V12.97L14.43 11.01C14.7 10.7 15.17 10.66 15.49 10.93C15.8 11.2 15.84 11.67 15.57 11.99L12.57 15.49C12.43 15.65 12.22 15.75 12 15.75C11.78 15.75 11.57 15.65 11.43 15.49L8.43 11.99C8.16 11.67 8.2 11.2 8.51 10.93C8.83 10.66 9.3 10.7 9.57 11.01L11.25 12.97V2C11.25 1.59 11.59 1.25 12 1.25ZM7 8.25C7.41 8.25 7.75 8.58 7.75 9C7.75 9.41 7.42 9.75 7 9.75C5.91 9.76 5.14 9.79 4.55 9.89C3.98 10 3.65 10.17 3.41 10.41C3.13 10.69 2.95 11.07 2.85 11.81C2.75 12.56 2.75 13.56 2.75 15V16C2.75 17.44 2.75 18.44 2.85 19.19C2.95 19.93 3.13 20.31 3.41 20.59C3.69 20.87 4.07 21.05 4.81 21.15C5.56 21.25 6.56 21.25 8 21.25H16C17.44 21.25 18.44 21.25 19.19 21.15C19.93 21.05 20.31 20.87 20.59 20.59C20.87 20.31 21.05 19.93 21.15 19.19C21.25 18.44 21.25 17.44 21.25 16V15C21.25 13.56 21.25 12.56 21.15 11.81C21.05 11.07 20.87 10.69 20.59 10.41C20.35 10.17 20.02 10 19.45 9.89C18.86 9.79 18.09 9.76 17 9.75C16.58 9.75 16.25 9.41 16.25 9C16.25 8.58 16.59 8.25 17 8.25C18.09 8.26 18.99 8.28 19.72 8.42C20.48 8.56 21.13 8.82 21.65 9.35C22.25 9.95 22.51 10.71 22.63 11.61C22.75 12.48 22.75 13.58 22.75 14.95V16.06C22.75 17.42 22.75 18.52 22.63 19.39C22.51 20.29 22.25 21.05 21.65 21.65C21.05 22.25 20.29 22.51 19.39 22.63C18.52 22.75 17.42 22.75 16.05 22.75H7.95C6.58 22.75 5.48 22.75 4.61 22.63C3.71 22.51 2.95 22.25 2.35 21.65C1.75 21.05 1.49 20.29 1.37 19.39C1.25 18.52 1.25 17.42 1.25 16.06V14.95C1.25 13.58 1.25 12.48 1.37 11.61C1.49 10.71 1.75 9.95 2.35 9.35C2.87 8.82 3.52 8.56 4.28 8.42C5.01 8.28 5.91 8.26 7 8.25Z"
+                        fill="currentColor"
+                    />
+                </svg>
+                Download PDF
+            </button>
+        </header>
 
-    <div
-      class="share-tools"
-      id="shareTools"
-      role="toolbar"
-      aria-label="Viewing controls"
-      hidden
-    ></div>
+        <div
+            class="share-tools"
+            id="shareTools"
+            role="toolbar"
+            aria-label="Viewing controls"
+            hidden
+        ></div>
 
-    <main class="share-stage">
-      <p class="share-message" id="shareMessage" role="status" aria-live="polite">Loading…</p>
-      <header class="share-heading" id="shareHeading" hidden></header>
-      <div class="sheet-wrap" id="shareSheetWrap" hidden>
-        <div class="fit-badge" id="fitBadge" role="status" hidden>
-          <span id="fitBadgeText"></span>
-        </div>
-        <p class="glyph-warning" id="glyphWarning" role="status" hidden></p>
-        <div class="sheet-stack">
-          <article class="sheet" id="sheet"></article>
-          <div class="page-guides" id="pageGuides" aria-hidden="true"></div>
-        </div>
-      </div>
-    </main>
-  </body>
+        <main class="share-stage">
+            <p class="share-message" id="shareMessage" role="status" aria-live="polite">Loading…</p>
+            <header class="share-heading" id="shareHeading" hidden></header>
+            <div class="sheet-wrap" id="shareSheetWrap" hidden>
+                <div class="fit-badge" id="fitBadge" role="status" hidden>
+                    <span id="fitBadgeText"></span>
+                </div>
+                <p class="glyph-warning" id="glyphWarning" role="status" hidden></p>
+                <div class="sheet-stack">
+                    <article class="sheet" id="sheet"></article>
+                    <div class="page-guides" id="pageGuides" aria-hidden="true"></div>
+                </div>
+            </div>
+        </main>
+    </body>
 </html>

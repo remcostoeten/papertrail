@@ -20,24 +20,24 @@ const MASKABLE_OUT = join(ROOT, 'public', 'icon-maskable-512.png')
 const CHROME = ['google-chrome-stable', 'google-chrome', 'chromium', 'chrome']
 
 function fontFace(family, weight, file) {
-  const data = readFileSync(join(FONTS, file)).toString('base64')
-  return `@font-face{font-family:'${family}';font-weight:${weight};font-style:normal;src:url(data:font/woff;base64,${data}) format('woff')}`
+    const data = readFileSync(join(FONTS, file)).toString('base64')
+    return `@font-face{font-family:'${family}';font-weight:${weight};font-style:normal;src:url(data:font/woff;base64,${data}) format('woff')}`
 }
 
 function brandImage(file) {
-  return `data:image/png;base64,${readFileSync(join(BRAND, file)).toString('base64')}`
+    return `data:image/png;base64,${readFileSync(join(BRAND, file)).toString('base64')}`
 }
 
 function card() {
-  const faces = [
-    fontFace('Public Sans', 400, 'public-sans-regular.woff'),
-    fontFace('Public Sans', 700, 'public-sans-bold.woff'),
-    fontFace('Fraunces', 700, 'fraunces-bold.woff'),
-  ].join('')
-  const lines = [92, 74, 60, 84, 46, 70, 88, 52, 66, 80, 44]
-    .map(width => `<i style="width:${width}%"></i>`)
-    .join('')
-  return `<!doctype html>
+    const faces = [
+        fontFace('Public Sans', 400, 'public-sans-regular.woff'),
+        fontFace('Public Sans', 700, 'public-sans-bold.woff'),
+        fontFace('Fraunces', 700, 'fraunces-bold.woff')
+    ].join('')
+    const lines = [92, 74, 60, 84, 46, 70, 88, 52, 66, 80, 44]
+        .map(width => `<i style="width:${width}%"></i>`)
+        .join('')
+    return `<!doctype html>
 <html><head><meta charset="utf-8"><style>
 ${faces}
 *{margin:0;box-sizing:border-box}
@@ -80,7 +80,7 @@ p{font-size:28px;line-height:1.45;color:#a1a1a1;max-width:20ch}
 }
 
 function maskableIcon() {
-  return `<!doctype html>
+    return `<!doctype html>
 <html><head><meta charset="utf-8"><style>
 *{margin:0;box-sizing:border-box}
 body{width:512px;height:512px;display:grid;place-items:center;overflow:hidden;background:#100613;position:relative}
@@ -92,44 +92,44 @@ img{width:300px;height:300px;object-fit:contain;position:relative;filter:drop-sh
 }
 
 function chrome() {
-  for (const binary of CHROME) {
-    try {
-      execFileSync('which', [binary], { stdio: 'ignore' })
-      return binary
-    } catch {
-      continue
+    for (const binary of CHROME) {
+        try {
+            execFileSync('which', [binary], { stdio: 'ignore' })
+            return binary
+        } catch {
+            continue
+        }
     }
-  }
-  throw new Error(`No Chrome found. Tried: ${CHROME.join(', ')}`)
+    throw new Error(`No Chrome found. Tried: ${CHROME.join(', ')}`)
 }
 
 function screenshot(binary, work, html, output, width, height) {
-  const page = join(work, `${width}x${height}-${output.split('/').at(-1)}.html`)
-  writeFileSync(page, html)
-  mkdirSync(dirname(output), { recursive: true })
-  execFileSync(
-    binary,
-    [
-      '--headless',
-      '--disable-gpu',
-      '--hide-scrollbars',
-      '--force-device-scale-factor=1',
-      `--window-size=${width},${height}`,
-      `--user-data-dir=${join(work, `profile-${width}x${height}`)}`,
-      `--screenshot=${output}`,
-      `file://${page}`,
-    ],
-    { stdio: 'ignore' },
-  )
+    const page = join(work, `${width}x${height}-${output.split('/').at(-1)}.html`)
+    writeFileSync(page, html)
+    mkdirSync(dirname(output), { recursive: true })
+    execFileSync(
+        binary,
+        [
+            '--headless',
+            '--disable-gpu',
+            '--hide-scrollbars',
+            '--force-device-scale-factor=1',
+            `--window-size=${width},${height}`,
+            `--user-data-dir=${join(work, `profile-${width}x${height}`)}`,
+            `--screenshot=${output}`,
+            `file://${page}`
+        ],
+        { stdio: 'ignore' }
+    )
 }
 
 const work = mkdtempSync(join(tmpdir(), 'papertrail-og-'))
 try {
-  const binary = chrome()
-  screenshot(binary, work, card(), OG_OUT, 1200, 630)
-  screenshot(binary, work, maskableIcon(), MASKABLE_OUT, 512, 512)
-  console.log(`wrote ${OG_OUT}`)
-  console.log(`wrote ${MASKABLE_OUT}`)
+    const binary = chrome()
+    screenshot(binary, work, card(), OG_OUT, 1200, 630)
+    screenshot(binary, work, maskableIcon(), MASKABLE_OUT, 512, 512)
+    console.log(`wrote ${OG_OUT}`)
+    console.log(`wrote ${MASKABLE_OUT}`)
 } finally {
-  rmSync(work, { recursive: true, force: true })
+    rmSync(work, { recursive: true, force: true })
 }

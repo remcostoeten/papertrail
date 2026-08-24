@@ -1,78 +1,78 @@
 /* ---------- Section navigator ---------- */
 .section-nav {
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-  border-right: 1px solid var(--line);
-  background: var(--ground);
-  padding: 14px 10px 10px;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    border-right: 1px solid var(--line);
+    background: var(--ground);
+    padding: 14px 10px 10px;
 }
 .nav-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-  padding: 0 6px 8px;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--ink-soft);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 0 6px 8px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
 }
 .nav-toggle {
-  border: none;
-  background: transparent;
-  padding: 2px 4px;
-  border-radius: 5px;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--ink-soft);
+    border: none;
+    background: transparent;
+    padding: 2px 4px;
+    border-radius: 5px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
 }
 .nav-toggle:hover {
-  background: var(--hover-surface);
-  color: var(--ink);
+    background: var(--hover-surface);
+    color: var(--ink);
 }
 .nav-list {
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-  overflow-y: auto;
-  min-height: 0;
-  padding-bottom: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    overflow-y: auto;
+    min-height: 0;
+    padding-bottom: 8px;
 }
 /* The row is its own drag source — no handle glyph, which next to the section
    icon read as a second, meaningless icon. */
 .nav-item {
-  display: grid;
-  grid-template-columns: 1fr 24px;
-  align-items: center;
-  border-radius: 8px;
-  position: relative;
-  padding-left: 6px;
+    display: grid;
+    grid-template-columns: 1fr 24px;
+    align-items: center;
+    border-radius: 8px;
+    position: relative;
+    padding-left: 6px;
 }
 .nav-item.dragging {
-  opacity: 0.5;
+    opacity: 0.5;
 }
 .nav-item > * {
-  position: relative;
-  z-index: 1;
+    position: relative;
+    z-index: 1;
 }
 .nav-item::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  border-radius: inherit;
-  background: var(--hover-surface);
-  opacity: 0;
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    border-radius: inherit;
+    background: var(--hover-surface);
+    opacity: 0;
 }
 .nav-item:hover::after {
-  opacity: 1;
+    opacity: 1;
 }
 .nav-item.active::after {
-  display: none;
+    display: none;
 }
 
 /* Direction-aware hover: `--wipe-origin`/`--wipe-from` describe the edge the
@@ -80,201 +80,201 @@
    off that edge rather than sliding in from outside, so it never escapes the
    row's rounded box — the row can't clip it, its buttons' tooltips overflow it. */
 @media (prefers-reduced-motion: no-preference) {
-  .nav-item::after {
-    transform-origin: var(--wipe-origin, center top);
-  }
-  .nav-item:hover::after {
-    animation: nav-hover-in 0.22s cubic-bezier(0.22, 0.61, 0.36, 1);
-  }
-  .nav-item.is-leaving::after {
-    animation: nav-hover-out 0.18s cubic-bezier(0.55, 0.06, 0.68, 0.19);
-  }
+    .nav-item::after {
+        transform-origin: var(--wipe-origin, center top);
+    }
+    .nav-item:hover::after {
+        animation: nav-hover-in 0.22s cubic-bezier(0.22, 0.61, 0.36, 1);
+    }
+    .nav-item.is-leaving::after {
+        animation: nav-hover-out 0.18s cubic-bezier(0.55, 0.06, 0.68, 0.19);
+    }
 }
 
 @keyframes nav-hover-in {
-  from {
-    transform: var(--wipe-from, scaleY(0));
-  }
-  to {
-    transform: none;
-  }
+    from {
+        transform: var(--wipe-from, scaleY(0));
+    }
+    to {
+        transform: none;
+    }
 }
 
 @keyframes nav-hover-out {
-  from {
-    opacity: 1;
-    transform: none;
-  }
-  to {
-    opacity: 1;
-    transform: var(--wipe-from, scaleY(0));
-  }
+    from {
+        opacity: 1;
+        transform: none;
+    }
+    to {
+        opacity: 1;
+        transform: var(--wipe-from, scaleY(0));
+    }
 }
 .nav-item.active {
-  background: var(--panel);
-  box-shadow: var(--shadow);
+    background: var(--panel);
+    box-shadow: var(--shadow);
 }
 .nav-item.active::before {
-  content: '';
-  position: absolute;
-  z-index: 2;
-  left: 3px;
-  top: 8px;
-  bottom: 8px;
-  width: 2px;
-  border-radius: 2px;
-  background: var(--accent);
+    content: '';
+    position: absolute;
+    z-index: 2;
+    left: 3px;
+    top: 8px;
+    bottom: 8px;
+    width: 2px;
+    border-radius: 2px;
+    background: var(--accent);
 }
 .nav-item.is-muted .nav-label,
 .nav-item.is-muted .nav-icon {
-  opacity: 0.5;
+    opacity: 0.5;
 }
 .nav-link {
-  grid-column: 1;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-  padding: 7px 2px;
-  border: none;
-  background: transparent;
-  text-align: left;
-  font-size: 13px;
-  color: var(--ink-soft);
+    grid-column: 1;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    padding: 7px 2px;
+    border: none;
+    background: transparent;
+    text-align: left;
+    font-size: 13px;
+    color: var(--ink-soft);
 }
 .nav-item.active .nav-link {
-  color: var(--ink);
-  font-weight: 600;
+    color: var(--ink);
+    font-weight: 600;
 }
 .nav-icon {
-  flex: none;
-  display: flex;
-  color: var(--ink-soft);
+    flex: none;
+    display: flex;
+    color: var(--ink-soft);
 }
 .nav-item.active .nav-icon {
-  color: var(--accent);
+    color: var(--accent);
 }
 .nav-label {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 .nav-count {
-  flex: none;
-  min-width: 17px;
-  padding: 0 4px;
-  border-radius: 999px;
-  background: var(--panel-2);
-  color: var(--ink-soft);
-  font-size: 10px;
-  font-weight: 700;
-  line-height: 16px;
-  text-align: center;
+    flex: none;
+    min-width: 17px;
+    padding: 0 4px;
+    border-radius: 999px;
+    background: var(--panel-2);
+    color: var(--ink-soft);
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 16px;
+    text-align: center;
 }
 .nav-item.active .nav-count {
-  background: var(--ground);
+    background: var(--ground);
 }
 .nav-item .icon-btn {
-  grid-column: 2;
-  width: 24px;
-  height: 24px;
-  opacity: 0;
+    grid-column: 2;
+    width: 24px;
+    height: 24px;
+    opacity: 0;
 }
 .nav-item:hover .icon-btn,
 .nav-item:focus-within .icon-btn,
 .nav-item.is-muted .icon-btn {
-  opacity: 1;
+    opacity: 1;
 }
 .nav-item.drop-before {
-  box-shadow: inset 0 2px 0 0 var(--accent);
+    box-shadow: inset 0 2px 0 0 var(--accent);
 }
 .nav-item.drop-after {
-  box-shadow: inset 0 -2px 0 0 var(--accent);
+    box-shadow: inset 0 -2px 0 0 var(--accent);
 }
 .nav-foot {
-  margin-top: auto;
-  padding-top: 8px;
-  border-top: 1px solid var(--line);
+    margin-top: auto;
+    padding-top: 8px;
+    border-top: 1px solid var(--line);
 }
 .nav-add {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  padding: 8px 10px;
-  border: 1px dashed var(--line);
-  border-radius: 8px;
-  background: transparent;
-  color: var(--ink-soft);
-  font-size: 13px;
-  font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px dashed var(--line);
+    border-radius: 8px;
+    background: transparent;
+    color: var(--ink-soft);
+    font-size: 13px;
+    font-weight: 600;
 }
 .nav-add:hover,
 .nav-add.active {
-  border-color: color-mix(in srgb, var(--accent) 42%, var(--line));
-  background: var(--hover-surface);
-  color: var(--ink);
+    border-color: color-mix(in srgb, var(--accent) 42%, var(--line));
+    background: var(--hover-surface);
+    color: var(--ink);
 }
 
 .card {
-  scroll-margin-top: 12px;
+    scroll-margin-top: 12px;
 }
 
 @media (max-width: 900px) {
-  .section-nav {
-    flex-direction: row;
-    align-items: center;
-    gap: 8px;
-    border-right: none;
-    border-bottom: 1px solid var(--line);
-    padding: 8px 12px;
-    overflow-x: auto;
-    position: sticky;
-    top: var(--chrome-h);
-    z-index: 15;
-  }
-  .nav-head,
-  .nav-foot {
-    display: none;
-  }
-  .nav-list {
-    flex-direction: row;
-    gap: 6px;
-    overflow: visible;
-    padding-bottom: 0;
-  }
-  .nav-item {
-    grid-template-columns: 1fr;
-    flex: none;
-    border: 1px solid var(--line);
-    background: var(--panel);
-    padding-left: 0;
-  }
-  .nav-item .icon-btn {
-    display: none;
-  }
-  .nav-item .nav-link {
-    grid-column: 1;
-    padding: 5px 10px;
-    white-space: nowrap;
-  }
-  .nav-item.active::before {
-    display: none;
-  }
-  .nav-item.active {
-    border-color: var(--selected-border);
-  }
-  .card {
-    scroll-margin-top: calc(var(--chrome-h) + 58px);
-  }
-  body[data-view='preview'] .section-nav {
-    display: none;
-  }
+    .section-nav {
+        flex-direction: row;
+        align-items: center;
+        gap: 8px;
+        border-right: none;
+        border-bottom: 1px solid var(--line);
+        padding: 8px 12px;
+        overflow-x: auto;
+        position: sticky;
+        top: var(--chrome-h);
+        z-index: 15;
+    }
+    .nav-head,
+    .nav-foot {
+        display: none;
+    }
+    .nav-list {
+        flex-direction: row;
+        gap: 6px;
+        overflow: visible;
+        padding-bottom: 0;
+    }
+    .nav-item {
+        grid-template-columns: 1fr;
+        flex: none;
+        border: 1px solid var(--line);
+        background: var(--panel);
+        padding-left: 0;
+    }
+    .nav-item .icon-btn {
+        display: none;
+    }
+    .nav-item .nav-link {
+        grid-column: 1;
+        padding: 5px 10px;
+        white-space: nowrap;
+    }
+    .nav-item.active::before {
+        display: none;
+    }
+    .nav-item.active {
+        border-color: var(--selected-border);
+    }
+    .card {
+        scroll-margin-top: calc(var(--chrome-h) + 58px);
+    }
+    body[data-view='preview'] .section-nav {
+        display: none;
+    }
 }
 @media (max-width: 640px) {
-  .nav-item .nav-link {
-    padding: 8px 12px;
-  }
+    .nav-item .nav-link {
+        padding: 8px 12px;
+    }
 }

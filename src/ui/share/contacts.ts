@@ -10,23 +10,23 @@ const PHONE_LABELS = new Set(['phone', 'tel', 'telephone', 'mobile'])
  * it has no scheme and no domain, so its label is the only thing that identifies it.
  */
 function hrefFor(label: string, value: string): string {
-  if (PHONE_LABELS.has(label)) {
-    const dialable = value.replace(/[^\d+]/g, '')
-    return dialable.length >= 6 ? `tel:${dialable}` : ''
-  }
-  return linkHref(value)
+    if (PHONE_LABELS.has(label)) {
+        const dialable = value.replace(/[^\d+]/g, '')
+        return dialable.length >= 6 ? `tel:${dialable}` : ''
+    }
+    return linkHref(value)
 }
 
 function chip(label: string, value: string): HTMLElement {
-  const href = hrefFor(label, value)
-  if (!href) return el('span', { class: 'share-chip', text: value })
-  return el('a', {
-    class: 'share-chip',
-    href,
-    rel: 'noopener nofollow',
-    target: href.startsWith('http') ? '_blank' : false,
-    text: value,
-  })
+    const href = hrefFor(label, value)
+    if (!href) return el('span', { class: 'share-chip', text: value })
+    return el('a', {
+        class: 'share-chip',
+        href,
+        rel: 'noopener nofollow',
+        target: href.startsWith('http') ? '_blank' : false,
+        text: value
+    })
 }
 
 /**
@@ -34,14 +34,14 @@ function chip(label: string, value: string): HTMLElement {
  * screen wants to click it, so the contacts are repeated once above the sheet as real links.
  */
 export function contactBar(personal: Personal): HTMLElement | null {
-  const chips = personal.contacts
-    .map(contact => ({
-      label: contact.label.trim().toLowerCase(),
-      value: inlineText(contact.value).trim(),
-    }))
-    .filter(contact => contact.value)
-    .map(contact => chip(contact.label, contact.value))
+    const chips = personal.contacts
+        .map(contact => ({
+            label: contact.label.trim().toLowerCase(),
+            value: inlineText(contact.value).trim()
+        }))
+        .filter(contact => contact.value)
+        .map(contact => chip(contact.label, contact.value))
 
-  if (!chips.length) return null
-  return el('div', { class: 'share-chips', 'aria-label': 'Contact details' }, chips)
+    if (!chips.length) return null
+    return el('div', { class: 'share-chips', 'aria-label': 'Contact details' }, chips)
 }

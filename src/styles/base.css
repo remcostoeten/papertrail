@@ -1,37 +1,62 @@
 :root {
-  color-scheme: light;
-  --ground: #fafafa;
-  --panel: #ffffff;
-  --panel-2: #f2f2f2;
-  --ink: #171717;
-  --ink-soft: #666666;
-  --line: #eaeaea;
-  --accent: #000000;
-  --accent-ink: #ffffff;
-  --ring: #1d4ed8;
-  --focus-border: #d4d4d4;
-  --focus-ring: transparent;
-  --selected-border: color-mix(in srgb, var(--accent) 48%, var(--line));
-  --selected-ring: color-mix(in srgb, var(--accent) 12%, transparent);
-  --field-bg: #f1f1f1;
-  --field-bg-hover: #ececec;
-  --field-bg-focus: #ffffff;
-  --hover-surface: color-mix(in srgb, var(--panel) 94%, var(--ink));
-  --active-surface: color-mix(in srgb, var(--panel) 89%, var(--ink));
-  --danger: #ee0000;
-  --fit-ok-fg: #0f6d3a;
-  --fit-ok-bg: #e8f5ec;
-  --fit-warn-fg: #8a5a00;
-  --fit-warn-bg: #fff6e0;
-  --shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 6px 24px rgba(0, 0, 0, 0.06);
-  --scroll-thumb: rgba(0, 0, 0, 0.16);
-  --scroll-thumb-hover: rgba(0, 0, 0, 0.3);
-  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
-  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+    color-scheme: light;
+    --ground: #fafafa;
+    --panel: #ffffff;
+    --panel-2: #f2f2f2;
+    --ink: #171717;
+    --ink-soft: #666666;
+    --line: #eaeaea;
+    --accent: #000000;
+    --accent-ink: #ffffff;
+    --ring: #1d4ed8;
+    --focus-border: #d4d4d4;
+    --focus-ring: transparent;
+    --selected-border: color-mix(in srgb, var(--accent) 48%, var(--line));
+    --selected-ring: color-mix(in srgb, var(--accent) 12%, transparent);
+    --field-bg: #f1f1f1;
+    --field-bg-hover: #ececec;
+    --field-bg-focus: #ffffff;
+    --hover-surface: color-mix(in srgb, var(--panel) 94%, var(--ink));
+    --active-surface: color-mix(in srgb, var(--panel) 89%, var(--ink));
+    --danger: #ee0000;
+    --fit-ok-fg: #0f6d3a;
+    --fit-ok-bg: #e8f5ec;
+    --fit-warn-fg: #8a5a00;
+    --fit-warn-bg: #fff6e0;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 6px 24px rgba(0, 0, 0, 0.06);
+    --scroll-thumb: rgba(0, 0, 0, 0.16);
+    --scroll-thumb-hover: rgba(0, 0, 0, 0.3);
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+    --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) {
+    :root:not([data-theme='light']) {
+        color-scheme: dark;
+        --ground: #000000;
+        --panel: #0a0a0a;
+        --panel-2: #171717;
+        --ink: #ededed;
+        --ink-soft: #a1a1a1;
+        --line: #2a2a2a;
+        --accent: #ffffff;
+        --accent-ink: #000000;
+        --ring: #93c5fd;
+        --focus-border: #3d3d3d;
+        --field-bg: #151515;
+        --field-bg-hover: #1b1b1b;
+        --field-bg-focus: #202020;
+        --danger: #ff6166;
+        --fit-ok-fg: #62c073;
+        --fit-ok-bg: #0f2a17;
+        --fit-warn-fg: #f5b942;
+        --fit-warn-bg: #2b2004;
+        --shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 6px 24px rgba(0, 0, 0, 0.6);
+        --scroll-thumb: rgba(255, 255, 255, 0.16);
+        --scroll-thumb-hover: rgba(255, 255, 255, 0.3);
+    }
+}
+:root[data-theme='dark'] {
     color-scheme: dark;
     --ground: #000000;
     --panel: #0a0a0a;
@@ -54,203 +79,178 @@
     --shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 6px 24px rgba(0, 0, 0, 0.6);
     --scroll-thumb: rgba(255, 255, 255, 0.16);
     --scroll-thumb-hover: rgba(255, 255, 255, 0.3);
-  }
-}
-:root[data-theme='dark'] {
-  color-scheme: dark;
-  --ground: #000000;
-  --panel: #0a0a0a;
-  --panel-2: #171717;
-  --ink: #ededed;
-  --ink-soft: #a1a1a1;
-  --line: #2a2a2a;
-  --accent: #ffffff;
-  --accent-ink: #000000;
-  --ring: #93c5fd;
-  --focus-border: #3d3d3d;
-  --field-bg: #151515;
-  --field-bg-hover: #1b1b1b;
-  --field-bg-focus: #202020;
-  --danger: #ff6166;
-  --fit-ok-fg: #62c073;
-  --fit-ok-bg: #0f2a17;
-  --fit-warn-fg: #f5b942;
-  --fit-warn-bg: #2b2004;
-  --shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 6px 24px rgba(0, 0, 0, 0.6);
-  --scroll-thumb: rgba(255, 255, 255, 0.16);
-  --scroll-thumb-hover: rgba(255, 255, 255, 0.3);
 }
 
 * {
-  box-sizing: border-box;
+    box-sizing: border-box;
 }
 [hidden] {
-  display: none !important;
+    display: none !important;
 }
 html,
 body {
-  margin: 0;
+    margin: 0;
 }
 html {
-  -webkit-text-size-adjust: 100%;
-  text-size-adjust: 100%;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
 }
 body {
-  background: var(--ground);
-  color: var(--ink);
-  font-family:
-    'Public Sans',
-    system-ui,
-    -apple-system,
-    sans-serif;
-  font-size: 14px;
-  line-height: 1.45;
+    background: var(--ground);
+    color: var(--ink);
+    font-family:
+        'Public Sans',
+        system-ui,
+        -apple-system,
+        sans-serif;
+    font-size: 14px;
+    line-height: 1.45;
 }
 button {
-  font: inherit;
-  color: inherit;
-  cursor: pointer;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
 }
 input,
 textarea,
 select {
-  font: inherit;
-  color: var(--ink);
+    font: inherit;
+    color: var(--ink);
 }
 select {
-  cursor: pointer;
+    cursor: pointer;
 }
 ::placeholder {
-  color: var(--ink-soft);
-  opacity: 1;
+    color: var(--ink-soft);
+    opacity: 1;
 }
 
 /* The base look for every text-entry control, at zero specificity so any surface can restyle
    it without an override war. The matching focus rule is not wrapped in :where(), so it beats
    the generic :focus-visible outline below for these controls. */
 :where(
-  input:not([type='range'], [type='checkbox'], [type='radio'], [type='color'], [type='file']),
-  textarea,
-  select
-) {
-  padding: 7px 9px;
-  border: 1px solid var(--line);
-  border-radius: 7px;
-  background-color: var(--field-bg);
-  transition:
-    border-color 220ms var(--ease-out),
-    background-color 220ms var(--ease-out);
-}
-:where(
     input:not([type='range'], [type='checkbox'], [type='radio'], [type='color'], [type='file']),
     textarea,
     select
-  ):hover:not(:disabled) {
-  background-color: var(--field-bg-hover);
+) {
+    padding: 7px 9px;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    background-color: var(--field-bg);
+    transition:
+        border-color 220ms var(--ease-out),
+        background-color 220ms var(--ease-out);
+}
+:where(
+        input:not([type='range'], [type='checkbox'], [type='radio'], [type='color'], [type='file']),
+        textarea,
+        select
+    ):hover:not(:disabled) {
+    background-color: var(--field-bg-hover);
 }
 :where(select) {
-  appearance: none;
-  padding-right: 28px;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none'%3E%3Cpolyline points='20.33 8.67 12 17 3.67 8.67' stroke='%23888' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right 9px center;
+    appearance: none;
+    padding-right: 28px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none'%3E%3Cpolyline points='20.33 8.67 12 17 3.67 8.67' stroke='%23888' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 9px center;
 }
 input:not(
-    [type='range'],
-    [type='checkbox'],
-    [type='radio'],
-    [type='color'],
-    [type='file']
-  ):focus-visible,
+        [type='range'],
+        [type='checkbox'],
+        [type='radio'],
+        [type='color'],
+        [type='file']
+    ):focus-visible,
 textarea:focus-visible,
 select:focus-visible {
-  outline: none;
-  border-color: var(--focus-border);
-  background-color: var(--field-bg-focus);
+    outline: none;
+    border-color: var(--focus-border);
+    background-color: var(--field-bg-focus);
 }
 :focus-visible {
-  outline: 3px solid var(--ring);
-  outline-offset: 3px;
+    outline: 3px solid var(--ring);
+    outline-offset: 3px;
 }
 
 .skip-link {
-  position: fixed;
-  top: 8px;
-  left: 8px;
-  z-index: 100;
-  padding: 8px 12px;
-  border-radius: 7px;
-  background: var(--accent);
-  color: var(--accent-ink);
-  font-weight: 700;
-  transform: translateY(-160%);
+    position: fixed;
+    top: 8px;
+    left: 8px;
+    z-index: 100;
+    padding: 8px 12px;
+    border-radius: 7px;
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-weight: 700;
+    transform: translateY(-160%);
 }
 
 .skip-link:focus {
-  transform: translateY(0);
+    transform: translateY(0);
 }
 
 .sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
 }
 ::selection {
-  background: color-mix(in srgb, var(--accent) 22%, transparent);
-  color: var(--ink);
+    background: color-mix(in srgb, var(--accent) 22%, transparent);
+    color: var(--ink);
 }
 
 /* Safari zooms the whole page when a control smaller than 16px takes focus, which leaves
    the sticky chrome misaligned and needs a manual pinch to undo. */
 @media (pointer: coarse) {
-  input,
-  textarea,
-  select,
-  .rich-box {
-    font-size: max(16px, 1em);
-  }
+    input,
+    textarea,
+    select,
+    .rich-box {
+        font-size: max(16px, 1em);
+    }
 }
 /* Copy that names the gesture ("double-click" / "double-tap") swaps on the pointer type. */
 .pointer-coarse {
-  display: none;
+    display: none;
 }
 @media (pointer: coarse) {
-  .pointer-fine {
-    display: none;
-  }
-  .pointer-coarse {
-    display: inline;
-  }
+    .pointer-fine {
+        display: none;
+    }
+    .pointer-coarse {
+        display: inline;
+    }
 }
 
 ::-webkit-scrollbar {
-  width: 11px;
-  height: 11px;
+    width: 11px;
+    height: 11px;
 }
 ::-webkit-scrollbar-track,
 ::-webkit-scrollbar-corner {
-  background: transparent;
+    background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  border: 3px solid transparent;
-  border-radius: 99px;
-  background-color: var(--scroll-thumb);
-  background-clip: padding-box;
+    border: 3px solid transparent;
+    border-radius: 99px;
+    background-color: var(--scroll-thumb);
+    background-clip: padding-box;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background-color: var(--scroll-thumb-hover);
+    background-color: var(--scroll-thumb-hover);
 }
 /* Chrome honours the standard properties over ::-webkit-scrollbar, and they cannot
    draw the inset thumb, so they are left to the engines without the pseudo-element. */
 @supports not selector(::-webkit-scrollbar) {
-  * {
-    scrollbar-width: thin;
-    scrollbar-color: var(--scroll-thumb) transparent;
-  }
+    * {
+        scrollbar-width: thin;
+        scrollbar-color: var(--scroll-thumb) transparent;
+    }
 }

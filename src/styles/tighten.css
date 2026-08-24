@@ -1,114 +1,114 @@
 /* ---------- Tighten offer ---------- */
 .tighten-offer {
-  position: relative;
-  flex-shrink: 0;
+    position: relative;
+    flex-shrink: 0;
 }
 .tighten-offer[hidden] {
-  display: none;
+    display: none;
 }
 .tighten-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 3px 10px 3px 11px;
-  border: 1px solid var(--line);
-  border-radius: 99px;
-  background: var(--panel);
-  color: var(--ink-soft);
-  font-size: 12px;
-  font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 10px 3px 11px;
+    border: 1px solid var(--line);
+    border-radius: 99px;
+    background: var(--panel);
+    color: var(--ink-soft);
+    font-size: 12px;
+    font-weight: 600;
 }
 .tighten-btn:hover {
-  color: var(--ink);
-  background: var(--hover-surface);
+    color: var(--ink);
+    background: var(--hover-surface);
 }
 .tighten-btn[aria-expanded='true'] {
-  color: var(--ink);
-  background: var(--active-surface);
-  border-color: var(--selected-border);
+    color: var(--ink);
+    background: var(--active-surface);
+    border-color: var(--selected-border);
 }
 .tighten-btn svg {
-  width: 12px;
-  height: 12px;
+    width: 12px;
+    height: 12px;
 }
 .tighten-menu {
-  position: absolute;
-  top: calc(100% + 8px);
-  right: 0;
-  z-index: 30;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  width: 260px;
-  padding: 6px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--panel);
-  box-shadow: var(--shadow);
-  transform-origin: top right;
-  transition:
-    opacity 180ms var(--ease-out),
-    transform 180ms var(--ease-out);
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    z-index: 30;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    width: 260px;
+    padding: 6px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--panel);
+    box-shadow: var(--shadow);
+    transform-origin: top right;
+    transition:
+        opacity 180ms var(--ease-out),
+        transform 180ms var(--ease-out);
 }
 .tighten-menu[data-starting-style],
 .tighten-menu[data-ending-style] {
-  opacity: 0;
-  transform: scale(0.95);
-  pointer-events: none;
+    opacity: 0;
+    transform: scale(0.95);
+    pointer-events: none;
 }
 .tighten-option {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 7px 8px;
-  border: none;
-  border-radius: 7px;
-  background: transparent;
-  color: var(--ink);
-  font-size: 12.5px;
-  text-align: left;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 8px;
+    border: none;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--ink);
+    font-size: 12.5px;
+    text-align: left;
 }
 .tighten-option:hover {
-  background: var(--hover-surface);
+    background: var(--hover-surface);
 }
 .tighten-option[data-fits='false'] {
-  color: var(--ink-soft);
+    color: var(--ink-soft);
 }
 .tighten-option-mark {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex: none;
-  width: 14px;
-  height: 14px;
-  color: var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 14px;
+    height: 14px;
+    color: var(--accent);
 }
 .tighten-option-mark svg {
-  width: 12px;
-  height: 12px;
+    width: 12px;
+    height: 12px;
 }
 .tighten-option-label {
-  flex: 1;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 .tighten-option-pages {
-  flex: none;
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--ink-soft);
+    flex: none;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--ink-soft);
 }
 .tighten-option[data-fits='true'] .tighten-option-pages {
-  color: var(--fit-ok-fg);
+    color: var(--fit-ok-fg);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .tighten-menu {
-    transition: opacity 100ms var(--ease-out);
-  }
-  .tighten-menu[data-starting-style],
-  .tighten-menu[data-ending-style] {
-    transform: none;
-  }
+    .tighten-menu {
+        transition: opacity 100ms var(--ease-out);
+    }
+    .tighten-menu[data-starting-style],
+    .tighten-menu[data-ending-style] {
+        transform: none;
+    }
 }

@@ -3,14 +3,14 @@ import { el } from '@/ui/dom/el'
 import { IC, icon, type IconName } from '@/ui/dom/icons'
 import { tip } from '@/ui/dom/tooltip'
 import {
-  SEGMENTS,
-  buildSegment,
-  buildSlider,
-  mountSwatches,
-  mountTemplateGrid,
-  settingLabel,
-  wireSegment,
-  wireSlider,
+    SEGMENTS,
+    buildSegment,
+    buildSlider,
+    mountSwatches,
+    mountTemplateGrid,
+    settingLabel,
+    wireSegment,
+    wireSlider
 } from '@/ui/drawer/render-drawer-state'
 import type { Resume } from '@/core/types'
 import type { SettingsKey, SliderKey } from '@/ui/drawer/render-drawer-state'
@@ -18,209 +18,209 @@ import type { SettingsKey, SliderKey } from '@/ui/drawer/render-drawer-state'
 type ToolKey = 'template' | 'accent' | SettingsKey
 
 type Tool = {
-  key: ToolKey
-  label: string
-  icon: IconName
-  build: () => HTMLElement
-  wire?: (panel: HTMLElement) => void
+    key: ToolKey
+    label: string
+    icon: IconName
+    build: () => HTMLElement
+    wire?: (panel: HTMLElement) => void
 }
 
 const TOOLBAR_ID = 'stageTools'
 
 function segmentTool(key: SettingsKey, glyph: IconName, slider?: SliderKey): Tool {
-  return {
-    key,
-    label: SEGMENTS[key].label,
-    icon: glyph,
-    build: () =>
-      slider ? el('div', {}, [buildSegment(key), buildSlider(slider)]) : buildSegment(key),
-    wire: panel => {
-      const seg = panel.querySelector<HTMLElement>('.seg')
-      if (seg) wireSegment(seg)
-      const row = panel.querySelector<HTMLElement>('.range-row')
-      if (row) wireSlider(row)
-    },
-  }
+    return {
+        key,
+        label: SEGMENTS[key].label,
+        icon: glyph,
+        build: () =>
+            slider ? el('div', {}, [buildSegment(key), buildSlider(slider)]) : buildSegment(key),
+        wire: panel => {
+            const seg = panel.querySelector<HTMLElement>('.seg')
+            if (seg) wireSegment(seg)
+            const row = panel.querySelector<HTMLElement>('.range-row')
+            if (row) wireSlider(row)
+        }
+    }
 }
 
 const TOOLS: Tool[] = [
-  {
-    key: 'template',
-    label: 'Template',
-    icon: 'template',
-    build: () => {
-      const grid = el('div', { class: 'tpl-grid' })
-      mountTemplateGrid(grid)
-      return grid
+    {
+        key: 'template',
+        label: 'Template',
+        icon: 'template',
+        build: () => {
+            const grid = el('div', { class: 'tpl-grid' })
+            mountTemplateGrid(grid)
+            return grid
+        }
     },
-  },
-  {
-    key: 'accent',
-    label: 'Accent color',
-    icon: 'palette',
-    build: () => {
-      const wrap = el('div', { class: 'swatches' })
-      mountSwatches(wrap)
-      return wrap
+    {
+        key: 'accent',
+        label: 'Accent color',
+        icon: 'palette',
+        build: () => {
+            const wrap = el('div', { class: 'swatches' })
+            mountSwatches(wrap)
+            return wrap
+        }
     },
-  },
-  segmentTool('font', 'type'),
-  segmentTool('size', 'textSize'),
-  segmentTool('spacing', 'density', 'spacing'),
-  segmentTool('margin', 'margins', 'margin'),
-  segmentTool('pageSize', 'page'),
+    segmentTool('font', 'type'),
+    segmentTool('size', 'textSize'),
+    segmentTool('spacing', 'density', 'spacing'),
+    segmentTool('margin', 'margins', 'margin'),
+    segmentTool('pageSize', 'page')
 ]
 
 let toolbar: HTMLElement | null = null
 let toolbarPositionObserver: ResizeObserver | null = null
 
 function alignToolbarToSheet(): void {
-  const anchor = document.getElementById(TOOLBAR_ID)
-  const stage = anchor?.closest<HTMLElement>('.stage-inner')
-  const sheetStack = document.querySelector<HTMLElement>('.sheet-stack')
-  if (!anchor || !stage || !sheetStack) return
+    const anchor = document.getElementById(TOOLBAR_ID)
+    const stage = anchor?.closest<HTMLElement>('.stage-inner')
+    const sheetStack = document.querySelector<HTMLElement>('.sheet-stack')
+    if (!anchor || !stage || !sheetStack) return
 
-  const top = sheetStack.getBoundingClientRect().top - stage.getBoundingClientRect().top
-  anchor.style.setProperty('--rail-top', `${top}px`)
+    const top = sheetStack.getBoundingClientRect().top - stage.getBoundingClientRect().top
+    anchor.style.setProperty('--rail-top', `${top}px`)
 }
 
 function observeToolbarPosition(): void {
-  toolbarPositionObserver?.disconnect()
-  const sheetMeta = document.querySelector<HTMLElement>('.sheet-meta')
-  if (!sheetMeta) return
+    toolbarPositionObserver?.disconnect()
+    const sheetMeta = document.querySelector<HTMLElement>('.sheet-meta')
+    if (!sheetMeta) return
 
-  toolbarPositionObserver = new ResizeObserver(() => alignToolbarToSheet())
-  toolbarPositionObserver.observe(sheetMeta)
-  window.addEventListener('resize', alignToolbarToSheet, { passive: true })
-  alignToolbarToSheet()
+    toolbarPositionObserver = new ResizeObserver(() => alignToolbarToSheet())
+    toolbarPositionObserver.observe(sheetMeta)
+    window.addEventListener('resize', alignToolbarToSheet, { passive: true })
+    alignToolbarToSheet()
 }
 
 function items(): HTMLElement[] {
-  return toolbar ? Array.from(toolbar.querySelectorAll<HTMLElement>('.tool')) : []
+    return toolbar ? Array.from(toolbar.querySelectorAll<HTMLElement>('.tool')) : []
 }
 
 function closeTools(except?: HTMLElement): void {
-  items().forEach(item => {
-    if (item === except) return
-    item.classList.remove('open')
-    item.querySelector('button.tool-btn')?.setAttribute('aria-expanded', 'false')
-  })
+    items().forEach(item => {
+        if (item === except) return
+        item.classList.remove('open')
+        item.querySelector('button.tool-btn')?.setAttribute('aria-expanded', 'false')
+    })
 }
 
 /** Closes any open toolbar popover. Returns whether one was open. */
 export function closeToolbar(): boolean {
-  const wasOpen = items().some(item => item.classList.contains('open'))
-  closeTools()
-  return wasOpen
+    const wasOpen = items().some(item => item.classList.contains('open'))
+    closeTools()
+    return wasOpen
 }
 
 function toggleTool(item: HTMLElement): void {
-  const open = item.classList.contains('open')
-  closeTools(item)
-  item.classList.toggle('open', !open)
-  item.querySelector('button.tool-btn')?.setAttribute('aria-expanded', String(!open))
-  if (!open) {
-    const first = item.querySelector<HTMLElement>(
-      '.tool-pop [aria-pressed="true"], .tool-pop button',
-    )
-    first?.focus()
-  }
+    const open = item.classList.contains('open')
+    closeTools(item)
+    item.classList.toggle('open', !open)
+    item.querySelector('button.tool-btn')?.setAttribute('aria-expanded', String(!open))
+    if (!open) {
+        const first = item.querySelector<HTMLElement>(
+            '.tool-pop [aria-pressed="true"], .tool-pop button'
+        )
+        first?.focus()
+    }
 }
 
 function toolLabel(text: string): HTMLElement {
-  return el('span', { class: 'tool-label', 'aria-hidden': 'true' }, [el('span', { text })])
+    return el('span', { class: 'tool-label', 'aria-hidden': 'true' }, [el('span', { text })])
 }
 
 function buildTool(tool: Tool, index: number, total: number): HTMLElement {
-  const panel = el('div', { class: 'tool-pop-body' }, [tool.build()])
-  const pop = el(
-    'div',
-    {
-      class: 'tool-pop',
-      role: 'dialog',
-      'aria-label': tool.label,
-      id: `tool-pop-${tool.key}`,
-    },
-    [el('div', { class: 'tool-pop-title', text: tool.label }), panel],
-  )
-  const button = el(
-    'button',
-    {
-      type: 'button',
-      class: 'tool-btn',
-      'aria-haspopup': 'dialog',
-      'aria-expanded': 'false',
-      'aria-controls': pop.id,
-    },
-    [icon(IC[tool.icon], tool.icon), toolLabel(tool.label)],
-  )
-  button.style.setProperty('--i', String(index))
-  if (tool.key === 'accent')
-    button.appendChild(el('span', { class: 'tool-dot', 'aria-hidden': 'true' }))
+    const panel = el('div', { class: 'tool-pop-body' }, [tool.build()])
+    const pop = el(
+        'div',
+        {
+            class: 'tool-pop',
+            role: 'dialog',
+            'aria-label': tool.label,
+            id: `tool-pop-${tool.key}`
+        },
+        [el('div', { class: 'tool-pop-title', text: tool.label }), panel]
+    )
+    const button = el(
+        'button',
+        {
+            type: 'button',
+            class: 'tool-btn',
+            'aria-haspopup': 'dialog',
+            'aria-expanded': 'false',
+            'aria-controls': pop.id
+        },
+        [icon(IC[tool.icon], tool.icon), toolLabel(tool.label)]
+    )
+    button.style.setProperty('--i', String(index))
+    if (tool.key === 'accent')
+        button.appendChild(el('span', { class: 'tool-dot', 'aria-hidden': 'true' }))
 
-  const item = el('div', { class: `tool${index >= total - 3 ? ' tool-up' : ''}` }, [button, pop])
-  item.dataset.tool = tool.key
-  button.addEventListener('click', () => toggleTool(item))
-  tool.wire?.(panel)
-  return item
+    const item = el('div', { class: `tool${index >= total - 3 ? ' tool-up' : ''}` }, [button, pop])
+    item.dataset.tool = tool.key
+    button.addEventListener('click', () => toggleTool(item))
+    tool.wire?.(panel)
+    return item
 }
 
 /** Refreshes each tool's tooltip and the accent dot from the current settings. */
 export function renderToolbarState(state: Resume): void {
-  if (!toolbar) return
-  items().forEach(item => {
-    const key = item.dataset.tool as ToolKey | undefined
-    if (!key) return
-    const button = item.querySelector<HTMLElement>('button.tool-btn')
-    if (!button) return
-    const label = `${TOOLS.find(t => t.key === key)?.label ?? key}: ${settingLabel(state.settings, key)}`
-    button.setAttribute('aria-label', label)
-    tip(button, label)
-    if (key === 'accent') {
-      const dot = button.querySelector<HTMLElement>('.tool-dot')
-      if (dot) dot.style.background = state.settings.accent
-    }
-  })
+    if (!toolbar) return
+    items().forEach(item => {
+        const key = item.dataset.tool as ToolKey | undefined
+        if (!key) return
+        const button = item.querySelector<HTMLElement>('button.tool-btn')
+        if (!button) return
+        const label = `${TOOLS.find(t => t.key === key)?.label ?? key}: ${settingLabel(state.settings, key)}`
+        button.setAttribute('aria-label', label)
+        tip(button, label)
+        if (key === 'accent') {
+            const dot = button.querySelector<HTMLElement>('.tool-dot')
+            if (dot) dot.style.background = state.settings.accent
+        }
+    })
 }
 
 export function wireToolbar(): void {
-  const anchor = document.getElementById(TOOLBAR_ID)
-  if (!anchor) return
-  toolbar = el('div', { class: 'tools-rail' })
-  anchor.appendChild(toolbar)
-  observeToolbarPosition()
+    const anchor = document.getElementById(TOOLBAR_ID)
+    if (!anchor) return
+    toolbar = el('div', { class: 'tools-rail' })
+    anchor.appendChild(toolbar)
+    observeToolbarPosition()
 
-  TOOLS.forEach((tool, i) => toolbar?.appendChild(buildTool(tool, i, TOOLS.length)))
+    TOOLS.forEach((tool, i) => toolbar?.appendChild(buildTool(tool, i, TOOLS.length)))
 
-  const more = el(
-    'button',
-    {
-      type: 'button',
-      class: 'tool-btn tool-more',
-      'data-tip': 'All appearance settings (Ctrl+K)',
-      'aria-label': 'All appearance settings',
-      onclick: () => {
+    const more = el(
+        'button',
+        {
+            type: 'button',
+            class: 'tool-btn tool-more',
+            'data-tip': 'All appearance settings (Ctrl+K)',
+            'aria-label': 'All appearance settings',
+            onclick: () => {
+                closeTools()
+                document.getElementById('customizeBtn')?.click()
+            }
+        },
+        [icon(IC.sliders, 'sliders'), toolLabel('All settings')]
+    )
+    more.style.setProperty('--i', String(TOOLS.length))
+    toolbar.appendChild(el('div', { class: 'tool tool-spacer' }, [more]))
+
+    document.addEventListener('click', e => {
+        const target = e.target as Node | null
+        if (!target || !toolbar) return
+        if (!toolbar.contains(target)) closeTools()
+    })
+    document.addEventListener('keydown', e => {
+        if (e.key !== 'Escape' || !toolbar) return
+        const openItem = items().find(item => item.classList.contains('open'))
+        if (!openItem) return
         closeTools()
-        document.getElementById('customizeBtn')?.click()
-      },
-    },
-    [icon(IC.sliders, 'sliders'), toolLabel('All settings')],
-  )
-  more.style.setProperty('--i', String(TOOLS.length))
-  toolbar.appendChild(el('div', { class: 'tool tool-spacer' }, [more]))
+        openItem.querySelector<HTMLElement>('button.tool-btn')?.focus()
+    })
 
-  document.addEventListener('click', e => {
-    const target = e.target as Node | null
-    if (!target || !toolbar) return
-    if (!toolbar.contains(target)) closeTools()
-  })
-  document.addEventListener('keydown', e => {
-    if (e.key !== 'Escape' || !toolbar) return
-    const openItem = items().find(item => item.classList.contains('open'))
-    if (!openItem) return
-    closeTools()
-    openItem.querySelector<HTMLElement>('button.tool-btn')?.focus()
-  })
-
-  renderToolbarState(getState())
+    renderToolbarState(getState())
 }

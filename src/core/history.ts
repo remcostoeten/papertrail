@@ -16,24 +16,24 @@ let lastStamp = 0
 let onChange: () => void = noopListener
 
 function noopListener(): void {
-  /* replaced by the app once the UI is wired */
+    /* replaced by the app once the UI is wired */
 }
 
 function snapshot(state: Resume): string {
-  return JSON.stringify(state)
+    return JSON.stringify(state)
 }
 
 export function setHistoryListener(listener: () => void): void {
-  onChange = listener
+    onChange = listener
 }
 
 /** Seeds the baseline so the first edit has something to go back to. */
 export function primeHistory(state: Resume): void {
-  past.length = 0
-  future.length = 0
-  current = snapshot(state)
-  lastStamp = 0
-  onChange()
+    past.length = 0
+    future.length = 0
+    current = snapshot(state)
+    lastStamp = 0
+    onChange()
 }
 
 /**
@@ -41,44 +41,44 @@ export function primeHistory(state: Resume): void {
  * pending snapshot rather than stacking, so undo steps over words, not keystrokes.
  */
 export function recordHistory(state: Resume, now = Date.now()): void {
-  const next = snapshot(state)
-  if (next === current) return
+    const next = snapshot(state)
+    if (next === current) return
 
-  const coalesce = now - lastStamp < COALESCE_MS && past.length > 0
-  if (!coalesce) {
-    past.push(current)
-    if (past.length > LIMIT) past.shift()
-  }
-  current = next
-  lastStamp = now
-  future.length = 0
-  onChange()
+    const coalesce = now - lastStamp < COALESCE_MS && past.length > 0
+    if (!coalesce) {
+        past.push(current)
+        if (past.length > LIMIT) past.shift()
+    }
+    current = next
+    lastStamp = now
+    future.length = 0
+    onChange()
 }
 
 export function canUndo(): boolean {
-  return past.length > 0
+    return past.length > 0
 }
 
 export function canRedo(): boolean {
-  return future.length > 0
+    return future.length > 0
 }
 
 export function undo(): Resume | null {
-  const previous = past.pop()
-  if (previous === undefined) return null
-  future.push(current)
-  current = previous
-  lastStamp = 0
-  onChange()
-  return JSON.parse(previous) as Resume
+    const previous = past.pop()
+    if (previous === undefined) return null
+    future.push(current)
+    current = previous
+    lastStamp = 0
+    onChange()
+    return JSON.parse(previous) as Resume
 }
 
 export function redo(): Resume | null {
-  const next = future.pop()
-  if (next === undefined) return null
-  past.push(current)
-  current = next
-  lastStamp = 0
-  onChange()
-  return JSON.parse(next) as Resume
+    const next = future.pop()
+    if (next === undefined) return null
+    past.push(current)
+    current = next
+    lastStamp = 0
+    onChange()
+    return JSON.parse(next) as Resume
 }

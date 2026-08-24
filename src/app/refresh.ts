@@ -11,23 +11,23 @@ let editorRefresher: Refresher = ignore
  * that need to trigger a re-render from an event handler.
  */
 export function setRefreshers(refreshers: {
-  all: Refresher
-  preview: Refresher
-  editor: Refresher
+    all: Refresher
+    preview: Refresher
+    editor: Refresher
 }): void {
-  allRefresher = refreshers.all
-  previewRefresher = refreshers.preview
-  editorRefresher = refreshers.editor
+    allRefresher = refreshers.all
+    previewRefresher = refreshers.preview
+    editorRefresher = refreshers.editor
 }
 
 export function refreshAll(): void {
-  allRefresher()
+    allRefresher()
 }
 
 export function refreshPreview(): void {
-  previewRefresher()
+    previewRefresher()
 }
 
 export function refreshEditor(): void {
-  editorRefresher()
+    editorRefresher()
 }

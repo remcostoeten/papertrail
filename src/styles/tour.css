@@ -1,399 +1,399 @@
 /* ---------- First-run tour ---------- */
 :root {
-  --tour-dim: rgba(0, 0, 0, 0.5);
+    --tour-dim: rgba(0, 0, 0, 0.5);
 }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) {
-    --tour-dim: rgba(0, 0, 0, 0.7);
-  }
+    :root:not([data-theme='light']) {
+        --tour-dim: rgba(0, 0, 0, 0.7);
+    }
 }
 :root[data-theme='dark'] {
-  --tour-dim: rgba(0, 0, 0, 0.7);
+    --tour-dim: rgba(0, 0, 0, 0.7);
 }
 
 body.touring {
-  overflow: hidden;
+    overflow: hidden;
 }
 
 .tour {
-  position: fixed;
-  inset: 0;
-  z-index: 100;
-  opacity: 0;
-  transition: opacity 0.16s ease;
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    opacity: 0;
+    transition: opacity 0.16s ease;
 }
 .tour.shown {
-  opacity: 1;
+    opacity: 1;
 }
 .tour.leaving {
-  opacity: 0;
+    opacity: 0;
 }
 
 .welcome-tour .tour-veil {
-  background: color-mix(in srgb, var(--ink) 34%, transparent);
-  backdrop-filter: blur(4px);
+    background: color-mix(in srgb, var(--ink) 34%, transparent);
+    backdrop-filter: blur(4px);
 }
 
 .welcome-card {
-  position: fixed;
-  top: 50%;
-  left: 50%;
-  width: min(560px, calc(100vw - 32px));
-  padding: 30px;
-  border: 1px solid color-mix(in srgb, var(--ink) 12%, var(--line));
-  border-radius: 14px;
-  background: var(--panel);
-  box-shadow: 0 24px 80px color-mix(in srgb, var(--ink) 20%, transparent);
-  transform: translate(-50%, -50%);
-  color: var(--ink);
-  transition:
-    opacity 180ms var(--ease-out),
-    transform 220ms var(--ease-out);
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    width: min(560px, calc(100vw - 32px));
+    padding: 30px;
+    border: 1px solid color-mix(in srgb, var(--ink) 12%, var(--line));
+    border-radius: 14px;
+    background: var(--panel);
+    box-shadow: 0 24px 80px color-mix(in srgb, var(--ink) 20%, transparent);
+    transform: translate(-50%, -50%);
+    color: var(--ink);
+    transition:
+        opacity 180ms var(--ease-out),
+        transform 220ms var(--ease-out);
 }
 
 .welcome-tour:not(.shown) .welcome-card {
-  opacity: 0;
-  transform: translate(-50%, calc(-50% + 8px));
+    opacity: 0;
+    transform: translate(-50%, calc(-50% + 8px));
 }
 
 .welcome-mark {
-  display: grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  margin-bottom: 22px;
-  border-radius: 8px;
-  background: var(--accent);
-  color: var(--accent-ink);
-  font-family: 'Fraunces', Georgia, serif;
-  font-size: 18px;
-  font-weight: 700;
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    margin-bottom: 22px;
+    border-radius: 8px;
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-family: 'Fraunces', Georgia, serif;
+    font-size: 18px;
+    font-weight: 700;
 }
 
 .welcome-eyebrow {
-  display: block;
-  margin-bottom: 7px;
-  color: var(--ink-soft);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+    display: block;
+    margin-bottom: 7px;
+    color: var(--ink-soft);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
 }
 
 .welcome-card h1 {
-  max-width: 470px;
-  margin: 0;
-  font-family: 'Fraunces', Georgia, serif;
-  font-size: clamp(26px, 5vw, 38px);
-  font-weight: 500;
-  letter-spacing: -0.035em;
-  line-height: 1.05;
+    max-width: 470px;
+    margin: 0;
+    font-family: 'Fraunces', Georgia, serif;
+    font-size: clamp(26px, 5vw, 38px);
+    font-weight: 500;
+    letter-spacing: -0.035em;
+    line-height: 1.05;
 }
 
 .welcome-body {
-  max-width: 460px;
-  margin: 14px 0 24px;
-  color: var(--ink-soft);
-  font-size: 14px;
-  line-height: 1.55;
+    max-width: 460px;
+    margin: 14px 0 24px;
+    color: var(--ink-soft);
+    font-size: 14px;
+    line-height: 1.55;
 }
 
 .welcome-actions {
-  display: grid;
-  grid-template-columns: 1.25fr 1fr 1fr;
-  gap: 8px;
+    display: grid;
+    grid-template-columns: 1.25fr 1fr 1fr;
+    gap: 8px;
 }
 
 .welcome-action {
-  display: flex;
-  min-height: 86px;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 13px;
-  border: 1px solid var(--line);
-  border-radius: 9px;
-  background: var(--panel);
-  text-align: left;
-  transition:
-    border-color 140ms var(--ease-out),
-    background 140ms var(--ease-out),
-    transform 140ms var(--ease-out);
+    display: flex;
+    min-height: 86px;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 13px;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    background: var(--panel);
+    text-align: left;
+    transition:
+        border-color 140ms var(--ease-out),
+        background 140ms var(--ease-out),
+        transform 140ms var(--ease-out);
 }
 
 .welcome-action:hover {
-  border-color: var(--selected-border);
-  background: var(--hover-surface);
-  transform: translateY(-1px);
+    border-color: var(--selected-border);
+    background: var(--hover-surface);
+    transform: translateY(-1px);
 }
 
 .welcome-action.primary {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: var(--accent-ink);
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--accent-ink);
 }
 
 .welcome-action strong {
-  font-size: 13px;
-  font-weight: 650;
+    font-size: 13px;
+    font-weight: 650;
 }
 
 .welcome-action span {
-  color: var(--ink-soft);
-  font-size: 11px;
-  line-height: 1.35;
+    color: var(--ink-soft);
+    font-size: 11px;
+    line-height: 1.35;
 }
 
 .welcome-action.primary span {
-  color: color-mix(in srgb, var(--accent-ink) 68%, transparent);
+    color: color-mix(in srgb, var(--accent-ink) 68%, transparent);
 }
 
 .welcome-foot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-top: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 18px;
 }
 
 .welcome-dismiss {
-  padding: 4px 0;
-  border: 0;
-  background: transparent;
-  color: var(--ink-soft);
-  font-size: 12px;
+    padding: 4px 0;
+    border: 0;
+    background: transparent;
+    color: var(--ink-soft);
+    font-size: 12px;
 }
 
 .welcome-dismiss:hover {
-  color: var(--ink);
+    color: var(--ink);
 }
 
 .tour-veil {
-  position: absolute;
-  inset: 0;
-  background: transparent;
-  transition: background 0.24s ease;
+    position: absolute;
+    inset: 0;
+    background: transparent;
+    transition: background 0.24s ease;
 }
 .tour.no-spot .tour-veil {
-  background: var(--tour-dim);
+    background: var(--tour-dim);
 }
 
 .tour-spot {
-  position: fixed;
-  top: 50%;
-  left: 50%;
-  width: 0;
-  height: 0;
-  border-radius: 8px;
-  pointer-events: none;
-  box-shadow:
-    0 0 0 9999px var(--tour-dim),
-    inset 0 0 0 1px var(--line);
-  transition:
-    top 0.26s ease,
-    left 0.26s ease,
-    width 0.26s ease,
-    height 0.26s ease,
-    opacity 0.2s ease;
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    border-radius: 8px;
+    pointer-events: none;
+    box-shadow:
+        0 0 0 9999px var(--tour-dim),
+        inset 0 0 0 1px var(--line);
+    transition:
+        top 0.26s ease,
+        left 0.26s ease,
+        width 0.26s ease,
+        height 0.26s ease,
+        opacity 0.2s ease;
 }
 .tour.no-spot .tour-spot {
-  opacity: 0;
+    opacity: 0;
 }
 
 .tour-card {
-  position: fixed;
-  width: min(300px, calc(100vw - 28px));
-  padding: 12px 13px 11px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--panel);
-  color: var(--ink);
-  box-shadow: var(--shadow);
-  transition:
-    top 0.26s ease,
-    left 0.26s ease;
+    position: fixed;
+    width: min(300px, calc(100vw - 28px));
+    padding: 12px 13px 11px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--panel);
+    color: var(--ink);
+    box-shadow: var(--shadow);
+    transition:
+        top 0.26s ease,
+        left 0.26s ease;
 }
 .tour-card.enter {
-  animation: tour-in 0.18s ease both;
+    animation: tour-in 0.18s ease both;
 }
 @keyframes tour-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
 }
 
 .tour-arrow {
-  position: absolute;
-  width: 10px;
-  height: 10px;
-  background: var(--panel);
-  border: 1px solid var(--line);
-  transform: rotate(45deg);
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    transform: rotate(45deg);
 }
 .tour-card[data-place='center'] .tour-arrow {
-  display: none;
+    display: none;
 }
 .tour-card[data-place='bottom'] .tour-arrow {
-  top: -6px;
-  left: var(--arrow);
-  margin-left: -5px;
-  border-right: none;
-  border-bottom: none;
+    top: -6px;
+    left: var(--arrow);
+    margin-left: -5px;
+    border-right: none;
+    border-bottom: none;
 }
 .tour-card[data-place='top'] .tour-arrow {
-  bottom: -6px;
-  left: var(--arrow);
-  margin-left: -5px;
-  border-left: none;
-  border-top: none;
+    bottom: -6px;
+    left: var(--arrow);
+    margin-left: -5px;
+    border-left: none;
+    border-top: none;
 }
 .tour-card[data-place='right'] .tour-arrow {
-  left: -6px;
-  top: var(--arrow);
-  margin-top: -5px;
-  border-right: none;
-  border-top: none;
+    left: -6px;
+    top: var(--arrow);
+    margin-top: -5px;
+    border-right: none;
+    border-top: none;
 }
 .tour-card[data-place='left'] .tour-arrow {
-  right: -6px;
-  top: var(--arrow);
-  margin-top: -5px;
-  border-left: none;
-  border-bottom: none;
+    right: -6px;
+    top: var(--arrow);
+    margin-top: -5px;
+    border-left: none;
+    border-bottom: none;
 }
 
 .tour-count {
-  display: block;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--ink-soft);
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
 }
 .tour-title {
-  margin: 5px 0 0;
-  font-size: 13px;
-  font-weight: 600;
+    margin: 5px 0 0;
+    font-size: 13px;
+    font-weight: 600;
 }
 .tour-body {
-  margin: 5px 0 0;
-  font-size: 12px;
-  line-height: 1.5;
-  color: var(--ink-soft);
+    margin: 5px 0 0;
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--ink-soft);
 }
 .tour-body kbd {
-  font: inherit;
-  font-size: 10.5px;
-  font-weight: 600;
-  padding: 1px 5px;
-  border: 1px solid var(--line);
-  border-radius: 5px;
-  background: var(--panel-2);
-  color: var(--ink-soft);
+    font: inherit;
+    font-size: 10.5px;
+    font-weight: 600;
+    padding: 1px 5px;
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    background: var(--panel-2);
+    color: var(--ink-soft);
 }
 
 .tour-foot {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-top: 13px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 13px;
 }
 .tour-dots {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  margin-right: auto;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-right: auto;
 }
 .tour-dot {
-  width: 5px;
-  height: 5px;
-  padding: 0;
-  border: none;
-  border-radius: 99px;
-  background: var(--line);
-  transition:
-    width 0.2s ease,
-    background 0.2s ease;
+    width: 5px;
+    height: 5px;
+    padding: 0;
+    border: none;
+    border-radius: 99px;
+    background: var(--line);
+    transition:
+        width 0.2s ease,
+        background 0.2s ease;
 }
 .tour-dot:hover {
-  background: var(--ink-soft);
+    background: var(--ink-soft);
 }
 .tour-dot[aria-current='true'] {
-  width: 12px;
-  background: var(--ink-soft);
+    width: 12px;
+    background: var(--ink-soft);
 }
 .tour-actions {
-  display: flex;
-  gap: 4px;
+    display: flex;
+    gap: 4px;
 }
 .tour-actions .btn {
-  white-space: nowrap;
+    white-space: nowrap;
 }
 .tour-back[disabled] {
-  display: none;
+    display: none;
 }
 
 @media (max-width: 640px) {
-  .welcome-card {
-    top: auto;
-    bottom: 12px;
-    padding: 22px;
-    transform: translateX(-50%);
-  }
-  .welcome-tour:not(.shown) .welcome-card {
-    transform: translate(-50%, 8px);
-  }
-  .welcome-mark {
-    margin-bottom: 16px;
-  }
-  .welcome-card h1 {
-    font-size: 29px;
-  }
-  .welcome-actions {
-    grid-template-columns: 1fr;
-  }
-  .welcome-action {
-    min-height: 0;
-    flex-direction: row;
-    align-items: center;
-  }
-  .welcome-action span {
-    margin-left: auto;
-    text-align: right;
-  }
-  .welcome-foot {
-    align-items: flex-start;
-    flex-direction: column;
-  }
-  .tour-card {
-    top: auto !important;
-    left: 12px !important;
-    right: 12px;
-    bottom: 12px;
-    width: auto;
-  }
-  .tour-card .tour-arrow {
-    display: none;
-  }
+    .welcome-card {
+        top: auto;
+        bottom: 12px;
+        padding: 22px;
+        transform: translateX(-50%);
+    }
+    .welcome-tour:not(.shown) .welcome-card {
+        transform: translate(-50%, 8px);
+    }
+    .welcome-mark {
+        margin-bottom: 16px;
+    }
+    .welcome-card h1 {
+        font-size: 29px;
+    }
+    .welcome-actions {
+        grid-template-columns: 1fr;
+    }
+    .welcome-action {
+        min-height: 0;
+        flex-direction: row;
+        align-items: center;
+    }
+    .welcome-action span {
+        margin-left: auto;
+        text-align: right;
+    }
+    .welcome-foot {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+    .tour-card {
+        top: auto !important;
+        left: 12px !important;
+        right: 12px;
+        bottom: 12px;
+        width: auto;
+    }
+    .tour-card .tour-arrow {
+        display: none;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .tour,
-  .tour-spot,
-  .tour-card,
-  .tour-veil,
-  .tour-dot {
-    transition: none;
-  }
-  .tour-card.enter {
-    animation: none;
-  }
-  .welcome-card,
-  .welcome-action {
-    transition: none;
-  }
+    .tour,
+    .tour-spot,
+    .tour-card,
+    .tour-veil,
+    .tour-dot {
+        transition: none;
+    }
+    .tour-card.enter {
+        animation: none;
+    }
+    .welcome-card,
+    .welcome-action {
+        transition: none;
+    }
 }

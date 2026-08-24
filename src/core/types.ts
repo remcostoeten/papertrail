@@ -1,46 +1,46 @@
 export type Uid = string
 
 export type ContactField = {
-  id: Uid
-  label: string
-  value: string
+    id: Uid
+    label: string
+    value: string
 }
 
 export type Personal = {
-  name: string
-  title: string
-  photo?: string
-  contacts: ContactField[]
+    name: string
+    title: string
+    photo?: string
+    contacts: ContactField[]
 }
 
 export type DetailEntry = {
-  id: Uid
-  role: string
-  org: string
-  loc: string
-  start: string
-  end: string
-  desc: string
-  /** Optional URL shown after the subtitle — projects, publications, certificates. */
-  link?: string
-  hidden?: boolean
+    id: Uid
+    role: string
+    org: string
+    loc: string
+    start: string
+    end: string
+    desc: string
+    /** Optional URL shown after the subtitle — projects, publications, certificates. */
+    link?: string
+    hidden?: boolean
 }
 
 export type LanguageEntry = {
-  id: Uid
-  lang: string
-  level: string
+    id: Uid
+    lang: string
+    level: string
 }
 
 export type CellAlign = 'left' | 'right'
 
 /** One column of a matrix section, sized relative to its siblings. */
 export type TableColumn = {
-  id: Uid
-  label: string
-  /** Share of the row width against the other weights. Treated as 1 when unset. */
-  weight?: number
-  align?: CellAlign
+    id: Uid
+    label: string
+    /** Share of the row width against the other weights. Treated as 1 when unset. */
+    weight?: number
+    align?: CellAlign
 }
 
 /**
@@ -48,9 +48,9 @@ export type TableColumn = {
  * beneath it; a `row` fills one cell per column.
  */
 export type MatrixRow = {
-  id: Uid
-  kind?: 'row' | 'subhead'
-  cells: string[]
+    id: Uid
+    kind?: 'row' | 'subhead'
+    cells: string[]
 }
 
 export type Entry = DetailEntry | LanguageEntry
@@ -59,39 +59,39 @@ export type Entry = DetailEntry | LanguageEntry
 export type ColumnKey = 'auto' | 'main' | 'side'
 
 type SectionBase = {
-  id: Uid
-  title: string
-  visible: boolean
-  column?: ColumnKey
-  /** Start the section on a fresh page instead of flowing on after the previous one. */
-  pageBreak?: boolean
-  /**
-   * Never split an entry across two pages, and keep the heading with the first one; a
-   * section without entries is kept whole. Ignored when the block is taller than a page.
-   */
-  keepTogether?: boolean
+    id: Uid
+    title: string
+    visible: boolean
+    column?: ColumnKey
+    /** Start the section on a fresh page instead of flowing on after the previous one. */
+    pageBreak?: boolean
+    /**
+     * Never split an entry across two pages, and keep the heading with the first one; a
+     * section without entries is kept whole. Ignored when the block is taller than a page.
+     */
+    keepTogether?: boolean
 }
 
 export type SummarySection = SectionBase & {
-  type: 'summary'
-  text: string
+    type: 'summary'
+    text: string
 }
 
 export type SkillsSection = SectionBase & {
-  type: 'skills'
-  skills: string
+    type: 'skills'
+    skills: string
 }
 
 export type InterestsSection = SectionBase & {
-  type: 'interests'
-  skills: string
+    type: 'interests'
+    skills: string
 }
 
 export type TagSection = SkillsSection | InterestsSection
 
 export type LanguagesSection = SectionBase & {
-  type: 'languages'
-  entries: LanguageEntry[]
+    type: 'languages'
+    entries: LanguageEntry[]
 }
 
 /**
@@ -100,37 +100,37 @@ export type LanguagesSection = SectionBase & {
  * columns switches it to a headed table of that width.
  */
 export type MatrixSection = SectionBase & {
-  type: 'matrix'
-  columns: TableColumn[]
-  rows: MatrixRow[]
+    type: 'matrix'
+    columns: TableColumn[]
+    rows: MatrixRow[]
 }
 
 export type ExperienceSection = SectionBase & {
-  type: 'experience'
-  entries: DetailEntry[]
+    type: 'experience'
+    entries: DetailEntry[]
 }
 
 export type EducationSection = SectionBase & {
-  type: 'education'
-  entries: DetailEntry[]
+    type: 'education'
+    entries: DetailEntry[]
 }
 
 export type CustomSection = SectionBase & {
-  type: 'custom'
-  entries: DetailEntry[]
+    type: 'custom'
+    entries: DetailEntry[]
 }
 
 export type DetailSection = ExperienceSection | EducationSection | CustomSection
 
 export type Section =
-  | SummarySection
-  | SkillsSection
-  | InterestsSection
-  | LanguagesSection
-  | MatrixSection
-  | ExperienceSection
-  | EducationSection
-  | CustomSection
+    | SummarySection
+    | SkillsSection
+    | InterestsSection
+    | LanguagesSection
+    | MatrixSection
+    | ExperienceSection
+    | EducationSection
+    | CustomSection
 
 export type SectionType = Section['type']
 export type DetailSectionType = DetailSection['type']
@@ -150,122 +150,124 @@ export type MarginValue = MarginKey | number
 export type PhotoPosKey = 'right' | 'left' | 'center'
 
 export type Settings = {
-  accent: string
-  font: FontKey
-  size: SizeKey
-  spacing: SpacingValue
-  template: TemplateKey
-  pageSize: PageSizeKey
-  margin: MarginValue
-  /** Ignored by the sidebar templates, which always centre the photo in the sidebar. */
-  photoPos: PhotoPosKey
-  /** BCP 47 tag written to the PDF, so a screen reader picks the right voice. */
-  lang: string
+    accent: string
+    font: FontKey
+    size: SizeKey
+    spacing: SpacingValue
+    template: TemplateKey
+    pageSize: PageSizeKey
+    margin: MarginValue
+    /** Ignored by the sidebar templates, which always centre the photo in the sidebar. */
+    photoPos: PhotoPosKey
+    /** BCP 47 tag written to the PDF, so a screen reader picks the right voice. */
+    lang: string
 }
 
 export type Resume = {
-  personal: Personal
-  sections: Section[]
-  settings: Settings
+    personal: Personal
+    sections: Section[]
+    settings: Settings
 }
 
 export type Revision = {
-  id: Uid
-  at: number
-  data: Resume
-  label?: string
+    id: Uid
+    at: number
+    data: Resume
+    label?: string
 }
 
 export type Draft = {
-  id: Uid
-  name: string
-  updated: number
-  data: Resume
-  revisions?: Revision[]
-  /**
-   * Set to a `SAMPLES` key while this draft holds a built-in example. Cycling replaces the
-   * data in place instead of littering the library, and Clear removes the draft outright.
-   */
-  sample?: string
+    id: Uid
+    name: string
+    updated: number
+    data: Resume
+    revisions?: Revision[]
+    /**
+     * Set to a `SAMPLES` key while this draft holds a built-in example. Cycling replaces the
+     * data in place instead of littering the library, and Clear removes the draft outright.
+     */
+    sample?: string
 }
 
 /** Records a deletion so it survives a sync instead of being undone by another device. */
 export type Tombstone = {
-  id: Uid
-  at: number
-  draft?: Draft
+    id: Uid
+    at: number
+    draft?: Draft
 }
 
 export type Library = {
-  drafts: Draft[]
-  currentId: Uid
-  deleted?: Tombstone[]
+    drafts: Draft[]
+    currentId: Uid
+    deleted?: Tombstone[]
 }
 
 export type Share = {
-  token: string
-  draftId: Uid
-  name: string
-  note: string
-  created: number
-  updated: number
-  views: number
-  lastViewed: number | null
-  /** Whether the viewer offers to fork the resume. Off until the owner turns it on. */
-  forkable: boolean
-  /** Distinct accounts that have forked this link, not clicks. */
-  forks: number
+    token: string
+    draftId: Uid
+    name: string
+    note: string
+    created: number
+    updated: number
+    views: number
+    lastViewed: number | null
+    /** Whether the viewer offers to fork the resume. Off until the owner turns it on. */
+    forkable: boolean
+    /** Distinct accounts that have forked this link, not clicks. */
+    forks: number
 }
 
 export type ShareEventKind = 'open' | 'download' | 'copy' | 'print' | 'fork'
 
 /** Anonymous by construction: the server records no IP, user agent or identity of any kind. */
 export type ShareEvent = {
-  at: number
-  kind: ShareEventKind
-  country: string
-  referrer: string
+    at: number
+    kind: ShareEventKind
+    country: string
+    referrer: string
 }
 
 export type FontPair = {
-  head: string
-  body: string
+    head: string
+    body: string
 }
 
 export type Template = {
-  key: TemplateKey
-  label: string
-  thumb: string[]
-  hint?: { badge: string; reason: string }
+    key: TemplateKey
+    label: string
+    thumb: string[]
+    hint?: { badge: string; reason: string }
 }
 
 export type EntryLabels = {
-  role: string
-  org: string
-  newTitle: string
+    role: string
+    org: string
+    newTitle: string
 }
 
 /** Narrows a section to the variants that carry an `entries` array. */
 export function hasEntries(section: Section): section is EntrySection {
-  return (
-    section.type === 'languages' ||
-    section.type === 'experience' ||
-    section.type === 'education' ||
-    section.type === 'custom'
-  )
+    return (
+        section.type === 'languages' ||
+        section.type === 'experience' ||
+        section.type === 'education' ||
+        section.type === 'custom'
+    )
 }
 
 /** Narrows a section to the labelled two-column list. */
 export function isMatrixSection(section: Section): section is MatrixSection {
-  return section.type === 'matrix'
+    return section.type === 'matrix'
 }
 
 /** Narrows a section to the variants rendered as comma-separated tag lists. */
 export function isTagSection(section: Section): section is TagSection {
-  return section.type === 'skills' || section.type === 'interests'
+    return section.type === 'skills' || section.type === 'interests'
 }
 
 /** Narrows a section to the variants using the role/org/date entry editor. */
 export function isDetailSection(section: Section): section is DetailSection {
-  return section.type === 'experience' || section.type === 'education' || section.type === 'custom'
+    return (
+        section.type === 'experience' || section.type === 'education' || section.type === 'custom'
+    )
 }

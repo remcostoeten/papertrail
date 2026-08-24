@@ -23,8 +23,8 @@ setRefreshers({ all: renderAll, preview: renderPreviewOnly, editor: renderEditor
 claimCopyRequest()
 
 onAccountChange(() => {
-  if (!isSignedIn()) forgetShares()
-  void loadShares()
+    if (!isSignedIn()) forgetShares()
+    void loadShares()
 })
 
 wireTooltips()
@@ -45,12 +45,12 @@ persist()
 primeHistory(getState())
 
 void accountReady
-  .then(remote => {
-    if (!remote) return
-    mergeLibrary(remote)
-    renderAll()
-    primeHistory(getState())
-  })
-  .then(settleCopyRequest)
+    .then(remote => {
+        if (!remote) return
+        mergeLibrary(remote)
+        renderAll()
+        primeHistory(getState())
+    })
+    .then(settleCopyRequest)
 
 maybeStartTour()

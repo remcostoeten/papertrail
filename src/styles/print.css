@@ -1,63 +1,63 @@
 /* ---------- Print ---------- */
 @media print {
-  body {
-    background: #fff;
-  }
-  .appbar,
-  .editor,
-  .section-nav,
-  .drawer,
-  .library-view,
-  .mobile-tabs,
-  .edit-hint,
-  .sheet-meta,
-  .stage-tools,
-  .tour,
-  .fit-badge,
-  .tighten-offer {
-    display: none !important;
-  }
-  .workspace {
-    display: block;
-    height: auto;
-  }
-  .stage {
-    padding: 0;
-    overflow: visible;
-    display: block;
-  }
-  .stage-inner,
-  .sheet-wrap {
-    display: block;
-    max-width: none;
-  }
-  .sheet {
-    box-shadow: none;
-    aspect-ratio: auto;
-    min-height: 0;
-    width: auto;
-    overflow: visible;
-    padding: 0;
-    font-size: calc(var(--fs, 1) * 11pt);
-  }
-  .r-section,
-  .r-entry {
-    break-inside: avoid;
-  }
-  .r-section.r-break-before {
-    break-before: page;
-    padding-top: 0;
-  }
-  .r-break-marker {
-    display: none;
-  }
-  .r-edit,
-  .r-edit.is-editing {
-    background: none;
-    box-shadow: none;
-    outline: none;
-  }
-  @page {
-    margin: 16mm 17mm;
-  }
+    body {
+        background: #fff;
+    }
+    .appbar,
+    .editor,
+    .section-nav,
+    .drawer,
+    .library-view,
+    .mobile-tabs,
+    .edit-hint,
+    .sheet-meta,
+    .stage-tools,
+    .tour,
+    .fit-badge,
+    .tighten-offer {
+        display: none !important;
+    }
+    .workspace {
+        display: block;
+        height: auto;
+    }
+    .stage {
+        padding: 0;
+        overflow: visible;
+        display: block;
+    }
+    .stage-inner,
+    .sheet-wrap {
+        display: block;
+        max-width: none;
+    }
+    .sheet {
+        box-shadow: none;
+        aspect-ratio: auto;
+        min-height: 0;
+        width: auto;
+        overflow: visible;
+        padding: 0;
+        font-size: calc(var(--fs, 1) * 11pt);
+    }
+    .r-section,
+    .r-entry {
+        break-inside: avoid;
+    }
+    .r-section.r-break-before {
+        break-before: page;
+        padding-top: 0;
+    }
+    .r-break-marker {
+        display: none;
+    }
+    .r-edit,
+    .r-edit.is-editing {
+        background: none;
+        box-shadow: none;
+        outline: none;
+    }
+    @page {
+        margin: 16mm 17mm;
+    }
 }

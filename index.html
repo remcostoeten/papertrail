@@ -1,338 +1,364 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Papertrail — Build your résumé at the speed of thought</title>
-    <meta
-      name="description"
-      content="Free, local-first résumé builder. Import the résumé you already have, edit it on the page itself, and export a real vector PDF with your fonts embedded. No account, no watermark, no export limit."
-    />
-    <meta name="application-name" content="Papertrail" />
-    <meta name="robots" content="index, follow" />
-    <meta name="color-scheme" content="light dark" />
-    <link rel="canonical" href="https://resume-creator.remcostoeten.nl/" />
-    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32" />
-    <link rel="icon" type="image/png" href="/src/assets/brand/favicon.png" sizes="64x64" />
-    <link rel="apple-touch-icon" href="/src/assets/brand/apple-touch-icon.png" sizes="180x180" />
-    <link rel="manifest" href="/site.webmanifest" />
-    <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0f0f0f" media="(prefers-color-scheme: dark)" />
-    <meta property="og:locale" content="en_US" />
-    <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="Papertrail" />
-    <meta property="og:title" content="Papertrail — Build your résumé at the speed of thought" />
-    <meta
-      property="og:description"
-      content="Free, local-first résumé builder with precise typography and real PDF export."
-    />
-    <meta property="og:url" content="https://resume-creator.remcostoeten.nl/" />
-    <meta property="og:image" content="https://resume-creator.remcostoeten.nl/og.png" />
-    <meta property="og:image:secure_url" content="https://resume-creator.remcostoeten.nl/og.png" />
-    <meta property="og:image:type" content="image/png" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta
-      property="og:image:alt"
-      content="Papertrail beside a crisply typeset résumé on a dark background"
-    />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Papertrail — Build your résumé at the speed of thought" />
-    <meta
-      name="twitter:description"
-      content="Free, local-first résumé builder with precise typography and real PDF export."
-    />
-    <meta name="twitter:image" content="https://resume-creator.remcostoeten.nl/og.png" />
-    <meta
-      name="twitter:image:alt"
-      content="Papertrail beside a crisply typeset résumé on a dark background"
-    />
-    <script type="application/ld+json">
-      {
-        "@context": "https://schema.org",
-        "@graph": [
-          {
-            "@type": "WebSite",
-            "@id": "https://resume-creator.remcostoeten.nl/#website",
-            "url": "https://resume-creator.remcostoeten.nl/",
-            "name": "Papertrail",
-            "description": "A free, local-first résumé builder with precise typography and real PDF export.",
-            "inLanguage": "en"
-          },
-          {
-            "@type": "WebPage",
-            "@id": "https://resume-creator.remcostoeten.nl/#webpage",
-            "url": "https://resume-creator.remcostoeten.nl/",
-            "name": "Papertrail — Build your résumé at the speed of thought",
-            "description": "A free, local-first résumé builder with precise typography and real PDF export.",
-            "inLanguage": "en",
-            "isPartOf": {
-              "@id": "https://resume-creator.remcostoeten.nl/#website"
-            },
-            "about": {
-              "@id": "https://resume-creator.remcostoeten.nl/#software"
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Papertrail — Build your résumé at the speed of thought</title>
+        <meta
+            name="description"
+            content="Free, local-first résumé builder. Import the résumé you already have, edit it on the page itself, and export a real vector PDF with your fonts embedded. No account, no watermark, no export limit."
+        />
+        <meta name="application-name" content="Papertrail" />
+        <meta name="robots" content="index, follow" />
+        <meta name="color-scheme" content="light dark" />
+        <link rel="canonical" href="https://resume-creator.remcostoeten.nl/" />
+        <link rel="icon" href="/favicon.ico" sizes="16x16 32x32" />
+        <link rel="icon" type="image/png" href="/src/assets/brand/favicon.png" sizes="64x64" />
+        <link
+            rel="apple-touch-icon"
+            href="/src/assets/brand/apple-touch-icon.png"
+            sizes="180x180"
+        />
+        <link rel="manifest" href="/site.webmanifest" />
+        <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)" />
+        <meta name="theme-color" content="#0f0f0f" media="(prefers-color-scheme: dark)" />
+        <meta property="og:locale" content="en_US" />
+        <meta property="og:type" content="website" />
+        <meta property="og:site_name" content="Papertrail" />
+        <meta
+            property="og:title"
+            content="Papertrail — Build your résumé at the speed of thought"
+        />
+        <meta
+            property="og:description"
+            content="Free, local-first résumé builder with precise typography and real PDF export."
+        />
+        <meta property="og:url" content="https://resume-creator.remcostoeten.nl/" />
+        <meta property="og:image" content="https://resume-creator.remcostoeten.nl/og.png" />
+        <meta
+            property="og:image:secure_url"
+            content="https://resume-creator.remcostoeten.nl/og.png"
+        />
+        <meta property="og:image:type" content="image/png" />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta
+            property="og:image:alt"
+            content="Papertrail beside a crisply typeset résumé on a dark background"
+        />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta
+            name="twitter:title"
+            content="Papertrail — Build your résumé at the speed of thought"
+        />
+        <meta
+            name="twitter:description"
+            content="Free, local-first résumé builder with precise typography and real PDF export."
+        />
+        <meta name="twitter:image" content="https://resume-creator.remcostoeten.nl/og.png" />
+        <meta
+            name="twitter:image:alt"
+            content="Papertrail beside a crisply typeset résumé on a dark background"
+        />
+        <script type="application/ld+json">
+            {
+                "@context": "https://schema.org",
+                "@graph": [
+                    {
+                        "@type": "WebSite",
+                        "@id": "https://resume-creator.remcostoeten.nl/#website",
+                        "url": "https://resume-creator.remcostoeten.nl/",
+                        "name": "Papertrail",
+                        "description": "A free, local-first résumé builder with precise typography and real PDF export.",
+                        "inLanguage": "en"
+                    },
+                    {
+                        "@type": "WebPage",
+                        "@id": "https://resume-creator.remcostoeten.nl/#webpage",
+                        "url": "https://resume-creator.remcostoeten.nl/",
+                        "name": "Papertrail — Build your résumé at the speed of thought",
+                        "description": "A free, local-first résumé builder with precise typography and real PDF export.",
+                        "inLanguage": "en",
+                        "isPartOf": {
+                            "@id": "https://resume-creator.remcostoeten.nl/#website"
+                        },
+                        "about": {
+                            "@id": "https://resume-creator.remcostoeten.nl/#software"
+                        }
+                    },
+                    {
+                        "@type": "SoftwareApplication",
+                        "@id": "https://resume-creator.remcostoeten.nl/#software",
+                        "name": "Papertrail",
+                        "url": "https://resume-creator.remcostoeten.nl/app",
+                        "description": "Import, edit, and export polished résumés locally in your browser.",
+                        "applicationCategory": "BusinessApplication",
+                        "applicationSubCategory": "Résumé builder",
+                        "operatingSystem": "Web",
+                        "isAccessibleForFree": true,
+                        "image": "https://resume-creator.remcostoeten.nl/og.png",
+                        "offers": {
+                            "@type": "Offer",
+                            "price": "0",
+                            "priceCurrency": "EUR"
+                        }
+                    }
+                ]
             }
-          },
-          {
-            "@type": "SoftwareApplication",
-            "@id": "https://resume-creator.remcostoeten.nl/#software",
-            "name": "Papertrail",
-            "url": "https://resume-creator.remcostoeten.nl/app",
-            "description": "Import, edit, and export polished résumés locally in your browser.",
-            "applicationCategory": "BusinessApplication",
-            "applicationSubCategory": "Résumé builder",
-            "operatingSystem": "Web",
-            "isAccessibleForFree": true,
-            "image": "https://resume-creator.remcostoeten.nl/og.png",
-            "offers": {
-              "@type": "Offer",
-              "price": "0",
-              "priceCurrency": "EUR"
-            }
-          }
-        ]
-      }
-    </script>
-    <script type="module" src="/src/landing.ts"></script>
-  </head>
-  <body>
-    <a class="skip" href="#main">Skip to content</a>
+        </script>
+        <script type="module" src="/src/landing.ts"></script>
+    </head>
+    <body>
+        <a class="skip" href="#main">Skip to content</a>
 
-    <div class="page">
-      <header class="site-head">
-        <div class="shell head-row">
-          <a class="brand" href="/" aria-label="Papertrail home">
-            <img src="/src/assets/brand/mark.png" alt="" width="36" height="36" />
-            <span>Papertrail</span>
-          </a>
-          <nav class="head-nav" aria-label="Primary">
-            <a class="pill pill-quiet" href="#templates">Templates</a>
-            <a
-              class="pill pill-quiet pill-icon"
-              href="https://github.com/remcostoeten/papertrail"
-              rel="noopener"
-              aria-label="Papertrail on GitHub"
-            >
-              <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
-                <path
-                  fill="currentColor"
-                  d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.4 7.4 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"
-                />
-              </svg>
-            </a>
-            <a class="pill pill-solid" href="/app">Open app</a>
-          </nav>
+        <div class="page">
+            <header class="site-head">
+                <div class="shell head-row">
+                    <a class="brand" href="/" aria-label="Papertrail home">
+                        <img src="/src/assets/brand/mark.png" alt="" width="36" height="36" />
+                        <span>Papertrail</span>
+                    </a>
+                    <nav class="head-nav" aria-label="Primary">
+                        <a class="pill pill-quiet" href="#templates">Templates</a>
+                        <a
+                            class="pill pill-quiet pill-icon"
+                            href="https://github.com/remcostoeten/papertrail"
+                            rel="noopener"
+                            aria-label="Papertrail on GitHub"
+                        >
+                            <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+                                <path
+                                    fill="currentColor"
+                                    d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.4 7.4 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"
+                                />
+                            </svg>
+                        </a>
+                        <a class="pill pill-solid" href="/app">Open app</a>
+                    </nav>
+                </div>
+            </header>
+
+            <main id="main">
+                <section class="hero shell">
+                    <h1>Build your résumé at the speed of thought</h1>
+                    <p class="lede">
+                        Papertrail is a
+                        <span class="dotted">local-first &amp; privacy-focused</span> résumé builder
+                        that lives in your browser.
+                        <br class="wide-only" />
+                        Six <span class="dotted">real templates</span>, a
+                        <span class="dotted">live page preview</span>, and
+                        <span class="dotted">tagged PDF export</span> with selectable text — no
+                        print dialog needed.
+                    </p>
+                    <div class="cta-row">
+                        <a class="pill pill-solid pill-lg" href="/app">Start writing</a>
+                        <a class="pill pill-quiet pill-lg" href="#editor">See an example</a>
+                    </div>
+
+                    <div class="shot" id="editor">
+                        <span class="shot-glow" aria-hidden="true"></span>
+                        <div class="shot-stage">
+                            <div class="shot-frame">
+                                <picture>
+                                    <source
+                                        media="(prefers-color-scheme: dark)"
+                                        srcset="/docs/media/editor-dark.png"
+                                    />
+                                    <img
+                                        src="/docs/media/editor-light.png"
+                                        alt="The Papertrail editor: a section list, a form pane, and the live résumé sheet beside them"
+                                        width="2560"
+                                        height="1440"
+                                        decoding="async"
+                                        fetchpriority="high"
+                                    />
+                                </picture>
+                            </div>
+                            <div class="shot-veil">
+                                <a
+                                    class="shot-launch"
+                                    href="/app"
+                                    aria-label="Open the Papertrail editor"
+                                >
+                                    <span class="shot-launch-disc">
+                                        <svg
+                                            viewBox="0 0 24 24"
+                                            width="24"
+                                            height="24"
+                                            aria-hidden="true"
+                                        >
+                                            <path
+                                                fill="none"
+                                                stroke="currentColor"
+                                                stroke-width="1.5"
+                                                stroke-linecap="round"
+                                                stroke-linejoin="round"
+                                                d="M7 17 17 7M8 7h9v9"
+                                            />
+                                        </svg>
+                                    </span>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="pillars shell" id="how">
+                    <article>
+                        <h2>Edit the page itself</h2>
+                        <p>
+                            The sheet on the right is not a preview you steer from somewhere else.
+                            Double-click any value and you are typing into the résumé, with the page
+                            counter underneath reporting what the exported PDF will actually be.
+                        </p>
+                    </article>
+                    <article>
+                        <h2>A real PDF, not a print-out</h2>
+                        <p>
+                            Export writes a vector PDF 1.7 file, tagged for screen readers, with
+                            your chosen typefaces embedded as subsetted fonts. No print dialog, no
+                            server round trip, no rasterised page.
+                        </p>
+                    </article>
+                    <article>
+                        <h2>One library, many versions</h2>
+                        <p>
+                            Every application deserves its own cut. Drafts save as you type, carry
+                            their own thumbnail, and filter by application stage — so you pick the
+                            right variant by looking at it.
+                        </p>
+                    </article>
+                </section>
+
+                <section class="feature shell" id="templates">
+                    <div class="feature-copy">
+                        <p class="eyebrow">Templates</p>
+                        <h2>Typography you can actually reason about</h2>
+                        <p>
+                            A template is a set of values — typeface, scale, density, margins — not
+                            a hard-coded layout. Switch between them and the same content
+                            re-typesets instantly, so choosing a look never costs you a rewrite.
+                        </p>
+                    </div>
+                    <div class="shot-frame">
+                        <img
+                            src="/docs/media/templates.png"
+                            alt="The template picker with several résumé styles side by side"
+                            loading="lazy"
+                            decoding="async"
+                        />
+                    </div>
+                </section>
+
+                <section class="feature shell reversed">
+                    <div class="feature-copy">
+                        <p class="eyebrow">Sharing</p>
+                        <h2>Hand out a link, not an attachment</h2>
+                        <p>
+                            Any draft becomes a read-only page a recruiter opens without signing up
+                            for anything. You get the view and download count; they get the résumé,
+                            typeset exactly as you left it.
+                        </p>
+                    </div>
+                    <div class="shot-frame">
+                        <img
+                            src="/docs/media/share.png"
+                            alt="A shared résumé opened as a read-only page with its own download button"
+                            loading="lazy"
+                            decoding="async"
+                        />
+                    </div>
+                </section>
+
+                <section class="feature shell">
+                    <div class="feature-copy">
+                        <p class="eyebrow">Drafts</p>
+                        <h2>Nothing to lose by closing the tab</h2>
+                        <p>
+                            There is no save button. Every keystroke is written as you make it, up
+                            to thirty checkpoints per draft are kept, and deleting is recoverable.
+                            Sign in with Google or GitHub and the same library follows you between
+                            devices.
+                        </p>
+                    </div>
+                    <div class="shot-frame">
+                        <img
+                            src="/docs/media/drafts.png"
+                            alt="The drafts drawer: résumé cards in a grid, filtered by application stage"
+                            loading="lazy"
+                            decoding="async"
+                        />
+                    </div>
+                </section>
+
+                <section class="stack shell" id="craft">
+                    <h2>Under the hood</h2>
+                    <p class="stack-lede">
+                        No framework, no virtual DOM, and zero runtime dependencies in the shipped
+                        bundle.
+                    </p>
+                    <dl class="stack-grid">
+                        <div>
+                            <dt>Interface</dt>
+                            <dd>TypeScript straight against the DOM</dd>
+                        </div>
+                        <div>
+                            <dt>PDF</dt>
+                            <dd>A PDF 1.7 writer built for this project</dd>
+                        </div>
+                        <div>
+                            <dt>Fonts</dt>
+                            <dd>A TrueType parser and subsetter, also ours</dd>
+                        </div>
+                        <div>
+                            <dt>Storage</dt>
+                            <dd>localStorage first, Cloudflare D1 once you sign in</dd>
+                        </div>
+                        <div>
+                            <dt>Backend</dt>
+                            <dd>One Cloudflare Worker, no server framework</dd>
+                        </div>
+                        <div>
+                            <dt>Tests</dt>
+                            <dd>Vitest, down to byte-for-byte golden PDFs</dd>
+                        </div>
+                    </dl>
+                </section>
+
+                <section class="closer shell">
+                    <h2>Your résumé, in about ten minutes.</h2>
+                    <p>
+                        Import what you have, or start from a blank page. Both are free, and both
+                        stay yours.
+                    </p>
+                    <a class="pill pill-solid pill-lg" href="/app">Open Papertrail</a>
+                </section>
+            </main>
+
+            <footer class="site-foot">
+                <div class="shell foot-row">
+                    <p>© 2026 Papertrail</p>
+                    <nav aria-label="Footer">
+                        <a href="/app">Open app</a>
+                        <a href="#how">How it works</a>
+                        <a href="#craft">Under the hood</a>
+                    </nav>
+                    <a
+                        class="foot-icon"
+                        href="https://github.com/remcostoeten"
+                        rel="noopener"
+                        aria-label="Remco Stoeten on GitHub"
+                    >
+                        <svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true">
+                            <path
+                                fill="currentColor"
+                                d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.4 7.4 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"
+                            />
+                        </svg>
+                    </a>
+                </div>
+            </footer>
         </div>
-      </header>
-
-      <main id="main">
-        <section class="hero shell">
-          <h1>Build your résumé at the speed of thought</h1>
-          <p class="lede">
-            Papertrail is a <span class="dotted">local-first &amp; privacy-focused</span> résumé
-            builder that lives in your browser.
-            <br class="wide-only" />
-            Six <span class="dotted">real templates</span>, a
-            <span class="dotted">live page preview</span>, and
-            <span class="dotted">tagged PDF export</span> with selectable text — no print dialog
-            needed.
-          </p>
-          <div class="cta-row">
-            <a class="pill pill-solid pill-lg" href="/app">Start writing</a>
-            <a class="pill pill-quiet pill-lg" href="#editor">See an example</a>
-          </div>
-
-          <div class="shot" id="editor">
-            <span class="shot-glow" aria-hidden="true"></span>
-            <div class="shot-stage">
-              <div class="shot-frame">
-                <picture>
-                  <source
-                    media="(prefers-color-scheme: dark)"
-                    srcset="/docs/media/editor-dark.png"
-                  />
-                  <img
-                    src="/docs/media/editor-light.png"
-                    alt="The Papertrail editor: a section list, a form pane, and the live résumé sheet beside them"
-                    width="2560"
-                    height="1440"
-                    decoding="async"
-                    fetchpriority="high"
-                  />
-                </picture>
-              </div>
-              <div class="shot-veil">
-                <a class="shot-launch" href="/app" aria-label="Open the Papertrail editor">
-                  <span class="shot-launch-disc">
-                    <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
-                      <path
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="1.5"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        d="M7 17 17 7M8 7h9v9"
-                      />
-                    </svg>
-                  </span>
-                </a>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section class="pillars shell" id="how">
-          <article>
-            <h2>Edit the page itself</h2>
-            <p>
-              The sheet on the right is not a preview you steer from somewhere else. Double-click
-              any value and you are typing into the résumé, with the page counter underneath
-              reporting what the exported PDF will actually be.
-            </p>
-          </article>
-          <article>
-            <h2>A real PDF, not a print-out</h2>
-            <p>
-              Export writes a vector PDF 1.7 file, tagged for screen readers, with your chosen
-              typefaces embedded as subsetted fonts. No print dialog, no server round trip, no
-              rasterised page.
-            </p>
-          </article>
-          <article>
-            <h2>One library, many versions</h2>
-            <p>
-              Every application deserves its own cut. Drafts save as you type, carry their own
-              thumbnail, and filter by application stage — so you pick the right variant by looking
-              at it.
-            </p>
-          </article>
-        </section>
-
-        <section class="feature shell" id="templates">
-          <div class="feature-copy">
-            <p class="eyebrow">Templates</p>
-            <h2>Typography you can actually reason about</h2>
-            <p>
-              A template is a set of values — typeface, scale, density, margins — not a hard-coded
-              layout. Switch between them and the same content re-typesets instantly, so choosing a
-              look never costs you a rewrite.
-            </p>
-          </div>
-          <div class="shot-frame">
-            <img
-              src="/docs/media/templates.png"
-              alt="The template picker with several résumé styles side by side"
-              loading="lazy"
-              decoding="async"
-            />
-          </div>
-        </section>
-
-        <section class="feature shell reversed">
-          <div class="feature-copy">
-            <p class="eyebrow">Sharing</p>
-            <h2>Hand out a link, not an attachment</h2>
-            <p>
-              Any draft becomes a read-only page a recruiter opens without signing up for anything.
-              You get the view and download count; they get the résumé, typeset exactly as you left
-              it.
-            </p>
-          </div>
-          <div class="shot-frame">
-            <img
-              src="/docs/media/share.png"
-              alt="A shared résumé opened as a read-only page with its own download button"
-              loading="lazy"
-              decoding="async"
-            />
-          </div>
-        </section>
-
-        <section class="feature shell">
-          <div class="feature-copy">
-            <p class="eyebrow">Drafts</p>
-            <h2>Nothing to lose by closing the tab</h2>
-            <p>
-              There is no save button. Every keystroke is written as you make it, up to thirty
-              checkpoints per draft are kept, and deleting is recoverable. Sign in with Google or
-              GitHub and the same library follows you between devices.
-            </p>
-          </div>
-          <div class="shot-frame">
-            <img
-              src="/docs/media/drafts.png"
-              alt="The drafts drawer: résumé cards in a grid, filtered by application stage"
-              loading="lazy"
-              decoding="async"
-            />
-          </div>
-        </section>
-
-        <section class="stack shell" id="craft">
-          <h2>Under the hood</h2>
-          <p class="stack-lede">
-            No framework, no virtual DOM, and zero runtime dependencies in the shipped bundle.
-          </p>
-          <dl class="stack-grid">
-            <div>
-              <dt>Interface</dt>
-              <dd>TypeScript straight against the DOM</dd>
-            </div>
-            <div>
-              <dt>PDF</dt>
-              <dd>A PDF 1.7 writer built for this project</dd>
-            </div>
-            <div>
-              <dt>Fonts</dt>
-              <dd>A TrueType parser and subsetter, also ours</dd>
-            </div>
-            <div>
-              <dt>Storage</dt>
-              <dd>localStorage first, Cloudflare D1 once you sign in</dd>
-            </div>
-            <div>
-              <dt>Backend</dt>
-              <dd>One Cloudflare Worker, no server framework</dd>
-            </div>
-            <div>
-              <dt>Tests</dt>
-              <dd>Vitest, down to byte-for-byte golden PDFs</dd>
-            </div>
-          </dl>
-        </section>
-
-        <section class="closer shell">
-          <h2>Your résumé, in about ten minutes.</h2>
-          <p>
-            Import what you have, or start from a blank page. Both are free, and both stay yours.
-          </p>
-          <a class="pill pill-solid pill-lg" href="/app">Open Papertrail</a>
-        </section>
-      </main>
-
-      <footer class="site-foot">
-        <div class="shell foot-row">
-          <p>© 2026 Papertrail</p>
-          <nav aria-label="Footer">
-            <a href="/app">Open app</a>
-            <a href="#how">How it works</a>
-            <a href="#craft">Under the hood</a>
-          </nav>
-          <a
-            class="foot-icon"
-            href="https://github.com/remcostoeten"
-            rel="noopener"
-            aria-label="Remco Stoeten on GitHub"
-          >
-            <svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true">
-              <path
-                fill="currentColor"
-                d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.4 7.4 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"
-              />
-            </svg>
-          </a>
-        </div>
-      </footer>
-    </div>
-  </body>
+    </body>
 </html>

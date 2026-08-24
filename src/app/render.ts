@@ -6,20 +6,20 @@ import { renderPreview } from '@/ui/preview/render-preview'
 import { renderToolbarState } from '@/ui/toolbar/render-toolbar'
 
 export function renderAll(): void {
-  const state = getState()
-  renderEditor(state)
-  renderPreview(state)
-  renderDrawerState(state)
-  renderToolbarState(state)
-  renderLibrary()
+    const state = getState()
+    renderEditor(state)
+    renderPreview(state)
+    renderDrawerState(state)
+    renderToolbarState(state)
+    renderLibrary()
 }
 
 export function renderPreviewOnly(): void {
-  const state = getState()
-  renderPreview(state)
-  renderToolbarState(state)
+    const state = getState()
+    renderPreview(state)
+    renderToolbarState(state)
 }
 
 export function renderEditorOnly(): void {
-  renderEditor(getState())
+    renderEditor(getState())
 }
