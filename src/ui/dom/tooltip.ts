@@ -100,16 +100,15 @@ function place(node: HTMLElement, tip: HTMLElement): Side {
         : (SIDES.find(candidate => fits(candidate, rect, width, height)) ?? wanted)
 
     const vertical = side === 'top' || side === 'bottom'
-    const left = vertical
-        ? clamp(rect.left + rect.width / 2 - width / 2, innerWidth - width)
-        : side === 'left'
-          ? rect.left - GAP - width
-          : rect.right + GAP
-    const top = vertical
-        ? side === 'top'
-            ? rect.top - GAP - height
-            : rect.bottom + GAP
-        : clamp(rect.top + rect.height / 2 - height / 2, innerHeight - height)
+    let left: number
+    if (vertical) left = clamp(rect.left + rect.width / 2 - width / 2, innerWidth - width)
+    else if (side === 'left') left = rect.left - GAP - width
+    else left = rect.right + GAP
+
+    let top: number
+    if (side === 'top') top = rect.top - GAP - height
+    else if (side === 'bottom') top = rect.bottom + GAP
+    else top = clamp(rect.top + rect.height / 2 - height / 2, innerHeight - height)
 
     tip.style.left = `${Math.round(left)}px`
     tip.style.top = `${Math.round(top)}px`

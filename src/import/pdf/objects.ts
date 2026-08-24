@@ -61,7 +61,8 @@ const HEX = '0123456789abcdefABCDEF'
 
 function hexValue(byte: number): number {
     const at = HEX.indexOf(String.fromCharCode(byte))
-    return at < 0 ? -1 : at < 16 ? at : at - 6
+    if (at < 0) return -1
+    return at < 16 ? at : at - 6
 }
 
 /**

@@ -447,15 +447,6 @@
                 <div class="appbar-group trust-actions">
                     <button
                         class="btn ghost"
-                        id="feedbackBtn"
-                        type="button"
-                        aria-expanded="false"
-                        aria-controls="feedbackDrawer"
-                    >
-                        Feedback
-                    </button>
-                    <button
-                        class="btn ghost"
                         id="privacyBtn"
                         type="button"
                         aria-expanded="false"
@@ -635,60 +626,7 @@
             <div class="group">
                 <button class="btn" id="shortcutsClose" style="width: 100%">Close</button>
             </div>
-        </aside>
-
-        <aside
-            class="drawer right trust-drawer"
-            id="feedbackDrawer"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="feedbackTitle"
-            aria-hidden="true"
-            inert
-        >
-            <div class="drawer-heading">
-                <div>
-                    <p class="drawer-kicker">Help shape Papertrail</p>
-                    <h2 id="feedbackTitle">Send feedback</h2>
-                </div>
-                <button class="btn ghost" id="feedbackClose" type="button">Close</button>
-            </div>
-            <p class="feedback-intro">
-                Found a rough edge or have an idea? Send it here without leaving your résumé.
-            </p>
-            <form class="feedback-form" id="feedbackForm">
-                <label for="feedbackKind">What is this about?</label>
-                <select id="feedbackKind" name="kind">
-                    <option value="idea">Idea</option>
-                    <option value="problem">Something went wrong</option>
-                    <option value="other">Something else</option>
-                </select>
-                <label for="feedbackMessage">Your feedback</label>
-                <textarea
-                    id="feedbackMessage"
-                    name="message"
-                    rows="7"
-                    minlength="3"
-                    maxlength="2000"
-                    required
-                    placeholder="What happened, or what would make Papertrail better?"
-                ></textarea>
-                <label for="feedbackEmail">Email for a reply <span>(optional)</span></label>
-                <input
-                    id="feedbackEmail"
-                    name="email"
-                    type="email"
-                    maxlength="254"
-                    autocomplete="email"
-                    placeholder="you@example.com"
-                />
-                <input name="website" type="text" tabindex="-1" autocomplete="off" hidden />
-                <p class="feedback-privacy">
-                    Papertrail stores this message privately. Your email is included only if you add
-                    one; your résumé and account are never attached.
-                </p>
-                <button class="btn primary" id="feedbackSubmit" type="submit">Send feedback</button>
-            </form>
+            <div class="group build-info" id="buildInfo"></div>
         </aside>
 
         <aside
@@ -732,42 +670,7 @@
                         off from Drafts at any time.
                     </p>
                 </section>
-                <section>
-                    <h3>Feedback</h3>
-                    <p>
-                        Feedback stores your message, category, time, and an optional reply address.
-                        It is not connected to your résumé or account.
-                    </p>
-                </section>
             </div>
-            <section class="account-delete" id="accountDeleteSection" hidden>
-                <h3>Delete cloud account</h3>
-                <p>
-                    Deletes your synced drafts, checkpoints, sign-in identities, activity, and every
-                    share link. Drafts already stored in this browser remain local.
-                </p>
-                <button class="btn danger-text" id="deleteAccountStart" type="button">
-                    Delete cloud account
-                </button>
-                <div class="delete-confirm" id="deleteAccountConfirm" hidden>
-                    <p id="deleteAccountWarning">
-                        This is permanent. All your share links will stop working immediately.
-                    </p>
-                    <div class="backup-row">
-                        <button
-                            class="btn danger-text"
-                            id="deleteAccountConfirmBtn"
-                            type="button"
-                            aria-describedby="deleteAccountWarning"
-                        >
-                            Permanently delete account
-                        </button>
-                        <button class="btn ghost" id="deleteAccountCancel" type="button">
-                            Cancel
-                        </button>
-                    </div>
-                </div>
-            </section>
         </aside>
 
         <section

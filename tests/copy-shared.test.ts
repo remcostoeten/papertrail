@@ -18,15 +18,13 @@ async function boot() {
     })
 }
 
-/** Only the fork route answers: the public read is not what a completed fork goes through. */
-function stubSharedFetch(name: string, status = 200): void {
+function stubSharedFetch(name: string): void {
     vi.stubGlobal(
         'fetch',
         vi.fn((input: string | URL | Request) => {
             const url = input instanceof Request ? input.url : input.toString()
-            if (!url.includes('/api/shared/tok123/fork'))
+            if (!url.includes('/api/shared/tok123'))
                 return Promise.resolve(new Response(null, { status: 404 }))
-            if (status !== 200) return Promise.resolve(new Response(null, { status }))
             const data = blankResume()
             data.personal.name = 'Shared Person'
             return Promise.resolve(Response.json({ name, updated: 1, data }))
@@ -69,22 +67,7 @@ describe('copying a shared resume', () => {
         expect(app.draft().name).toBe('Jane — Acme')
         expect(app.getState().personal.name).toBe('Shared Person')
         expect(localStorage.getItem(PENDING_COPY_KEY)).toBeNull()
-        expect(document.getElementById('saveState')?.textContent).toContain('Forked')
-    })
-
-    it('adds nothing when the owner has turned forking off since the click', async () => {
-        signedIn = true
-        stubSharedFetch('Jane — Acme', 403)
-        window.history.replaceState(null, '', `/?${COPY_PARAM}=tok123`)
-        const { app, copy } = await boot()
-        const before = app.library.drafts.length
-        copy.claimCopyRequest()
-        await copy.settleCopyRequest()
-
-        expect(app.library.drafts.length).toBe(before)
-        expect(document.getElementById('saveState')?.textContent).toContain(
-            'no longer open to forking'
-        )
+        expect(document.getElementById('saveState')?.textContent).toContain('Copied')
     })
 
     it('keeps the request and asks for a sign-in when signed out', async () => {

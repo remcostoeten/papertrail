@@ -146,15 +146,11 @@ function build(high: (code: number) => string, standard: boolean): string[] {
     return table
 }
 
-export const WIN_ANSI = build(
-    code =>
-        code < 160
-            ? glyphText(WIN_HIGH[code] ?? '')
-            : code === 160
-              ? ' '
-              : String.fromCharCode(code),
-    false
-)
+export const WIN_ANSI = build(code => {
+    if (code < 160) return glyphText(WIN_HIGH[code] ?? '')
+    if (code === 160) return ' '
+    return String.fromCharCode(code)
+}, false)
 
 export const MAC_ROMAN = build(code => MAC_HIGH[code - 128] ?? '', false)
 

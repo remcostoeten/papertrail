@@ -9,9 +9,7 @@ function tags(name: string, data: unknown): Map<string, string> {
             name,
             data: JSON.stringify(data),
             updated_at: 0,
-            expires_at: null,
-            forkable: 0,
-            user_id: 'owner'
+            expires_at: null
         },
         pageUrl
     )
@@ -51,14 +49,7 @@ describe('share link preview metadata', () => {
         expect(tags('', { personal: { name: 42 } }).get('og:title')).toBe('Resume · Papertrail')
 
         const broken = shareMetaTags(
-            {
-                name: 'x',
-                data: '{oops',
-                updated_at: 0,
-                expires_at: null,
-                forkable: 0,
-                user_id: 'owner'
-            },
+            { name: 'x', data: '{oops', updated_at: 0, expires_at: null },
             pageUrl
         )
         expect(broken.join('')).toContain('A resume shared from Papertrail.')

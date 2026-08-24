@@ -11,7 +11,7 @@ function mountShareDocument(): void {
     document.body.innerHTML = /<body class="share">([\s\S]*)<\/body>/.exec(html)?.[1] ?? ''
 }
 
-async function bootShare(forkable = false): Promise<{ beacon: ReturnType<typeof vi.fn> }> {
+async function bootShare(): Promise<{ beacon: ReturnType<typeof vi.fn> }> {
     vi.resetModules()
     mountShareDocument()
     window.history.replaceState(null, '', `/s/${TOKEN}`)
@@ -26,7 +26,7 @@ async function bootShare(forkable = false): Promise<{ beacon: ReturnType<typeof 
         { id: 'c4', label: 'Location', value: 'Lemmer, NL' }
     ]
 
-    const shared = { name: 'Bol.com application', updated: 1700000000000, forkable, data: state }
+    const shared = { name: 'Bol.com application', updated: 1700000000000, data: state }
     vi.stubGlobal(
         'fetch',
         vi.fn(() => Promise.resolve({ ok: true, json: () => Promise.resolve(shared) }))
@@ -98,20 +98,9 @@ describe('the share viewer', () => {
         expect(document.querySelector<HTMLElement>('.share-tool-group')?.hidden).toBe(true)
     })
 
-    it('offers no fork until the owner has turned it on', async () => {
-        await bootShare()
-        expect(document.getElementById('copyBtn')?.hidden).toBe(true)
-    })
-
-    it('tells the owner when a reader starts a fork, once per browser', async () => {
-        const { beacon } = await bootShare(true)
-        const button = document.getElementById('copyBtn')
-        expect(button?.hidden).toBe(false)
-
-        button?.click()
+    it('tells the owner when a reader takes a copy', async () => {
+        const { beacon } = await bootShare()
+        document.getElementById('copyBtn')?.click()
         expect(beacon).toHaveBeenCalledWith(`/api/shared/${TOKEN}/event`, expect.anything())
-
-        button?.click()
-        expect(beacon).toHaveBeenCalledTimes(1)
     })
 })

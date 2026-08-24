@@ -1,6 +1,7 @@
 import '@/styles/index.css'
 
 import { getState, library, mergeLibrary, persist } from '@/app/store'
+import { wireBuildInfo } from '@/app/build-info'
 import { wireChrome } from '@/app/chrome'
 import { wireMetrics } from '@/app/metrics'
 import { wireDrawerControls } from '@/ui/drawer/render-drawer-state'
@@ -16,8 +17,6 @@ import { forgetShares, loadShares } from '@/ui/library/share-panel'
 import { maybeStartTour } from '@/ui/tour/tour'
 import { wireTooltips } from '@/ui/dom/tooltip'
 import { claimCopyRequest, settleCopyRequest } from '@/app/copy-shared'
-import { wireTrustControls } from '@/ui/trust'
-import { wireFeedbackControls } from '@/ui/feedback'
 
 setRefreshers({ all: renderAll, preview: renderPreviewOnly, editor: renderEditorOnly })
 claimCopyRequest()
@@ -35,8 +34,7 @@ wireToolbar()
 wireLibrary()
 wireSectionNav()
 wireInlineEdit()
-wireFeedbackControls()
-wireTrustControls()
+wireBuildInfo()
 
 const accountReady = initializeAccount(library)
 

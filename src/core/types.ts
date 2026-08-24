@@ -211,13 +211,9 @@ export type Share = {
     updated: number
     views: number
     lastViewed: number | null
-    /** Whether the viewer offers to fork the resume. Off until the owner turns it on. */
-    forkable: boolean
-    /** Distinct accounts that have forked this link, not clicks. */
-    forks: number
 }
 
-export type ShareEventKind = 'open' | 'download' | 'copy' | 'print' | 'fork'
+export type ShareEventKind = 'open' | 'download' | 'copy' | 'print'
 
 /** Anonymous by construction: the server records no IP, user agent or identity of any kind. */
 export type ShareEvent = {

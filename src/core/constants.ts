@@ -14,8 +14,6 @@ export const OLD_KEY = 'papertrail-resume-v1'
 export const ACCOUNT_KEY = 'papertrail-account-v1'
 export const TOUR_KEY = 'papertrail-tour-v2'
 export const PENDING_COPY_KEY = 'papertrail-pending-copy-v1'
-/** Share events this browser has already reported, so a second click is not a second reader. */
-export const REPORTED_ONCE_KEY = 'papertrail-share-reported-v1'
 /** Query parameter the share viewer sends a reader to the editor with, carrying the share token. */
 export const COPY_PARAM = 'copy'
 

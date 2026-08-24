@@ -247,12 +247,9 @@ export function buildPdfDoc(state: Resume, photo: PdfPhoto | null, fonts: FontSe
     if (withPhoto && photo) {
         const figure = openElem(doc, 'Figure', { alt: `Photograph of ${displayName}` })
         beginContent(doc, figure, 0)
-        const photoX =
-            photoPos === 'left'
-                ? geo.ml
-                : photoPos === 'center'
-                  ? geo.ml + (geo.contentW - photoBox) / 2
-                  : geo.ml + geo.contentW - photoBox
+        let photoX = geo.ml + geo.contentW - photoBox
+        if (photoPos === 'left') photoX = geo.ml
+        else if (photoPos === 'center') photoX = geo.ml + (geo.contentW - photoBox) / 2
         const top = photoPos === 'center' ? photoTop : headerTop
         drawImageCover(doc.page(0), photo, photoX, top - photoBox, photoBox, photoBox, false)
         endContent(doc)

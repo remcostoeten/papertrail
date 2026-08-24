@@ -176,11 +176,9 @@ function contactsFrom(blocks: DocBlock[]): ContactField[] {
     const urls = text.match(new RegExp(URL, 'gi')) ?? []
     urls.slice(0, 3).forEach(raw => {
         const value = raw.replace(/[.,)]+$/, '')
-        const label = /linkedin/i.test(value)
-            ? 'LinkedIn'
-            : /github/i.test(value)
-              ? 'GitHub'
-              : 'Website'
+        let label = 'Website'
+        if (/linkedin/i.test(value)) label = 'LinkedIn'
+        else if (/github/i.test(value)) label = 'GitHub'
         if (found.some(c => c.label === label)) return
         found.push({ id: uid(), label, value })
     })

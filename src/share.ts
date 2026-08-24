@@ -7,7 +7,7 @@ import { renderPreview } from '@/ui/preview/render-preview'
 import { fileNameFor } from '@/pdf/photo'
 import { downloadPdf, renderPdf } from '@/pdf/render-pdf'
 import { inlineText } from '@/shared/sanitize'
-import { trackShareEvent, trackShareEventOnce } from '@/storage/share-events'
+import { trackShareEvent } from '@/storage/share-events'
 import { contactBar } from '@/ui/share/contacts'
 import { wireShareToolbar } from '@/ui/share/toolbar'
 import type { Resume } from '@/core/types'
@@ -15,7 +15,6 @@ import type { Resume } from '@/core/types'
 type SharedResume = {
     name: string
     updated: number
-    forkable?: boolean
     data: Resume
 }
 
@@ -72,17 +71,12 @@ function downloader(shared: SharedResume, state: Resume, token: string): () => v
     }
 }
 
-/**
- * Sends the reader to the editor, which asks for a sign-in and then adds the resume to their
- * library. Only offered when the owner turned forking on for this link — the button staying
- * hidden is the default, not a failure state, so nothing is said about it either way.
- */
-function wireFork(token: string, forkable: boolean): void {
-    if (!forkable) return
+/** Sends the reader to the editor, which asks for a sign-in and then adds the resume to their library. */
+function wireCopy(token: string): void {
     const button = byId<HTMLButtonElement>('copyBtn')
     button.hidden = false
     button.addEventListener('click', () => {
-        trackShareEventOnce(token, 'copy')
+        trackShareEvent(token, 'copy')
         window.location.assign(`/app?${COPY_PARAM}=${encodeURIComponent(token)}`)
     })
 }
@@ -134,7 +128,7 @@ async function show(): Promise<void> {
     byId('shareSheetWrap').hidden = false
 
     draw(state)
-    wireFork(token, shared.forkable === true)
+    wireCopy(token)
     wireReflow(state)
 
     const download = downloader(shared, state, token)

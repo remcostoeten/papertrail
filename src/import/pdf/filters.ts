@@ -210,8 +210,9 @@ function unpredict(
                 const dLeft = Math.abs(guess - left)
                 const dUp = Math.abs(guess - up)
                 const dUpLeft = Math.abs(guess - upLeft)
-                value =
-                    raw + (dLeft <= dUp && dLeft <= dUpLeft ? left : dUp <= dUpLeft ? up : upLeft)
+                if (dLeft <= dUp && dLeft <= dUpLeft) value = raw + left
+                else if (dUp <= dUpLeft) value = raw + up
+                else value = raw + upLeft
             }
             current[i] = value & 0xff
         }

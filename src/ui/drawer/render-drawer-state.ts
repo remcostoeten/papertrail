@@ -279,13 +279,11 @@ function renderSegment(seg: HTMLElement, settings: Settings): void {
     const values = segmentValues(seg)
     Array.from(seg.children).forEach((child, i) => {
         const value = values[i]
-        const active =
-            key === 'margin'
-                ? marginMm(value as MarginValue) === marginMm(settings.margin)
-                : key === 'spacing'
-                  ? Math.abs(spacingScale(value as SpacingKey) - spacingScale(settings.spacing)) <
-                    0.005
-                  : value === settings[key]
+        let active = value === settings[key]
+        if (key === 'margin') active = marginMm(value as MarginValue) === marginMm(settings.margin)
+        else if (key === 'spacing')
+            active =
+                Math.abs(spacingScale(value as SpacingKey) - spacingScale(settings.spacing)) < 0.005
         child.setAttribute('aria-pressed', String(active))
     })
 }

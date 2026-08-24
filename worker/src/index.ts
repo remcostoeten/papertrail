@@ -700,44 +700,6 @@ async function shareActivity(token: string, userId: string, env: Env): Promise<R
     })
 }
 
-/**
- * Hands the snapshot to a signed-in reader and counts it once. The count is deduplicated on
- * `(token, user_id)` rather than on anything the browser carries: the copy is retried after the
- * sign-in round trip and can be re-run from a second device, and neither is a second fork.
- * The owner opening their own link is served the same payload but never counted.
- */
-async function forkShare(
-    request: Request,
-    token: string,
-    session: Session,
-    env: Env,
-    ctx: ExecutionContext
-): Promise<Response> {
-    const share = await publicShare(token, env)
-    if (!share) return json({ error: 'Not found' }, { status: 404 })
-    if (share.forkable !== 1)
-        return json({ error: 'Forking is off for this link' }, { status: 403 })
-
-    if (share.user_id !== session.id) {
-        const claimed = await env.DB.prepare(
-            'INSERT INTO share_forks (token, user_id, at) VALUES (?, ?, ?) ON CONFLICT DO NOTHING'
-        )
-            .bind(token, session.id, Date.now())
-            .run()
-        if (claimed.meta.changes) {
-            await env.DB.prepare('UPDATE shares SET forks = forks + 1 WHERE token = ?')
-                .bind(token)
-                .run()
-            recordEvent(token, 'fork', request, env, ctx)
-        }
-    }
-
-    return json(
-        { name: share.name, updated: share.updated_at, data: JSON.parse(share.data) as unknown },
-        { headers: { 'cache-control': 'private, no-store' } }
-    )
-}
-
 function isOAuthProvider(value: string): value is OAuthProvider {
     return (oauthProviders as string[]).includes(value)
 }
@@ -1154,14 +1116,9 @@ async function handleApi(request: Request, env: Env, ctx: ExecutionContext): Pro
         })
     }
 
-    if (url.pathname === '/api/feedback' && request.method === 'POST') {
-        if (!isSameOrigin(request, env)) return new Response(null, { status: 403 })
-        return createFeedback(request, env)
-    }
-
     // Public on purpose: an unguessable token is the whole credential. Everything below the
     // session check needs a signed-in user, so a shared link has to be answered here.
-    const publicRoute = /^\/api\/shared\/([^/]+?)(\/event|\/fork)?$/.exec(url.pathname)
+    const publicRoute = /^\/api\/shared\/([^/]+?)(\/event)?$/.exec(url.pathname)
     const publicToken = publicRoute?.[1]
 
     // What a reader did with the page, reported by the page itself. Same-origin only, so this
@@ -1190,7 +1147,6 @@ async function handleApi(request: Request, env: Env, ctx: ExecutionContext): Pro
             {
                 name: share.name,
                 updated: share.updated_at,
-                forkable: share.forkable === 1,
                 data: JSON.parse(share.data) as unknown
             },
             {
@@ -1204,13 +1160,6 @@ async function handleApi(request: Request, env: Env, ctx: ExecutionContext): Pro
 
     const session = await sessionFor(request, env)
     if (!session) return json({ error: 'Unauthorized' }, { status: 401 })
-
-    // Sits under the session check on purpose: the counter is deduplicated by account, so an
-    // anonymous fork is not something this route can count and therefore not something it allows.
-    if (publicToken && publicRoute?.[2] === '/fork' && request.method === 'POST') {
-        if (!isSameOrigin(request, env)) return new Response(null, { status: 403 })
-        return forkShare(request, publicToken, session, env, ctx)
-    }
 
     if (url.pathname === '/api/auth/me' && request.method === 'GET')
         return json({ account: account(session) })
@@ -1251,7 +1200,7 @@ async function handleApi(request: Request, env: Env, ctx: ExecutionContext): Pro
         if (owned?.[2] === '/refresh' && request.method === 'POST')
             return refreshShare(token, session.id, env)
         if (!owned?.[2] && request.method === 'PATCH')
-            return updateShare(request, token, session.id, env)
+            return relabelShare(request, token, session.id, env)
         if (!owned?.[2] && request.method === 'DELETE') return revokeShare(token, session.id, env)
     }
 

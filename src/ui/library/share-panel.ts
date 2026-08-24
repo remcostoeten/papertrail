@@ -9,7 +9,6 @@ import {
     refreshShare,
     relabelShare,
     revokeShare,
-    setShareForkable,
     shareUrl
 } from '@/storage/share-api'
 import {
@@ -103,49 +102,13 @@ function noteField(share: Share, draftId: Uid): HTMLElement {
             const note = (e.target as HTMLInputElement).value.trim()
             if (note === share.note) return
             void run(draftId, async () => {
-                const saved = await relabelShare(share.token, note)
-                if (saved) {
-                    replaceShare(saved)
+                if (await relabelShare(share.token, note)) {
+                    replaceShare({ ...share, note })
                     showNotice('Share label saved.')
                 } else failed('That label could not be saved. Check your connection and try again.')
             })
         }
     })
-}
-
-/**
- * Opt-in, and off for every link that already exists: a resume sent to one recruiter should not
- * become a template the whole thread can take without the owner deciding so.
- */
-function forkToggle(share: Share, draftId: Uid): HTMLElement {
-    const input = el('input', {
-        type: 'checkbox',
-        checked: share.forkable,
-        onchange: (e: Event) => {
-            const forkable = (e.target as HTMLInputElement).checked
-            void run(draftId, async () => {
-                const saved = await setShareForkable(share.token, forkable)
-                if (saved) {
-                    replaceShare(saved)
-                    showNotice(
-                        forkable ? 'Readers can now fork this résumé.' : 'Forking turned off.'
-                    )
-                } else
-                    failed('That setting could not be saved. Check your connection and try again.')
-            })
-        }
-    })
-
-    return el('label', { class: 'share-toggle' }, [
-        input,
-        el('span', { text: 'Let readers fork this into their own Papertrail' })
-    ])
-}
-
-function forksLine(share: Share): string {
-    if (!share.forkable) return 'Forking is off'
-    if (share.forks === 0) return 'Forking is on · not forked yet'
-    return `Forking is on · forked by ${share.forks === 1 ? '1 person' : `${share.forks} people`}`
 }
 
 function linkRow(share: Share): HTMLElement {
@@ -250,12 +213,7 @@ export function sharePanel(draftId: Uid, draftUpdated: number): HTMLElement | nu
                 }
                 revokingToken = null
                 void run(draftId, async () => {
-                    if (!(await revokeShare(share.token))) {
-                        failed(
-                            'That link could not be turned off. Check your connection and try again.'
-                        )
-                        return
-                    }
+                    await revokeShare(share.token)
                     forgetActivity(share.token)
                     shares = shares.filter(entry => entry.token !== share.token)
                     showNotice('Share link turned off.')
@@ -265,14 +223,12 @@ export function sharePanel(draftId: Uid, draftUpdated: number): HTMLElement | nu
     ])
 
     panel.appendChild(actions)
-    panel.appendChild(forkToggle(share, draftId))
     panel.appendChild(
         el('span', {
             class: 'share-meta',
             text: `${viewsLine(share)}${stale(share, draftUpdated) ? ' · draft has newer edits' : ''}`
         })
     )
-    panel.appendChild(el('span', { class: 'share-meta', text: forksLine(share) }))
     const activity = activityPanel(share.token, redraw)
     if (activity) panel.appendChild(activity)
     return panel

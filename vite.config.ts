@@ -1,7 +1,32 @@
+import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath, URL } from 'node:url'
 import { defineConfig, type Plugin } from 'vite'
 import { viteSingleFile } from 'vite-plugin-singlefile'
+
+/** Reads the working tree at build time; a tarball with no `.git` still has to build. */
+function git(args: string[]): string {
+    try {
+        return execFileSync('git', args, {
+            encoding: 'utf8',
+            stdio: ['ignore', 'pipe', 'ignore']
+        }).trim()
+    } catch {
+        return ''
+    }
+}
+
+function buildInfo(): Record<string, string> {
+    const pkg = JSON.parse(
+        readFileSync(fileURLToPath(new URL('./package.json', import.meta.url)), 'utf8')
+    ) as { version: string }
+    return {
+        __APP_VERSION__: JSON.stringify(pkg.version),
+        __APP_COMMIT__: JSON.stringify(git(['rev-parse', '--short', 'HEAD'])),
+        __APP_COMMIT_DATE__: JSON.stringify(git(['log', '-1', '--format=%cs'])),
+        __APP_COMMIT_SUBJECT__: JSON.stringify(git(['log', '-1', '--format=%s']))
+    }
+}
 
 /**
  * In production the Worker's assets binding serves `app.html` at /app and the Worker itself
@@ -93,6 +118,7 @@ export default defineConfig(({ mode }) => ({
             '/api': 'http://localhost:8787'
         }
     },
+    define: buildInfo(),
     resolve: {
         alias: {
             '@': fileURLToPath(new URL('./src', import.meta.url))

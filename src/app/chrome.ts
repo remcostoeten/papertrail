@@ -34,7 +34,8 @@ const menus: [trigger: string, menu: string][] = [
 
 const drawers: [drawer: string, trigger: string][] = [
     ['drawer', 'customizeBtn'],
-    ['libraryDrawer', 'libraryBtn']
+    ['libraryDrawer', 'libraryBtn'],
+    ['privacyDrawer', 'privacyBtn']
 ]
 
 let drawerReturnFocus: HTMLElement | null = null
@@ -304,6 +305,7 @@ function wireShortcuts(): void {
 export function wireChrome(): void {
     wireDrawer('drawer', 'customizeBtn')
     wireDrawer('libraryDrawer', 'libraryBtn')
+    wireDrawer('privacyDrawer', 'privacyBtn')
 
     byId('draftSwitcherBtn').addEventListener('click', () => byId('libraryBtn').click())
     byId('printBtn').addEventListener('click', () => window.print())
@@ -316,6 +318,7 @@ export function wireChrome(): void {
     byId('redoBtn').addEventListener('click', () => applyHistory(redo()))
     byId('shortcutsClose').addEventListener('click', () => closeDrawers(true))
     byId('drawerClose').addEventListener('click', () => closeDrawers(true))
+    byId('privacyClose').addEventListener('click', () => closeDrawers(true))
     byId('tourBtn').addEventListener('click', () => {
         closeDrawers()
         startTour()

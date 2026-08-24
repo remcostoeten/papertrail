@@ -56,38 +56,6 @@
 .trust-drawer {
     width: min(430px, 92vw);
 }
-.feedback-intro {
-    margin: 18px 0 0;
-    color: var(--ink-soft);
-    font-size: 13px;
-}
-.feedback-form {
-    display: grid;
-    gap: 8px;
-    margin-top: 20px;
-}
-.feedback-form label {
-    margin-top: 8px;
-    color: var(--ink);
-    font-size: 12px;
-    font-weight: 700;
-}
-.feedback-form label span {
-    color: var(--ink-soft);
-    font-weight: 500;
-}
-.feedback-form textarea {
-    min-height: 150px;
-    resize: vertical;
-}
-.feedback-privacy {
-    margin: 8px 0 4px;
-    color: var(--ink-soft);
-    font-size: 11px;
-}
-.feedback-form .btn {
-    justify-content: center;
-}
 .trust-list {
     display: grid;
     gap: 16px;
@@ -97,33 +65,14 @@
     padding-bottom: 16px;
     border-bottom: 1px solid var(--line);
 }
-.trust-list h3,
-.account-delete h3 {
+.trust-list h3 {
     margin: 0 0 5px;
     font-size: 13px;
 }
-.trust-list p,
-.account-delete p {
+.trust-list p {
     margin: 0;
     color: var(--ink-soft);
     font-size: 13px;
-}
-.account-delete {
-    margin-top: 20px;
-    padding: 14px;
-    border: 1px solid color-mix(in srgb, var(--danger) 35%, var(--line));
-    border-radius: 9px;
-}
-.account-delete > .btn {
-    margin-top: 12px;
-}
-.delete-confirm {
-    margin-top: 12px;
-    padding-top: 12px;
-    border-top: 1px solid var(--line);
-}
-.delete-confirm .backup-row {
-    flex-wrap: wrap;
 }
 .drawer .group {
     margin-top: 18px;
@@ -462,4 +411,36 @@ kbd {
     font-weight: 600;
     text-align: center;
     line-height: 1.4;
+}
+
+.build-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+    font-size: 11px;
+    line-height: 1.6;
+    color: var(--ink-soft);
+}
+.build-info a {
+    color: inherit;
+    text-decoration: none;
+    border-bottom: 1px solid var(--line);
+}
+.build-info a:hover {
+    color: var(--ink);
+}
+.build-version {
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+.build-commit-row {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+}
+.build-commit {
+    font-family: ui-monospace, monospace;
 }
