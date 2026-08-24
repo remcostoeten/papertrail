@@ -1,4 +1,5 @@
 import { byId, el } from '@/ui/dom/el'
+import { isBusy, withButtonStatus } from '@/ui/dom/button-status'
 import { COPY_PARAM } from '@/core/constants'
 import { migrate } from '@/core/state'
 import { renderPreview } from '@/ui/preview/render-preview'
@@ -44,28 +45,18 @@ function draw(state: Resume): void {
 
 function downloader(shared: SharedResume, state: Resume, token: string): () => void {
     const button = byId<HTMLButtonElement>('pdfBtn')
-    const label = button.lastChild
     button.hidden = false
 
     return () => {
-        if (button.disabled) return
-        button.disabled = true
-        if (label) label.nodeValue = ' Generating… '
+        if (isBusy(button)) return
         const name = shared.name || inlineText(state.personal.name) || 'resume'
 
-        renderPdf(state, name)
-            .then(bytes => {
-                downloadPdf(bytes, fileNameFor(name))
-                trackShareEvent(token, 'download')
-                if (label) label.nodeValue = ' Download PDF '
-            })
-            .catch((e: Error) => {
-                if (label) label.nodeValue = ' Download PDF '
-                byId('shareState').textContent = `PDF export failed: ${e.message}`
-            })
-            .finally(() => {
-                button.disabled = false
-            })
+        void withButtonStatus(button, async () => {
+            downloadPdf(await renderPdf(state, name), fileNameFor(name))
+            trackShareEvent(token, 'download')
+        }).catch((e: Error) => {
+            byId('shareState').textContent = `PDF export failed: ${e.message}`
+        })
     }
 }
 

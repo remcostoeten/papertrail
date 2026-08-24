@@ -82,14 +82,16 @@
         <a class="skip-link" href="#editor">Skip to resume editor</a>
         <header class="appbar" id="appbar">
             <div class="brand">
-                <img
-                    class="brand-mark"
-                    src="/src/assets/brand/mark.png"
-                    alt=""
-                    width="26"
-                    height="26"
-                />
-                <strong>Papertrail</strong>
+                <a class="brand-home" href="/" aria-label="Papertrail home" data-tip="Back to home">
+                    <img
+                        class="brand-mark"
+                        src="/src/assets/brand/mark.png"
+                        alt=""
+                        width="26"
+                        height="26"
+                    />
+                    <strong>Papertrail</strong>
+                </a>
                 <span class="brand-sep" aria-hidden="true"></span>
                 <button
                     class="draft-switcher"
@@ -424,44 +426,171 @@
                     </button>
                 </div>
 
-                <button
-                    class="btn primary"
-                    id="pdfBtn"
-                    data-tip="Download PDF (Ctrl+S)"
-                    aria-label="Download PDF"
-                >
-                    <svg
-                        data-icon="download"
-                        width="15"
-                        height="15"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        aria-hidden="true"
-                    >
-                        <path
-                            fill-rule="evenodd"
-                            clip-rule="evenodd"
-                            d="M12 1.25C12.41 1.25 12.75 1.59 12.75 2V12.97L14.43 11.01C14.7 10.7 15.17 10.66 15.49 10.93C15.8 11.2 15.84 11.67 15.57 11.99L12.57 15.49C12.43 15.65 12.22 15.75 12 15.75C11.78 15.75 11.57 15.65 11.43 15.49L8.43 11.99C8.16 11.67 8.2 11.2 8.51 10.93C8.83 10.66 9.3 10.7 9.57 11.01L11.25 12.97V2C11.25 1.59 11.59 1.25 12 1.25ZM7 8.25C7.41 8.25 7.75 8.58 7.75 9C7.75 9.41 7.42 9.75 7 9.75C5.91 9.76 5.14 9.79 4.55 9.89C3.98 10 3.65 10.17 3.41 10.41C3.13 10.69 2.95 11.07 2.85 11.81C2.75 12.56 2.75 13.56 2.75 15V16C2.75 17.44 2.75 18.44 2.85 19.19C2.95 19.93 3.13 20.31 3.41 20.59C3.69 20.87 4.07 21.05 4.81 21.15C5.56 21.25 6.56 21.25 8 21.25H16C17.44 21.25 18.44 21.25 19.19 21.15C19.93 21.05 20.31 20.87 20.59 20.59C20.87 20.31 21.05 19.93 21.15 19.19C21.25 18.44 21.25 17.44 21.25 16V15C21.25 13.56 21.25 12.56 21.15 11.81C21.05 11.07 20.87 10.69 20.59 10.41C20.35 10.17 20.02 10 19.45 9.89C18.86 9.79 18.09 9.76 17 9.75C16.58 9.75 16.25 9.41 16.25 9C16.25 8.58 16.59 8.25 17 8.25C18.09 8.26 18.99 8.28 19.72 8.42C20.48 8.56 21.13 8.82 21.65 9.35C22.25 9.95 22.51 10.71 22.63 11.61C22.75 12.48 22.75 13.58 22.75 14.95V16.06C22.75 17.42 22.75 18.52 22.63 19.39C22.51 20.29 22.25 21.05 21.65 21.65C21.05 22.25 20.29 22.51 19.39 22.63C18.52 22.75 17.42 22.75 16.05 22.75H7.95C6.58 22.75 5.48 22.75 4.61 22.63C3.71 22.51 2.95 22.25 2.35 21.65C1.75 21.05 1.49 20.29 1.37 19.39C1.25 18.52 1.25 17.42 1.25 16.06V14.95C1.25 13.58 1.25 12.48 1.37 11.61C1.49 10.71 1.75 9.95 2.35 9.35C2.87 8.82 3.52 8.56 4.28 8.42C5.01 8.28 5.91 8.26 7 8.25Z"
-                            fill="currentColor"
-                        />
-                    </svg>
-                    <span><span class="wide-only">Download </span>PDF</span>
-                </button>
-
-                <div class="appbar-group trust-actions">
+                <div class="btn-pair" id="pdfSplit">
                     <button
-                        class="btn ghost"
-                        id="privacyBtn"
-                        type="button"
-                        aria-expanded="false"
-                        aria-controls="privacyDrawer"
+                        class="btn primary btn-status"
+                        id="pdfBtn"
+                        data-status="idle"
+                        data-tip="Download PDF (Ctrl+S)"
+                        aria-label="Download PDF"
                     >
-                        Privacy
+                        <span class="btn-face" data-face="idle">
+                            <svg
+                                data-icon="download"
+                                width="15"
+                                height="15"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                aria-hidden="true"
+                            >
+                                <path
+                                    fill-rule="evenodd"
+                                    clip-rule="evenodd"
+                                    d="M12 1.25C12.41 1.25 12.75 1.59 12.75 2V12.97L14.43 11.01C14.7 10.7 15.17 10.66 15.49 10.93C15.8 11.2 15.84 11.67 15.57 11.99L12.57 15.49C12.43 15.65 12.22 15.75 12 15.75C11.78 15.75 11.57 15.65 11.43 15.49L8.43 11.99C8.16 11.67 8.2 11.2 8.51 10.93C8.83 10.66 9.3 10.7 9.57 11.01L11.25 12.97V2C11.25 1.59 11.59 1.25 12 1.25ZM7 8.25C7.41 8.25 7.75 8.58 7.75 9C7.75 9.41 7.42 9.75 7 9.75C5.91 9.76 5.14 9.79 4.55 9.89C3.98 10 3.65 10.17 3.41 10.41C3.13 10.69 2.95 11.07 2.85 11.81C2.75 12.56 2.75 13.56 2.75 15V16C2.75 17.44 2.75 18.44 2.85 19.19C2.95 19.93 3.13 20.31 3.41 20.59C3.69 20.87 4.07 21.05 4.81 21.15C5.56 21.25 6.56 21.25 8 21.25H16C17.44 21.25 18.44 21.25 19.19 21.15C19.93 21.05 20.31 20.87 20.59 20.59C20.87 20.31 21.05 19.93 21.15 19.19C21.25 18.44 21.25 17.44 21.25 16V15C21.25 13.56 21.25 12.56 21.15 11.81C21.05 11.07 20.87 10.69 20.59 10.41C20.35 10.17 20.02 10 19.45 9.89C18.86 9.79 18.09 9.76 17 9.75C16.58 9.75 16.25 9.41 16.25 9C16.25 8.58 16.59 8.25 17 8.25C18.09 8.26 18.99 8.28 19.72 8.42C20.48 8.56 21.13 8.82 21.65 9.35C22.25 9.95 22.51 10.71 22.63 11.61C22.75 12.48 22.75 13.58 22.75 14.95V16.06C22.75 17.42 22.75 18.52 22.63 19.39C22.51 20.29 22.25 21.05 21.65 21.65C21.05 22.25 20.29 22.51 19.39 22.63C18.52 22.75 17.42 22.75 16.05 22.75H7.95C6.58 22.75 5.48 22.75 4.61 22.63C3.71 22.51 2.95 22.25 2.35 21.65C1.75 21.05 1.49 20.29 1.37 19.39C1.25 18.52 1.25 17.42 1.25 16.06V14.95C1.25 13.58 1.25 12.48 1.37 11.61C1.49 10.71 1.75 9.95 2.35 9.35C2.87 8.82 3.52 8.56 4.28 8.42C5.01 8.28 5.91 8.26 7 8.25Z"
+                                    fill="currentColor"
+                                />
+                            </svg>
+                            <span><span class="wide-only">Download </span>PDF</span>
+                        </span>
+                        <span class="btn-face" data-face="busy">
+                            <svg
+                                class="btn-spin"
+                                width="15"
+                                height="15"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                aria-hidden="true"
+                            >
+                                <circle
+                                    cx="12"
+                                    cy="12"
+                                    r="9"
+                                    stroke="currentColor"
+                                    stroke-opacity="0.25"
+                                    stroke-width="1.5"
+                                />
+                                <path
+                                    d="M21 12A9 9 0 0 0 12 3"
+                                    stroke="currentColor"
+                                    stroke-width="1.5"
+                                    stroke-linecap="round"
+                                />
+                            </svg>
+                            <span>Generating…</span>
+                        </span>
+                        <span class="btn-face" data-face="done">
+                            <svg
+                                width="15"
+                                height="15"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                aria-hidden="true"
+                            >
+                                <path
+                                    fill-rule="evenodd"
+                                    clip-rule="evenodd"
+                                    d="M20.03 5.72C20.32 6.01 20.32 6.49 20.03 6.78L9.53 17.28C9.24 17.57 8.76 17.57 8.47 17.28L3.97 12.78C3.68 12.49 3.68 12.01 3.97 11.72C4.26 11.43 4.74 11.43 5.03 11.72L9 15.69L18.97 5.72C19.26 5.43 19.74 5.43 20.03 5.72Z"
+                                    fill="currentColor"
+                                />
+                            </svg>
+                            <span>Downloaded</span>
+                        </span>
+                        <span class="btn-face" data-face="error">
+                            <span>Failed</span>
+                        </span>
+                    </button>
+                    <button
+                        class="btn primary icon-only btn-status"
+                        id="pdfPreviewBtn"
+                        data-status="idle"
+                        data-tip="Preview PDF"
+                        aria-label="Preview PDF"
+                    >
+                        <span class="btn-face" data-face="idle">
+                            <svg
+                                width="15"
+                                height="15"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                aria-hidden="true"
+                            >
+                                <path
+                                    fill-rule="evenodd"
+                                    clip-rule="evenodd"
+                                    d="M12 8.25C9.93 8.25 8.25 9.93 8.25 12C8.25 14.07 9.93 15.75 12 15.75C14.07 15.75 15.75 14.07 15.75 12C15.75 9.93 14.07 8.25 12 8.25ZM9.75 12C9.75 10.76 10.76 9.75 12 9.75C13.24 9.75 14.25 10.76 14.25 12C14.25 13.24 13.24 14.25 12 14.25C10.76 14.25 9.75 13.24 9.75 12Z"
+                                    fill="currentColor"
+                                />
+                                <path
+                                    fill-rule="evenodd"
+                                    clip-rule="evenodd"
+                                    d="M12 3.25C7.49 3.25 4.45 5.95 2.68 8.25L2.65 8.29C2.25 8.81 1.88 9.28 1.63 9.85C1.37 10.45 1.25 11.11 1.25 12C1.25 12.89 1.37 13.55 1.63 14.15C1.88 14.72 2.25 15.19 2.65 15.71L2.68 15.75C4.45 18.05 7.49 20.75 12 20.75C16.51 20.75 19.55 18.05 21.32 15.75L21.35 15.71C21.75 15.19 22.12 14.72 22.37 14.15C22.63 13.55 22.75 12.89 22.75 12C22.75 11.11 22.63 10.45 22.37 9.85C22.12 9.28 21.75 8.81 21.35 8.29L21.32 8.25C19.55 5.95 16.51 3.25 12 3.25ZM3.87 9.16C5.5 7.04 8.15 4.75 12 4.75C15.85 4.75 18.5 7.04 20.13 9.16C20.57 9.73 20.83 10.07 21 10.45C21.15 10.81 21.25 11.25 21.25 12C21.25 12.75 21.15 13.19 21 13.55C20.83 13.93 20.57 14.27 20.13 14.84C18.5 16.96 15.85 19.25 12 19.25C8.15 19.25 5.5 16.96 3.87 14.84C3.43 14.27 3.17 13.93 3 13.55C2.85 13.19 2.75 12.75 2.75 12C2.75 11.25 2.85 10.81 3 10.45C3.17 10.07 3.43 9.73 3.87 9.16Z"
+                                    fill="currentColor"
+                                />
+                            </svg>
+                        </span>
+                        <span class="btn-face" data-face="busy">
+                            <svg
+                                class="btn-spin"
+                                width="15"
+                                height="15"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                aria-hidden="true"
+                            >
+                                <circle
+                                    cx="12"
+                                    cy="12"
+                                    r="9"
+                                    stroke="currentColor"
+                                    stroke-opacity="0.25"
+                                    stroke-width="1.5"
+                                />
+                                <path
+                                    d="M21 12A9 9 0 0 0 12 3"
+                                    stroke="currentColor"
+                                    stroke-width="1.5"
+                                    stroke-linecap="round"
+                                />
+                            </svg>
+                        </span>
+                        <span class="btn-face" data-face="done">
+                            <svg
+                                width="15"
+                                height="15"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                aria-hidden="true"
+                            >
+                                <path
+                                    fill-rule="evenodd"
+                                    clip-rule="evenodd"
+                                    d="M20.03 5.72C20.32 6.01 20.32 6.49 20.03 6.78L9.53 17.28C9.24 17.57 8.76 17.57 8.47 17.28L3.97 12.78C3.68 12.49 3.68 12.01 3.97 11.72C4.26 11.43 4.74 11.43 5.03 11.72L9 15.69L18.97 5.72C19.26 5.43 19.74 5.43 20.03 5.72Z"
+                                    fill="currentColor"
+                                />
+                            </svg>
+                        </span>
+                        <span class="btn-face" data-face="error">
+                            <svg
+                                width="15"
+                                height="15"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                aria-hidden="true"
+                            >
+                                <path
+                                    fill-rule="evenodd"
+                                    clip-rule="evenodd"
+                                    d="M5.47 5.47C5.76 5.18 6.24 5.18 6.53 5.47L12 10.94L17.47 5.47C17.76 5.18 18.24 5.18 18.53 5.47C18.82 5.76 18.82 6.24 18.53 6.53L13.06 12L18.53 17.47C18.82 17.76 18.82 18.24 18.53 18.53C18.24 18.82 17.76 18.82 17.47 18.53L12 13.06L6.53 18.53C6.24 18.82 5.76 18.82 5.47 18.53C5.18 18.24 5.18 17.76 5.47 17.47L10.94 12L5.47 6.53C5.18 6.24 5.18 5.76 5.47 5.47Z"
+                                    fill="currentColor"
+                                />
+                            </svg>
+                        </span>
                     </button>
                 </div>
             </div>
 
             <div class="account">
+                <span class="build-stamp" id="buildStamp" hidden></span>
                 <span class="account-pending" id="accountPending" aria-hidden="true"></span>
                 <button
                     class="btn ghost"
@@ -541,6 +670,8 @@
                     >
                         Replay the tour
                     </button>
+                    <a class="account-menu-item" href="/privacy" role="menuitem">Privacy</a>
+                    <a class="account-menu-item" href="/terms" role="menuitem">Terms</a>
                     <div class="account-menu-sep" role="separator"></div>
                     <button class="account-menu-item" id="signOutBtn" type="button" role="menuitem">
                         Sign out
@@ -631,50 +762,6 @@
                 <button class="btn" id="shortcutsClose" style="width: 100%">Close</button>
             </div>
             <div class="group build-info" id="buildInfo"></div>
-        </aside>
-
-        <aside
-            class="drawer right trust-drawer"
-            id="privacyDrawer"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="privacyTitle"
-            aria-hidden="true"
-            inert
-        >
-            <div class="drawer-heading">
-                <div>
-                    <p class="drawer-kicker">Your data</p>
-                    <h2 id="privacyTitle">Privacy and control</h2>
-                </div>
-                <button class="btn ghost" id="privacyClose" type="button">Close</button>
-            </div>
-            <div class="trust-list">
-                <section>
-                    <h3>Drafts stay local by default</h3>
-                    <p>
-                        Papertrail saves drafts in this browser. They leave this device only when
-                        you sign in to sync them or create a share link.
-                    </p>
-                </section>
-                <section>
-                    <h3>Signing in</h3>
-                    <p>
-                        Your résumé library is synced to Papertrail’s Cloudflare database. Google or
-                        GitHub provides your name, verified email address, and optional profile
-                        picture. Papertrail never receives your provider password.
-                    </p>
-                </section>
-                <section>
-                    <h3>Share links</h3>
-                    <p>
-                        A link contains a frozen résumé snapshot and works for anyone who has its
-                        unguessable URL. Activity stores the time, action, country, and referring
-                        site—not IP addresses, user agents, or fingerprints. You can turn each link
-                        off from Drafts at any time.
-                    </p>
-                </section>
-            </div>
         </aside>
 
         <section

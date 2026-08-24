@@ -106,6 +106,37 @@
                 ]
             }
         </script>
+        <link rel="stylesheet" href="/src/styles/landing.css" />
+        <!-- The four faces the hero is set in, fetched with the stylesheet rather than
+             after it, so the headline and the mock do not re-typeset once they land. -->
+        <link
+            rel="preload"
+            as="font"
+            type="font/woff"
+            crossorigin
+            href="/src/assets/fonts/source-serif-4-regular.woff"
+        />
+        <link
+            rel="preload"
+            as="font"
+            type="font/woff"
+            crossorigin
+            href="/src/assets/fonts/source-serif-4-bold.woff"
+        />
+        <link
+            rel="preload"
+            as="font"
+            type="font/woff"
+            crossorigin
+            href="/src/assets/fonts/public-sans-regular.woff"
+        />
+        <link
+            rel="preload"
+            as="font"
+            type="font/woff"
+            crossorigin
+            href="/src/assets/fonts/public-sans-bold.woff"
+        />
         <script type="module" src="/src/landing.ts"></script>
     </head>
     <body>
@@ -119,7 +150,6 @@
                         <span>Papertrail</span>
                     </a>
                     <nav class="head-nav" aria-label="Primary">
-                        <a class="pill pill-quiet" href="#templates">Templates</a>
                         <a
                             class="pill pill-quiet pill-icon"
                             href="https://github.com/remcostoeten/papertrail"
@@ -140,16 +170,12 @@
 
             <main id="main">
                 <section class="hero shell">
-                    <h1>Build your résumé at the speed of thought</h1>
+                    <h1>Your résumé should be clear. Making it should be simple.</h1>
                     <p class="lede">
-                        Papertrail is a
-                        <span class="dotted">local-first &amp; privacy-focused</span>
-                        résumé builder that lives in your browser.
+                        Start from scratch, import what you already have, or choose a template.
                         <br class="wide-only" />
-                        Six <span class="dotted">real templates</span>, a
-                        <span class="dotted">live page preview</span>, and
-                        <span class="dotted">tagged PDF export</span> with selectable text — no
-                        print dialog needed.
+                        No decorative clutter, hidden paywalls, or watermarks. Just a polished PDF
+                        you can download for free.
                     </p>
                     <div class="cta-row">
                         <a class="pill pill-solid pill-lg" href="/app">Start writing</a>
@@ -202,83 +228,100 @@
                                                             Amsterdam, NL · samdevries.dev
                                                         </p>
                                                     </header>
-                                                    <p class="ds-h">Profile</p>
-                                                    <p
-                                                        class="ds-p ds-edit"
-                                                        id="demo-profile"
-                                                        contenteditable="plaintext-only"
-                                                        spellcheck="false"
-                                                    >
-                                                        Frontend developer with 6 years of
-                                                        experience building fast, accessible web
-                                                        applications. Comfortable owning features
-                                                        end to end.
-                                                    </p>
-                                                    <p class="ds-h">Experience</p>
-                                                    <div class="ds-item">
-                                                        <p class="ds-row">
-                                                            <strong
-                                                                class="ds-edit"
+                                                    <section class="ds-sec">
+                                                        <p class="ds-h">Profile</p>
+                                                        <div class="ds-sec-body">
+                                                            <p
+                                                                class="ds-p ds-edit"
+                                                                id="demo-profile"
                                                                 contenteditable="plaintext-only"
                                                                 spellcheck="false"
-                                                                >Senior Frontend Developer</strong
                                                             >
-                                                            <span class="ds-when"
-                                                                >2022 — Present</span
-                                                            >
-                                                        </p>
-                                                        <p
-                                                            class="ds-sub ds-edit"
-                                                            contenteditable="plaintext-only"
-                                                            spellcheck="false"
-                                                        >
-                                                            Nova Labs · Amsterdam
-                                                        </p>
-                                                        <p
-                                                            class="ds-p ds-edit"
-                                                            contenteditable="plaintext-only"
-                                                            spellcheck="false"
-                                                        >
-                                                            Lead developer on the customer dashboard
-                                                            used by 40k businesses. Cut initial page
-                                                            load from 4.2s to 1.1s.
-                                                        </p>
-                                                    </div>
-                                                    <div class="ds-item">
-                                                        <p class="ds-row">
-                                                            <strong
-                                                                class="ds-edit"
-                                                                contenteditable="plaintext-only"
-                                                                spellcheck="false"
-                                                                >Frontend Developer</strong
-                                                            >
-                                                            <span class="ds-when">2019 — 2022</span>
-                                                        </p>
-                                                        <p
-                                                            class="ds-sub ds-edit"
-                                                            contenteditable="plaintext-only"
-                                                            spellcheck="false"
-                                                        >
-                                                            Bright &amp; Co · Utrecht
-                                                        </p>
-                                                        <p
-                                                            class="ds-p ds-edit"
-                                                            contenteditable="plaintext-only"
-                                                            spellcheck="false"
-                                                        >
-                                                            Built and maintained a component library
-                                                            adopted by five product teams.
-                                                        </p>
-                                                    </div>
-                                                    <p class="ds-h">Skills</p>
-                                                    <ul class="ds-chips">
-                                                        <li>TypeScript</li>
-                                                        <li>React</li>
-                                                        <li>Node.js</li>
-                                                        <li>CSS</li>
-                                                        <li>Accessibility</li>
-                                                        <li>Testing</li>
-                                                    </ul>
+                                                                Frontend developer with 6 years of
+                                                                experience building fast, accessible
+                                                                web applications. Comfortable owning
+                                                                features end to end.
+                                                            </p>
+                                                        </div>
+                                                    </section>
+                                                    <section class="ds-sec">
+                                                        <p class="ds-h">Experience</p>
+                                                        <div class="ds-sec-body">
+                                                            <div class="ds-item">
+                                                                <p class="ds-row">
+                                                                    <strong
+                                                                        class="ds-edit"
+                                                                        contenteditable="plaintext-only"
+                                                                        spellcheck="false"
+                                                                        >Senior Frontend
+                                                                        Developer</strong
+                                                                    >
+                                                                    <span class="ds-when"
+                                                                        >2022 — Present</span
+                                                                    >
+                                                                </p>
+                                                                <p
+                                                                    class="ds-sub ds-edit"
+                                                                    contenteditable="plaintext-only"
+                                                                    spellcheck="false"
+                                                                >
+                                                                    Nova Labs · Amsterdam
+                                                                </p>
+                                                                <p
+                                                                    class="ds-p ds-edit"
+                                                                    contenteditable="plaintext-only"
+                                                                    spellcheck="false"
+                                                                >
+                                                                    Lead developer on the customer
+                                                                    dashboard used by 40k
+                                                                    businesses. Cut initial page
+                                                                    load from 4.2s to 1.1s.
+                                                                </p>
+                                                            </div>
+                                                            <div class="ds-item">
+                                                                <p class="ds-row">
+                                                                    <strong
+                                                                        class="ds-edit"
+                                                                        contenteditable="plaintext-only"
+                                                                        spellcheck="false"
+                                                                        >Frontend Developer</strong
+                                                                    >
+                                                                    <span class="ds-when"
+                                                                        >2019 — 2022</span
+                                                                    >
+                                                                </p>
+                                                                <p
+                                                                    class="ds-sub ds-edit"
+                                                                    contenteditable="plaintext-only"
+                                                                    spellcheck="false"
+                                                                >
+                                                                    Bright &amp; Co · Utrecht
+                                                                </p>
+                                                                <p
+                                                                    class="ds-p ds-edit"
+                                                                    contenteditable="plaintext-only"
+                                                                    spellcheck="false"
+                                                                >
+                                                                    Built and maintained a component
+                                                                    library adopted by five product
+                                                                    teams.
+                                                                </p>
+                                                            </div>
+                                                        </div>
+                                                    </section>
+                                                    <section class="ds-sec">
+                                                        <p class="ds-h">Skills</p>
+                                                        <div class="ds-sec-body">
+                                                            <ul class="ds-chips">
+                                                                <li>TypeScript</li>
+                                                                <li>React</li>
+                                                                <li>Node.js</li>
+                                                                <li>CSS</li>
+                                                                <li>Accessibility</li>
+                                                                <li>Testing</li>
+                                                            </ul>
+                                                        </div>
+                                                    </section>
                                                 </article>
                                             </div>
                                         </div>
@@ -287,152 +330,35 @@
                                 </section>
                             </div>
                         </div>
-                        <p class="shot-note">
-                            The editor itself, not a picture of it — click any line on the page and
-                            type.
-                        </p>
+                        <a class="mock-open" href="/app">
+                            <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+                                <path
+                                    fill-rule="evenodd"
+                                    clip-rule="evenodd"
+                                    d="M11.47 3.47C11.76 3.18 12.24 3.18 12.53 3.47L18.53 9.47C18.82 9.76 18.82 10.24 18.53 10.53C18.24 10.82 17.76 10.82 17.47 10.53L12.75 5.81L12.75 20C12.75 20.41 12.41 20.75 12 20.75C11.59 20.75 11.25 20.41 11.25 20L11.25 5.81L6.53 10.53C6.24 10.82 5.76 10.82 5.47 10.53C5.18 10.24 5.18 9.76 5.47 9.47L11.47 3.47Z"
+                                    fill="currentColor"
+                                />
+                            </svg>
+                            <span class="sr-only">Open the editor</span>
+                        </a>
                     </div>
-                </section>
-
-                <section class="pillars shell" id="how">
-                    <article>
-                        <h2>Edit the page itself</h2>
-                        <p>
-                            The sheet on the right is not a preview you steer from somewhere else.
-                            Double-click any value and you are typing into the résumé, with the page
-                            counter underneath reporting what the exported PDF will actually be.
-                        </p>
-                    </article>
-                    <article>
-                        <h2>A real PDF, not a print-out</h2>
-                        <p>
-                            Export writes a vector PDF 1.7 file, tagged for screen readers, with
-                            your chosen typefaces embedded as subsetted fonts. No print dialog, no
-                            server round trip, no rasterised page.
-                        </p>
-                    </article>
-                    <article>
-                        <h2>One library, many versions</h2>
-                        <p>
-                            Every application deserves its own cut. Drafts save as you type, carry
-                            their own thumbnail, and filter by application stage — so you pick the
-                            right variant by looking at it.
-                        </p>
-                    </article>
-                </section>
-
-                <section class="feature shell" id="templates">
-                    <div class="feature-copy">
-                        <p class="eyebrow">Templates</p>
-                        <h2>Typography you can actually reason about</h2>
-                        <p>
-                            A template is a set of values — typeface, scale, density, margins — not
-                            a hard-coded layout. Switch between them and the same content
-                            re-typesets instantly, so choosing a look never costs you a rewrite.
-                        </p>
-                    </div>
-                    <div class="shot-frame">
-                        <img
-                            src="/docs/media/templates.png"
-                            alt="The template picker with several résumé styles side by side"
-                            loading="lazy"
-                            decoding="async"
-                        />
-                    </div>
-                </section>
-
-                <section class="feature shell reversed">
-                    <div class="feature-copy">
-                        <p class="eyebrow">Sharing</p>
-                        <h2>Hand out a link, not an attachment</h2>
-                        <p>
-                            Any draft becomes a read-only page a recruiter opens without signing up
-                            for anything. You get the view and download count; they get the résumé,
-                            typeset exactly as you left it.
-                        </p>
-                    </div>
-                    <div class="shot-frame">
-                        <img
-                            src="/docs/media/share.png"
-                            alt="A shared résumé opened as a read-only page with its own download button"
-                            loading="lazy"
-                            decoding="async"
-                        />
-                    </div>
-                </section>
-
-                <section class="feature shell">
-                    <div class="feature-copy">
-                        <p class="eyebrow">Drafts</p>
-                        <h2>Nothing to lose by closing the tab</h2>
-                        <p>
-                            There is no save button. Every keystroke is written as you make it, up
-                            to thirty checkpoints per draft are kept, and deleting is recoverable.
-                            Sign in with Google or GitHub and the same library follows you between
-                            devices.
-                        </p>
-                    </div>
-                    <div class="shot-frame">
-                        <img
-                            src="/docs/media/drafts.png"
-                            alt="The drafts drawer: résumé cards in a grid, filtered by application stage"
-                            loading="lazy"
-                            decoding="async"
-                        />
-                    </div>
-                </section>
-
-                <section class="stack shell" id="craft">
-                    <h2>Under the hood</h2>
-                    <p class="stack-lede">
-                        No framework, no virtual DOM, and zero runtime dependencies in the shipped
-                        bundle.
-                    </p>
-                    <dl class="stack-grid">
-                        <div>
-                            <dt>Interface</dt>
-                            <dd>TypeScript straight against the DOM</dd>
-                        </div>
-                        <div>
-                            <dt>PDF</dt>
-                            <dd>A PDF 1.7 writer built for this project</dd>
-                        </div>
-                        <div>
-                            <dt>Fonts</dt>
-                            <dd>A TrueType parser and subsetter, also ours</dd>
-                        </div>
-                        <div>
-                            <dt>Storage</dt>
-                            <dd>localStorage first, Cloudflare D1 once you sign in</dd>
-                        </div>
-                        <div>
-                            <dt>Backend</dt>
-                            <dd>One Cloudflare Worker, no server framework</dd>
-                        </div>
-                        <div>
-                            <dt>Tests</dt>
-                            <dd>Vitest, down to byte-for-byte golden PDFs</dd>
-                        </div>
-                    </dl>
-                </section>
-
-                <section class="closer shell">
-                    <h2>Your résumé, in about ten minutes.</h2>
-                    <p>
-                        Import what you have, or start from a blank page. Both are free, and both
-                        stay yours.
-                    </p>
-                    <a class="pill pill-solid pill-lg" href="/app">Open Papertrail</a>
                 </section>
             </main>
 
             <footer class="site-foot">
                 <div class="shell foot-row">
-                    <p>© 2026 Papertrail</p>
+                    <div class="foot-left">
+                        <p>© 2026 Papertrail</p>
+                        <p class="foot-build" id="buildInfo"></p>
+                    </div>
                     <nav aria-label="Footer">
                         <a href="/app">Open app</a>
-                        <a href="#how">How it works</a>
-                        <a href="#craft">Under the hood</a>
+                        <a href="https://github.com/remcostoeten/papertrail" rel="noopener"
+                            >Source</a
+                        >
+                        <a href="/changelog">Changelog</a>
+                        <a href="/privacy">Privacy</a>
+                        <a href="/terms">Terms</a>
                     </nav>
                     <a
                         class="foot-icon"

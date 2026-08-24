@@ -1,9 +1,10 @@
 import { persist, replaceState } from '@/app/store'
 import { byId } from '@/ui/dom/el'
 import { hideTransient, isTransientHidden, showTransient } from '@/ui/dom/motion'
-import { signOut, wireAccount } from '@/storage/account-sync'
+import { isSignedIn, onAccountChange, signOut, wireAccount } from '@/storage/account-sync'
+import { buildStamp } from '@/ui/dom/build-info'
 import { canRedo, canUndo, redo, setHistoryListener, undo } from '@/core/history'
-import { exportPdf } from '@/pdf/export-pdf'
+import { exportPdf, previewPdf } from '@/pdf/export-pdf'
 import { refreshAll, refreshPreview } from '@/app/refresh'
 import { startTour } from '@/ui/tour/tour'
 import { loadNextExample, newDraft, startImport } from '@/ui/library/render-library'
@@ -34,8 +35,7 @@ const menus: [trigger: string, menu: string][] = [
 
 const drawers: [drawer: string, trigger: string][] = [
     ['drawer', 'customizeBtn'],
-    ['libraryDrawer', 'libraryBtn'],
-    ['privacyDrawer', 'privacyBtn']
+    ['libraryDrawer', 'libraryBtn']
 ]
 
 let drawerReturnFocus: HTMLElement | null = null
@@ -302,14 +302,24 @@ function wireShortcuts(): void {
     document.addEventListener('keydown', handleKeydown)
 }
 
+function wireBuildStamp(): void {
+    const host = byId('buildStamp')
+    host.appendChild(buildStamp())
+    function sync() {
+        host.hidden = !isSignedIn()
+    }
+    sync()
+    onAccountChange(sync)
+}
+
 export function wireChrome(): void {
     wireDrawer('drawer', 'customizeBtn')
     wireDrawer('libraryDrawer', 'libraryBtn')
-    wireDrawer('privacyDrawer', 'privacyBtn')
 
     byId('draftSwitcherBtn').addEventListener('click', () => byId('libraryBtn').click())
     byId('printBtn').addEventListener('click', () => window.print())
     byId('pdfBtn').addEventListener('click', () => void exportPdf())
+    byId('pdfPreviewBtn').addEventListener('click', () => void previewPdf())
     byId('themeBtn').addEventListener('click', toggleTheme)
     byId('tabEdit').addEventListener('click', () => setView('edit'))
     byId('tabPreview').addEventListener('click', () => setView('preview'))
@@ -318,7 +328,6 @@ export function wireChrome(): void {
     byId('redoBtn').addEventListener('click', () => applyHistory(redo()))
     byId('shortcutsClose').addEventListener('click', () => closeDrawers(true))
     byId('drawerClose').addEventListener('click', () => closeDrawers(true))
-    byId('privacyClose').addEventListener('click', () => closeDrawers(true))
     byId('tourBtn').addEventListener('click', () => {
         closeDrawers()
         startTour()
@@ -351,6 +360,7 @@ export function wireChrome(): void {
         tab.focus()
     })
 
+    wireBuildStamp()
     wireAccount()
     setHistoryListener(syncHistoryButtons)
     syncHistoryButtons()

@@ -1,37 +1,50 @@
 import { byId } from '@/ui/dom/el'
+import { isBusy, withButtonStatus } from '@/ui/dom/button-status'
 import { showNotice } from '@/ui/dom/notice'
 import { draft, getState } from '@/app/store'
 import { fileNameFor } from './photo'
-import { downloadPdf, renderPdf } from './render-pdf'
+import { downloadPdf, pdfObjectUrl, renderPdf } from './render-pdf'
 import { inlineText } from '@/shared/sanitize'
 
-const IDLE_LABEL = ' Download PDF '
-let labelTimer: number | undefined
-
-function setPdfBtnLabel(text: string): void {
-    const label = byId('pdfBtn').lastChild
-    if (!label) return
-    label.nodeValue = ` ${text} `
-    if (labelTimer) clearTimeout(labelTimer)
-    labelTimer = window.setTimeout(() => {
-        label.nodeValue = IDLE_LABEL
-    }, 2500)
-}
+const PREVIEW_URL_TTL = 60_000
 
 export async function exportPdf(): Promise<void> {
     const button = byId<HTMLButtonElement>('pdfBtn')
-    button.disabled = true
-    setPdfBtnLabel('Generating…')
+    if (isBusy(button)) return
 
     const state = getState()
+    const name = draft().name || inlineText(state.personal.name) || 'resume'
     try {
-        const name = draft().name || inlineText(state.personal.name) || 'resume'
-        downloadPdf(await renderPdf(state, name), fileNameFor(name))
-        setPdfBtnLabel('Downloaded')
+        await withButtonStatus(button, async () => {
+            downloadPdf(await renderPdf(state, name), fileNameFor(name))
+        })
     } catch (e) {
-        setPdfBtnLabel('PDF failed')
         showNotice(`PDF export failed: ${(e as Error).message}`)
-    } finally {
-        button.disabled = false
+    }
+}
+
+export async function previewPdf(): Promise<void> {
+    const button = byId<HTMLButtonElement>('pdfPreviewBtn')
+    if (isBusy(button)) return
+
+    /* Opened synchronously so the click's popup allowance still applies; the tab is
+       navigated once the bytes exist. */
+    const tab = window.open('', '_blank')
+    if (!tab) {
+        showNotice('The preview tab was blocked — allow pop-ups for this site.')
+        return
+    }
+
+    const state = getState()
+    const name = draft().name || inlineText(state.personal.name) || 'resume'
+    try {
+        await withButtonStatus(button, async () => {
+            const url = pdfObjectUrl(await renderPdf(state, name))
+            tab.location = url
+            setTimeout(() => URL.revokeObjectURL(url), PREVIEW_URL_TTL)
+        })
+    } catch (e) {
+        tab.close()
+        showNotice(`PDF preview failed: ${(e as Error).message}`)
     }
 }

@@ -1,5 +1,7 @@
-import '@/styles/landing.css'
+import { buildStamp } from '@/ui/dom/build-info'
+import { byId } from '@/ui/dom/el'
 import { mountAppMock } from '@/ui/landing/app-mock'
+import { runCursorDemo } from '@/ui/landing/cursor-demo'
 
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
 
@@ -27,39 +29,47 @@ function pickTemplate(key: string) {
     )
 }
 
-function wireTyping() {
+function wireTyping(onDone: () => void) {
     const sheet = document.querySelector<HTMLElement>('.demo-sheet')
     const target = document.getElementById('demo-profile')
     if (!sheet || !target) return
     const full = (target.textContent ?? '').replace(/\s+/g, ' ').trim()
     target.textContent = full
     if (reducedMotion.matches) return
+    const charMs = 14
     let started = false
     let done = false
     let timer = 0
     let shown = 0
+    let startedAt = 0
 
-    function finish() {
+    function finish(natural: boolean) {
         if (done) return
         done = true
         window.clearTimeout(timer)
         if (started) target?.replaceChildren(document.createTextNode(full))
         target?.classList.remove('is-typing')
+        if (natural) onDone()
     }
 
+    /* Reveal is scheduled against the wall clock, not per tick, so browser timer
+       throttling can only chunk the typing — never stretch its total duration. */
     function step() {
         if (done) return
-        shown += 1
-        target?.replaceChildren(document.createTextNode(full.slice(0, shown)))
+        const reveal = Math.min(full.length, Math.ceil((performance.now() - startedAt) / charMs))
+        if (reveal > shown) {
+            shown = reveal
+            target?.replaceChildren(document.createTextNode(full.slice(0, shown)))
+        }
         if (shown >= full.length) {
-            finish()
+            finish(true)
             return
         }
-        timer = window.setTimeout(step, 12 + Math.random() * 36)
+        timer = window.setTimeout(step, 16 + Math.random() * 24)
     }
 
-    sheet.addEventListener('pointerdown', finish)
-    sheet.addEventListener('focusin', finish)
+    sheet.addEventListener('pointerdown', () => finish(false))
+    sheet.addEventListener('focusin', () => finish(false))
 
     const observer = new IntersectionObserver(
         entries => {
@@ -69,13 +79,17 @@ function wireTyping() {
             observer.disconnect()
             target.classList.add('is-typing')
             target.replaceChildren()
-            timer = window.setTimeout(step, 350)
+            timer = window.setTimeout(() => {
+                startedAt = performance.now()
+                step()
+            }, 250)
         },
         { threshold: 0.35 }
     )
     observer.observe(sheet)
 }
 
-mountAppMock(pickTemplate)
 normalizeEditable()
-wireTyping()
+byId('buildInfo').appendChild(buildStamp())
+mountAppMock(pickTemplate)
+wireTyping(runCursorDemo)

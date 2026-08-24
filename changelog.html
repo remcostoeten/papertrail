@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Changelog — Papertrail</title>
+        <meta
+            name="description"
+            content="The Papertrail changelog: a running record of new features, improvements, and fixes."
+        />
+        <meta name="application-name" content="Papertrail" />
+        <meta name="robots" content="index, follow" />
+        <meta name="color-scheme" content="light dark" />
+        <link rel="canonical" href="https://resume-creator.remcostoeten.nl/changelog" />
+        <link rel="icon" href="/favicon.ico" sizes="16x16 32x32" />
+        <link rel="icon" type="image/png" href="/src/assets/brand/favicon.png" sizes="64x64" />
+        <link rel="stylesheet" href="/src/styles/landing.css" />
+    </head>
+    <body>
+        <a class="skip" href="#main">Skip to content</a>
+        <div class="page">
+            <header class="site-head">
+                <div class="shell head-row">
+                    <a class="brand" href="/" aria-label="Papertrail home">
+                        <img src="/src/assets/brand/mark.png" alt="" width="36" height="36" />
+                        <span>Papertrail</span>
+                    </a>
+                    <nav class="head-nav" aria-label="Primary">
+                        <a class="pill pill-quiet" href="/">Home</a>
+                        <a class="pill pill-solid" href="/app">Open app</a>
+                    </nav>
+                </div>
+            </header>
+
+            <main id="main" class="changelog shell">
+                <header class="changelog-intro">
+                    <p class="eyebrow">The paper trail</p>
+                    <h1>What’s new in Papertrail</h1>
+                    <p class="legal-lede">
+                        A running record of the features, fixes, and small details that make the
+                        résumé builder better.
+                    </p>
+                </header>
+
+                <article class="changelog-entry">
+                    <div class="changelog-date"><time datetime="2026-08-24">24 Aug 2026</time></div>
+                    <div class="changelog-copy">
+                        <h2>Landing, sign-in, and a cleaner build</h2>
+                        <h3>Added</h3>
+                        <ul>
+                            <li>
+                                A standalone landing page with a live résumé example and template
+                                picker.
+                            </li>
+                            <li>
+                                A public changelog page, linked from the landing page and sitemap.
+                            </li>
+                            <li>Passwordless sign-in by emailed link.</li>
+                            <li>Worker typechecking and tests in CI.</li>
+                        </ul>
+                        <h3>Changed</h3>
+                        <ul>
+                            <li>Swapped ESLint and Prettier for Oxlint and Oxfmt.</li>
+                            <li>
+                                Prevented the editor from briefly painting unstyled during startup.
+                            </li>
+                        </ul>
+                    </div>
+                </article>
+
+                <article class="changelog-entry">
+                    <div class="changelog-date"><time datetime="2026-08-23">23 Aug 2026</time></div>
+                    <div class="changelog-copy">
+                        <h2>Share views and better documentation</h2>
+                        <h3>Added</h3>
+                        <ul>
+                            <li>Share-view analytics and proofreading improvements.</li>
+                            <li>A library walkthrough and refreshed README media.</li>
+                        </ul>
+                        <h3>Fixed</h3>
+                        <ul>
+                            <li>
+                                Unavailable PDF glyphs now map to visible fallbacks, with cleaner
+                                tagged PDF artifacts.
+                            </li>
+                        </ul>
+                    </div>
+                </article>
+
+                <article class="changelog-entry">
+                    <div class="changelog-date"><time datetime="2026-08-21">21 Aug 2026</time></div>
+                    <div class="changelog-copy">
+                        <h2>The first complete résumé workflow</h2>
+                        <h3>Added</h3>
+                        <ul>
+                            <li>Application tracking and draft recovery.</li>
+                            <li>Four résumé templates, local drafts, and real PDF output.</li>
+                            <li>
+                                Copy-from-share, tailoring tools, ATS/keywords, a guided tour, and
+                                PDF, DOCX, and JSON interchange.
+                            </li>
+                            <li>Link previews for public share links.</li>
+                        </ul>
+                    </div>
+                </article>
+
+                <article class="changelog-entry">
+                    <div class="changelog-date"><time datetime="2026-08-20">20 Aug 2026</time></div>
+                    <div class="changelog-copy">
+                        <h2>Sharing, sync, and editor foundations</h2>
+                        <h3>Added</h3>
+                        <ul>
+                            <li>
+                                Public share links, link labels, and deletion tombstones for synced
+                                libraries.
+                            </li>
+                            <li>
+                                Section navigation, collapsible editing, table sections, inline
+                                preview editing, and DOCX import.
+                            </li>
+                            <li>Optional account sync backed by a Cloudflare Worker and D1.</li>
+                            <li>
+                                Undo/redo history, keyboard shortcuts, page setup, column controls,
+                                and section presets.
+                            </li>
+                            <li>Subsetted font embedding in exported PDFs.</li>
+                        </ul>
+                    </div>
+                </article>
+
+                <article class="changelog-entry">
+                    <div class="changelog-date"><time datetime="2026-08-19">19 Aug 2026</time></div>
+                    <div class="changelog-copy">
+                        <h2>Project foundations</h2>
+                        <h3>Added</h3>
+                        <ul>
+                            <li>
+                                The vanilla TypeScript application and its pure PDF module test
+                                suite.
+                            </li>
+                            <li>Golden-file coverage across all four templates.</li>
+                            <li>Static AFM font metrics, replacing runtime canvas measurement.</li>
+                        </ul>
+                    </div>
+                </article>
+            </main>
+
+            <footer class="site-foot">
+                <div class="shell foot-row">
+                    <p>© 2026 Papertrail</p>
+                    <nav aria-label="Footer">
+                        <a href="/app">Open app</a>
+                        <a href="/">Home</a>
+                        <a href="/changelog">Changelog</a>
+                        <a href="/privacy">Privacy</a>
+                        <a href="/terms">Terms</a>
+                    </nav>
+                </div>
+            </footer>
+        </div>
+    </body>
+</html>

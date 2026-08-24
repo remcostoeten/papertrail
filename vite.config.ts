@@ -29,18 +29,26 @@ function buildInfo(): Record<string, string> {
 }
 
 /**
- * In production the Worker's assets binding serves `app.html` at /app and the Worker itself
- * routes /s/<token> to `share.html`; in dev this plugin stands in for both.
+ * In production the Worker's assets binding serves `app.html` at /app and the legal pages at
+ * /privacy and /terms, and the Worker itself routes /s/<token> to `share.html`; in dev this
+ * plugin stands in for all of them.
  */
 function pageRoutes(): Plugin {
+    const extensionless = ['app', 'privacy', 'terms', 'changelog']
     return {
         name: 'papertrail-page-routes',
         configureServer(server) {
             server.middlewares.use((req, _res, next) => {
                 if (!req.url) return next()
                 if (/^\/s\/[^/?]*\/?(\?.*)?$/.test(req.url)) req.url = '/share.html'
-                else if (/^\/app\/?(\?.*)?$/.test(req.url))
-                    req.url = req.url.replace(/^\/app\/?/, '/app.html')
+                else {
+                    for (const name of extensionless) {
+                        const route = new RegExp(`^/${name}/?(\\?.*)?$`)
+                        if (!route.test(req.url)) continue
+                        req.url = req.url.replace(new RegExp(`^/${name}/?`), `/${name}.html`)
+                        break
+                    }
+                }
                 next()
             })
         }
@@ -90,13 +98,21 @@ function page(name: string): string {
 }
 
 /**
- * The hosted build is three pages: the landing at /, the editor at /app and the share viewer at
- * /s/<token>. The portable build is the editor alone — no server to land on or share from.
+ * The hosted build includes the landing at /, the editor at /app, the share viewer at
+ * /s/<token>, the changelog, and the legal pages. The portable build is the editor
+ * alone — no server to land on or share from.
  */
 function pageInputs(mode: string): Record<string, string> {
     return mode === 'singlefile'
         ? { app: page('app') }
-        : { index: page('index'), app: page('app'), share: page('share') }
+        : {
+              index: page('index'),
+              app: page('app'),
+              share: page('share'),
+              privacy: page('privacy'),
+              terms: page('terms'),
+              changelog: page('changelog')
+          }
 }
 
 export default defineConfig(({ mode }) => ({
@@ -128,8 +144,6 @@ export default defineConfig(({ mode }) => ({
         target: 'es2022',
         outDir: mode === 'singlefile' ? 'dist-single' : 'dist',
         emptyOutDir: true,
-        // The hosted build is three pages: the landing at /, the editor at /app and the share viewer
-        // at /s/<token>. The portable build is the editor alone — no server to land on or share from.
         rollupOptions: { input: pageInputs(mode) },
         // The portable build has to carry the fonts inline; the normal build fetches
         // only the family in use, so there they stay separate files.

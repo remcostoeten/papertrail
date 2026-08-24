@@ -1,5 +1,5 @@
 import { getState, library, mergeLibrary, persist } from '@/app/store'
-import { wireBuildInfo } from '@/app/build-info'
+import { wireBuildInfo } from '@/ui/dom/build-info'
 import { wireChrome } from '@/app/chrome'
 import { wireMetrics } from '@/app/metrics'
 import { wireDrawerControls } from '@/ui/drawer/render-drawer-state'
@@ -32,7 +32,7 @@ wireToolbar()
 wireLibrary()
 wireSectionNav()
 wireInlineEdit()
-wireBuildInfo()
+wireBuildInfo('buildInfo')
 
 const accountReady = initializeAccount(library)
 

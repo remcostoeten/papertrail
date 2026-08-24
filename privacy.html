@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Privacy — Papertrail</title>
+        <meta
+            name="description"
+            content="What Papertrail stores, where it lives, and the control you keep over it. Local-first by default: your résumé stays on your device unless you sync or share it."
+        />
+        <meta name="application-name" content="Papertrail" />
+        <meta name="robots" content="index, follow" />
+        <meta name="color-scheme" content="light dark" />
+        <link rel="canonical" href="https://resume-creator.remcostoeten.nl/privacy" />
+        <link rel="icon" href="/favicon.ico" sizes="16x16 32x32" />
+        <link rel="icon" type="image/png" href="/src/assets/brand/favicon.png" sizes="64x64" />
+        <link
+            rel="apple-touch-icon"
+            href="/src/assets/brand/apple-touch-icon.png"
+            sizes="180x180"
+        />
+        <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)" />
+        <meta name="theme-color" content="#0f0f0f" media="(prefers-color-scheme: dark)" />
+        <link rel="stylesheet" href="/src/styles/landing.css" />
+    </head>
+    <body>
+        <a class="skip" href="#main">Skip to content</a>
+
+        <div class="page">
+            <header class="site-head">
+                <div class="shell head-row">
+                    <a class="brand" href="/" aria-label="Papertrail home">
+                        <img src="/src/assets/brand/mark.png" alt="" width="36" height="36" />
+                        <span>Papertrail</span>
+                    </a>
+                    <nav class="head-nav" aria-label="Primary">
+                        <a class="pill pill-solid" href="/app">Open app</a>
+                    </nav>
+                </div>
+            </header>
+
+            <main id="main" class="legal shell">
+                <h1>Privacy</h1>
+                <p class="legal-lede">
+                    Papertrail is local-first. The default is that your résumé never leaves your
+                    device — everything below only applies once you choose to sign in or share.
+                </p>
+
+                <section>
+                    <h2>Drafts stay local by default</h2>
+                    <p>
+                        Papertrail saves drafts in this browser. They leave this device only when
+                        you sign in to sync them or create a share link. There is no account
+                        requirement, no analytics script, and no tracking on any page.
+                    </p>
+                </section>
+
+                <section>
+                    <h2>Signing in</h2>
+                    <p>
+                        Signing in is optional; it exists so your résumé library follows you between
+                        devices. Your library is synced to Papertrail’s Cloudflare database. Google
+                        or GitHub provides your name, verified email address, and optional profile
+                        picture — Papertrail never receives your provider password. If you sign in
+                        by email instead, your address is used only to send you a one-time sign-in
+                        link, and the link’s token is stored as a hash.
+                    </p>
+                </section>
+
+                <section>
+                    <h2>Cookies</h2>
+                    <p>
+                        One cookie, <code>papertrail_session</code>, keeps you signed in for up to
+                        thirty days. It is set only after you sign in, and signing out removes it.
+                        There are no advertising, analytics, or third-party cookies.
+                    </p>
+                </section>
+
+                <section>
+                    <h2>Share links</h2>
+                    <p>
+                        A link contains a frozen résumé snapshot and works for anyone who has its
+                        unguessable URL. Activity stores the time, action, country, and referring
+                        site — not IP addresses, user agents, or fingerprints. You can turn each
+                        link off from Drafts at any time.
+                    </p>
+                </section>
+
+                <section>
+                    <h2>Your control</h2>
+                    <p>
+                        You can delete drafts, turn off share links, and sign out at any point from
+                        inside the app. Anything stored only on this device is yours to clear
+                        through your browser’s site data settings.
+                    </p>
+                </section>
+
+                <section>
+                    <h2>Questions</h2>
+                    <p>
+                        Papertrail is open source, so the claims above are checkable. Ask anything
+                        or report a concern on
+                        <a
+                            class="legal-link"
+                            href="https://github.com/remcostoeten/papertrail"
+                            rel="noopener"
+                            >GitHub</a
+                        >.
+                    </p>
+                </section>
+            </main>
+
+            <footer class="site-foot">
+                <div class="shell foot-row">
+                    <p>© 2026 Papertrail</p>
+                    <nav aria-label="Footer">
+                        <a href="/app">Open app</a>
+                        <a href="/">Home</a>
+                        <a href="/privacy">Privacy</a>
+                        <a href="/changelog">Changelog</a>
+                        <a href="/terms">Terms</a>
+                    </nav>
+                    <a
+                        class="foot-icon"
+                        href="https://github.com/remcostoeten"
+                        rel="noopener"
+                        aria-label="Remco Stoeten on GitHub"
+                    >
+                        <svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true">
+                            <path
+                                fill="currentColor"
+                                d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.4 7.4 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"
+                            />
+                        </svg>
+                    </a>
+                </div>
+            </footer>
+        </div>
+    </body>
+</html>

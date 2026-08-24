@@ -53,27 +53,6 @@
     letter-spacing: 0.08em;
     text-transform: uppercase;
 }
-.trust-drawer {
-    width: min(430px, 92vw);
-}
-.trust-list {
-    display: grid;
-    gap: 16px;
-    margin-top: 22px;
-}
-.trust-list section {
-    padding-bottom: 16px;
-    border-bottom: 1px solid var(--line);
-}
-.trust-list h3 {
-    margin: 0 0 5px;
-    font-size: 13px;
-}
-.trust-list p {
-    margin: 0;
-    color: var(--ink-soft);
-    font-size: 13px;
-}
 .drawer .group {
     margin-top: 18px;
 }
@@ -151,6 +130,12 @@ input.swatch::-moz-color-swatch {
 .seg button[aria-pressed='true'] {
     background: var(--active-surface);
     color: var(--ink);
+}
+/* .seg clips its children, so the offset outline would survive only as slivers at the
+   segment borders — draw the ring inside the button instead. */
+.seg button:focus-visible {
+    outline: none;
+    box-shadow: inset 0 0 0 2px var(--ring);
 }
 
 .range-row {

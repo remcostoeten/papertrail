@@ -1,4 +1,4 @@
-import { byId, el, frag } from '@/ui/dom/el'
+import { byId, el, frag } from './el'
 
 const REPO = 'https://github.com/remcostoeten/papertrail'
 
@@ -19,9 +19,14 @@ function commitLine(): HTMLElement {
     ])
 }
 
-export function wireBuildInfo(): void {
-    const host = byId('buildInfo')
-    host.appendChild(
+/** The one-line form for the app bar: version and deployed commit, no author. */
+export function buildStamp(): DocumentFragment {
+    return frag([el('span', { class: 'build-version', text: `v${__APP_VERSION__}` }), commitLine()])
+}
+
+/** Fills the element with the given id with the version, deployed commit and author. */
+export function wireBuildInfo(hostId: string): void {
+    byId(hostId).appendChild(
         frag([
             el('span', { class: 'build-version', text: `Papertrail v${__APP_VERSION__}` }),
             commitLine(),

@@ -16,7 +16,6 @@
     font-size: 12px;
     font-weight: 500;
     line-height: 1.35;
-    white-space: nowrap;
     box-shadow: var(--shadow);
     pointer-events: none;
     opacity: 0;
@@ -68,8 +67,7 @@
     transition: none;
 }
 .tip-label {
-    overflow: hidden;
-    text-overflow: ellipsis;
+    text-wrap: pretty;
 }
 .tip-key {
     flex: none;

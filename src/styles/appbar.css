@@ -21,9 +21,6 @@
     align-items: center;
     gap: 4px;
 }
-.trust-actions {
-    margin-left: auto;
-}
 .appbar-sep {
     width: 1px;
     height: 20px;
@@ -35,6 +32,21 @@
     gap: 8px;
     margin-right: auto;
     min-width: 0;
+}
+.brand-home {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    padding: 4px 6px;
+    margin: -4px -6px;
+    border-radius: 8px;
+    color: inherit;
+    text-decoration: none;
+    transition: background 0.12s ease;
+}
+.brand-home:hover {
+    background: var(--hover-surface);
 }
 .brand-mark {
     display: block;
@@ -123,6 +135,31 @@ body:has(.library-view.open) .draft-switcher svg {
     align-items: center;
     gap: 8px;
     min-width: 0;
+}
+.build-stamp {
+    display: none;
+    align-items: baseline;
+    gap: 6px;
+    font-size: 11px;
+    line-height: 1;
+    color: var(--ink-faint);
+    white-space: nowrap;
+}
+.build-stamp .build-commit {
+    font-family: ui-monospace, monospace;
+    color: inherit;
+    text-decoration: none;
+}
+.build-stamp .build-commit:hover {
+    color: var(--ink);
+}
+.build-stamp .build-date {
+    display: none;
+}
+@media (min-width: 900px) {
+    .build-stamp:not([hidden]) {
+        display: inline-flex;
+    }
 }
 .account-btn {
     display: grid;
@@ -347,6 +384,46 @@ body:has(.library-view.open) .draft-switcher svg {
 .btn.icon-only {
     padding: 7px 9px;
 }
+/* Faces stack in one grid cell so the button keeps the width of its widest state
+   and the swap is a pure opacity/transform crossfade — no layout shift. */
+.btn-status {
+    display: inline-grid;
+    justify-items: center;
+    align-items: center;
+}
+.btn-status .btn-face {
+    grid-area: 1 / 1;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    white-space: nowrap;
+    opacity: 0;
+    transform: translateY(4px);
+    transition:
+        opacity 180ms var(--ease-out),
+        transform 180ms var(--ease-out);
+}
+.btn-status[data-status='idle'] .btn-face[data-face='idle'],
+.btn-status[data-status='busy'] .btn-face[data-face='busy'],
+.btn-status[data-status='done'] .btn-face[data-face='done'],
+.btn-status[data-status='error'] .btn-face[data-face='error'] {
+    opacity: 1;
+    transform: none;
+}
+.btn-spin {
+    animation: btn-spin 800ms linear infinite;
+}
+@keyframes btn-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .btn-status .btn-face {
+        transform: none;
+    }
+}
+
 .btn-pair {
     display: inline-flex;
 }
@@ -358,6 +435,9 @@ body:has(.library-view.open) .draft-switcher svg {
     border-top-left-radius: 0;
     border-bottom-left-radius: 0;
     margin-left: -1px;
+}
+.btn-pair .btn.primary:last-child {
+    box-shadow: inset 1px 0 0 color-mix(in srgb, var(--accent-ink) 25%, transparent);
 }
 
 /* On a phone the bar is two rows: the brand and account, then one horizontally scrolling row
@@ -386,10 +466,7 @@ body:has(.library-view.open) .draft-switcher svg {
     .appbar-actions > * {
         flex: none;
     }
-    .trust-actions {
-        margin-left: 0;
-    }
-    .appbar-actions #pdfBtn {
+    .appbar-actions #pdfSplit {
         order: 1;
         position: sticky;
         right: 0;

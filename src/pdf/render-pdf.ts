@@ -31,9 +31,14 @@ export async function renderPdf(state: Resume, name: string): Promise<Uint8Array
     return serializePdf(doc, photo, metaFor(state, name))
 }
 
-export function downloadPdf(bytes: Uint8Array, filename: string): void {
+/** Callers must revoke the URL themselves once the document no longer needs it. */
+export function pdfObjectUrl(bytes: Uint8Array): string {
     const blob = new Blob([bytes as BlobPart], { type: 'application/pdf' })
-    const url = URL.createObjectURL(blob)
+    return URL.createObjectURL(blob)
+}
+
+export function downloadPdf(bytes: Uint8Array, filename: string): void {
+    const url = pdfObjectUrl(bytes)
     const link = document.createElement('a')
     link.href = url
     link.download = filename
