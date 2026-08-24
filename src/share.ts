@@ -1,5 +1,3 @@
-import '@/styles/share.css'
-
 import { byId, el } from '@/ui/dom/el'
 import { COPY_PARAM } from '@/core/constants'
 import { migrate } from '@/core/state'

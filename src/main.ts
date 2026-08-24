@@ -1,5 +1,3 @@
-import '@/styles/index.css'
-
 import { getState, library, mergeLibrary, persist } from '@/app/store'
 import { wireBuildInfo } from '@/app/build-info'
 import { wireChrome } from '@/app/chrome'
