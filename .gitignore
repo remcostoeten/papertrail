@@ -12,3 +12,7 @@ worker/.dev.vars
 set-oauth.sh
 .env
 .vercel
+.mcp.json
+bun.lock
+components.json
+linkedin-*.png

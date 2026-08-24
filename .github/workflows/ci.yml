@@ -22,10 +22,14 @@ jobs:
 
             - run: pnpm typecheck
 
+            - run: pnpm typecheck:worker
+
             - run: pnpm lint
 
             - run: pnpm format:check
 
             - run: pnpm test
+
+            - run: pnpm test:worker
 
             - run: pnpm build

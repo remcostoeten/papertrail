@@ -62,11 +62,12 @@ actually be.
 | `pnpm build:shots`  | Regenerate the screenshots and GIFs in `docs/media/`          |
 | `pnpm preview`      | Serve the production build                                    |
 | `pnpm typecheck`    | `tsc --noEmit`                                                |
-| `pnpm lint`         | ESLint, zero warnings tolerated                               |
-| `pnpm format`       | Prettier write                                                |
+| `pnpm lint`         | oxlint, zero warnings tolerated                               |
+| `pnpm format`       | oxfmt write                                                   |
 | `pnpm test`         | Vitest, including the golden-file PDF comparisons             |
 
-CI runs typecheck, lint, format check, tests, and build on every push and pull request.
+CI runs typecheck (app and Worker), lint, format check, tests (app and Worker), and build on every
+push and pull request.
 
 ## The draft library
 
