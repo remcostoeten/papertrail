@@ -1,5 +1,17 @@
+import { ACCENTS, TEMPLATES } from '@/core/constants'
 import { el } from '@/ui/dom/el'
 import { IC, icon, type IconName } from '@/ui/dom/icons'
+import { SEGMENTS, buildSegment } from '@/ui/dom/segment'
+import { swatchButton } from '@/ui/dom/swatch'
+import { templateOption } from '@/ui/dom/template-option'
+import type { FontKey, TemplateKey } from '@/core/types'
+
+/** What the mock's live controls do to the hero's sheet. */
+export type MockActions = {
+    template: (key: TemplateKey) => void
+    accent: (color: string) => void
+    font: (key: FontKey) => void
+}
 
 type NavRow = {
     label: string
@@ -12,6 +24,8 @@ type Tool = {
     key: string
     label: string
     glyph: IconName
+    /** Present on the three tools that are live rather than scenery. */
+    pop?: (actions: MockActions) => HTMLElement
 }
 
 const NAV_ROWS: NavRow[] = [
@@ -24,19 +38,13 @@ const NAV_ROWS: NavRow[] = [
 ]
 
 const TOOLS: Tool[] = [
-    { key: 'template', label: 'Template', glyph: 'template' },
-    { key: 'accent', label: 'Accent color', glyph: 'palette' },
-    { key: 'font', label: 'Typeface', glyph: 'type' },
+    { key: 'template', label: 'Template', glyph: 'template', pop: templatePop },
+    { key: 'accent', label: 'Accent color', glyph: 'palette', pop: accentPop },
+    { key: 'font', label: 'Typeface', glyph: 'type', pop: fontPop },
     { key: 'size', label: 'Text size', glyph: 'textSize' },
     { key: 'spacing', label: 'Density', glyph: 'density' },
     { key: 'margin', label: 'Margins', glyph: 'margins' },
     { key: 'pageSize', label: 'Page size', glyph: 'page' }
-]
-
-const TEMPLATES = [
-    { key: 'classic', label: 'Classic' },
-    { key: 'ledger', label: 'Ledger' },
-    { key: 'plain', label: 'Plain' }
 ]
 
 /** The app bar's own glyphs live in `app.html`'s static markup rather than in `IC`. */
@@ -217,30 +225,57 @@ function editorPane(): HTMLElement {
     ])
 }
 
-function templatePop(onPick: (key: string) => void): HTMLElement {
-    return el('div', { class: 'tool-pop', role: 'dialog', 'aria-label': 'Template' }, [
-        el('div', { class: 'tool-pop-title', text: 'Template' }),
-        el(
-            'div',
-            { class: 'tpl-grid' },
-            TEMPLATES.map(template =>
-                el(
-                    'button',
-                    {
-                        type: 'button',
-                        class: 'tpl-option',
-                        'data-template': template.key,
-                        'aria-pressed': String(template.key === 'classic'),
-                        onclick: () => onPick(template.key)
-                    },
-                    [
-                        el('span', { class: 'tpl-thumb', 'aria-hidden': 'true' }),
-                        el('span', { text: template.label })
-                    ]
-                )
-            )
-        )
+/** Marks one button of a group as the chosen one, the way the editor's own controls do. */
+function choose(group: HTMLElement[], picked: HTMLElement): void {
+    group.forEach(button => button.setAttribute('aria-pressed', String(button === picked)))
+}
+
+function pop(label: string, body: HTMLElement): HTMLElement {
+    return el('div', { class: 'tool-pop', role: 'dialog', 'aria-label': label }, [
+        el('div', { class: 'tool-pop-title', text: label }),
+        body
     ])
+}
+
+function templatePop(actions: MockActions): HTMLElement {
+    const options: HTMLElement[] = []
+    TEMPLATES.forEach(template => {
+        const option = templateOption(template, () => {
+            choose(options, option)
+            actions.template(template.key)
+        })
+        option.setAttribute('aria-pressed', String(template.key === 'classic'))
+        options.push(option)
+    })
+    return pop('Template', el('div', { class: 'tpl-grid' }, options))
+}
+
+function accentPop(actions: MockActions): HTMLElement {
+    const swatches: HTMLElement[] = []
+    ACCENTS.forEach((color, i) => {
+        const swatch = swatchButton(color, () => {
+            choose(swatches, swatch)
+            actions.accent(color)
+        })
+        swatch.setAttribute('aria-pressed', String(i === 0))
+        swatches.push(swatch)
+    })
+    return pop('Accent color', el('div', { class: 'swatches' }, swatches))
+}
+
+function fontPop(actions: MockActions): HTMLElement {
+    const seg = buildSegment('font')
+    const buttons = Array.from(seg.children) as HTMLElement[]
+    SEGMENTS.font.options.forEach((option, i) => {
+        const button = buttons[i]
+        if (!button) return
+        button.setAttribute('aria-pressed', String(option.value === 'serif'))
+        button.addEventListener('click', () => {
+            choose(buttons, button)
+            actions.font(option.value as FontKey)
+        })
+    })
+    return pop('Typeface', seg)
 }
 
 function toolButton(tool: Tool, index: number, onClick?: () => void): HTMLElement {
@@ -267,22 +302,32 @@ function toolButton(tool: Tool, index: number, onClick?: () => void): HTMLElemen
     return button
 }
 
-function toolRail(onPick: (key: string) => void): HTMLElement {
+function closeTools(rail: HTMLElement): void {
+    rail.querySelectorAll<HTMLElement>('.tool.open').forEach(item => {
+        item.classList.remove('open')
+        item.querySelector('.tool-btn')?.setAttribute('aria-expanded', 'false')
+    })
+}
+
+function toolRail(actions: MockActions): HTMLElement {
     const rail = el(
         'div',
         { class: 'tools-rail' },
         TOOLS.map((tool, i) => {
             const item = el('div', { class: `tool${i >= TOOLS.length - 3 ? ' tool-up' : ''}` })
-            if (tool.key !== 'template') {
+            item.dataset.tool = tool.key
+            if (!tool.pop) {
                 item.appendChild(toolButton(tool, i))
                 return item
             }
             item.classList.add('tool-live')
             const button = toolButton(tool, i, () => {
-                const open = item.classList.toggle('open')
+                const open = !item.classList.contains('open')
+                closeTools(rail)
+                item.classList.toggle('open', open)
                 button.setAttribute('aria-expanded', String(open))
             })
-            item.append(button, templatePop(onPick))
+            item.append(button, tool.pop(actions))
             return item
         })
     )
@@ -300,9 +345,9 @@ function toolRail(onPick: (key: string) => void): HTMLElement {
 /**
  * Dresses the hero's résumé sheet in the editor's own chrome — app bar, section
  * navigator, form column and stage rail — so the landing page shows the real thing.
- * Only the template picker in the rail is live; the rest is scenery.
+ * Template, accent and typeface in the rail are live; the rest is scenery.
  */
-export function mountAppMock(onPickTemplate: (key: string) => void): void {
+export function mountAppMock(actions: MockActions): void {
     const mock = document.getElementById('appMock')
     const workspace = mock?.querySelector('.workspace')
     const stage = workspace?.querySelector('.stage')
@@ -312,5 +357,5 @@ export function mountAppMock(onPickTemplate: (key: string) => void): void {
     mock.insertBefore(appbar(), workspace)
     workspace.insertBefore(sectionNav(), stage)
     workspace.insertBefore(editorPane(), stage)
-    tools.appendChild(toolRail(onPickTemplate))
+    tools.appendChild(toolRail(actions))
 }

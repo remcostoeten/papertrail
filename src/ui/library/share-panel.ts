@@ -1,3 +1,4 @@
+import { track } from '@/analytics/track'
 import { el } from '@/ui/dom/el'
 import { enterTransient } from '@/ui/dom/motion'
 import { showNotice } from '@/ui/dom/notice'
@@ -149,6 +150,7 @@ export function shareAction(draftId: Uid): HTMLElement | null {
                     enteringDraftId = draftId
                     replaceShare(created)
                     showNotice('Share link created.')
+                    track('share.create')
                 } else failed('That link could not be made. Check your connection and try again.')
             }),
         { disabled: busy, name: 'share' }

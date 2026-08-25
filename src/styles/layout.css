@@ -68,16 +68,21 @@
         border-radius: 7px;
         border: 1px solid var(--line);
         background: var(--panel);
+        color: var(--ink-soft);
         font-weight: 600;
+        transition:
+            background-color var(--focus-t) ease,
+            color var(--focus-t) ease,
+            box-shadow var(--focus-t) ease;
+    }
+    .mobile-tabs button:hover {
+        background: var(--hover-surface);
+        color: var(--ink);
     }
     .mobile-tabs button[aria-selected='true'] {
         background: var(--active-surface);
         color: var(--ink);
         border-color: var(--selected-border);
-    }
-    .mobile-tabs button:focus-visible {
-        outline: 2px solid var(--ring);
-        outline-offset: 2px;
     }
     body[data-view='edit'] .stage {
         display: none;

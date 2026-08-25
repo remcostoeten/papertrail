@@ -3,6 +3,8 @@
 @import './appbar.css';
 @import './sheet.css';
 @import './templates.css';
+/* Last: its rules tie with each component's own :hover on specificity and must win the tie. */
+@import './focus.css';
 @import './print.css';
 
 .share-stage {
@@ -25,6 +27,24 @@
 .share-heading[hidden],
 .share-tools[hidden] {
     display: none;
+}
+
+/* The one moment in the product a reader sees exactly once: the résumé arriving after the
+   fetch. It gets a longer beat than any editor surface, and the sheet trails the heading so
+   the two read as one arrival rather than a simultaneous pop. */
+.share-stage .share-heading,
+.share-stage .sheet-wrap {
+    transition:
+        opacity 450ms var(--ease-out),
+        transform 450ms var(--ease-out);
+}
+.share-stage .sheet-wrap {
+    transition-delay: 60ms;
+}
+.share-stage .share-heading[data-starting-style],
+.share-stage .sheet-wrap[data-starting-style] {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
 }
 
 /* ---------- Reader's controls ---------- */
@@ -64,10 +84,14 @@
     background: transparent;
     color: var(--ink-soft);
     cursor: pointer;
-    transition: transform 160ms var(--ease-out);
+    transition:
+        background-color var(--focus-t) ease,
+        color var(--focus-t) ease,
+        box-shadow var(--focus-t) ease,
+        transform 160ms var(--ease-out);
 }
 .share-tools .icon-btn:hover:not(:disabled) {
-    background: var(--panel-2);
+    background: var(--hover-surface);
     color: var(--ink);
 }
 .share-tools .icon-btn:active:not(:disabled) {
@@ -156,5 +180,14 @@ body.share .fit-badge {
 @media (prefers-reduced-motion: reduce) {
     .share-tools .icon-btn {
         transition-duration: 100ms;
+    }
+    .share-stage .share-heading,
+    .share-stage .sheet-wrap {
+        transition: opacity 200ms var(--ease-out);
+        transition-delay: 0s;
+    }
+    .share-stage .share-heading[data-starting-style],
+    .share-stage .sheet-wrap[data-starting-style] {
+        transform: none;
     }
 }

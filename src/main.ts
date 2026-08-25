@@ -1,3 +1,4 @@
+import { startAnalytics } from '@/analytics/track'
 import { getState, library, mergeLibrary, persist } from '@/app/store'
 import { wireBuildInfo } from '@/ui/dom/build-info'
 import { wireChrome } from '@/app/chrome'
@@ -15,6 +16,8 @@ import { forgetShares, loadShares } from '@/ui/library/share-panel'
 import { maybeStartTour } from '@/ui/tour/tour'
 import { wireTooltips } from '@/ui/dom/tooltip'
 import { claimCopyRequest, settleCopyRequest } from '@/app/copy-shared'
+
+startAnalytics('editor')
 
 setRefreshers({ all: renderAll, preview: renderPreviewOnly, editor: renderEditorOnly })
 claimCopyRequest()

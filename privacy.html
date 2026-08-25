@@ -51,7 +51,8 @@
                     <p>
                         Papertrail saves drafts in this browser. They leave this device only when
                         you sign in to sync them or create a share link. There is no account
-                        requirement, no analytics script, and no tracking on any page.
+                        requirement. The analytics described below counts pages and actions; it
+                        never reads, sends, or stores anything you type into a résumé.
                     </p>
                 </section>
 
@@ -72,7 +73,53 @@
                     <p>
                         One cookie, <code>papertrail_session</code>, keeps you signed in for up to
                         thirty days. It is set only after you sign in, and signing out removes it.
-                        There are no advertising, analytics, or third-party cookies.
+                        There are no advertising, analytics, or third-party cookies — the analytics
+                        below is cookie-free and uses browser storage instead.
+                    </p>
+                </section>
+
+                <section>
+                    <h2>Analytics</h2>
+                    <p>
+                        Every page runs
+                        <a
+                            class="legal-link"
+                            href="https://www.npmjs.com/package/@remcostoeten/analytics"
+                            rel="noopener"
+                            >@remcostoeten/analytics</a
+                        >, a self-hosted, cookie-free tracker. It records which page you opened and
+                        which actions you took — exporting a PDF, importing a file, changing
+                        template, starting the tour — alongside your referrer, page load timings,
+                        scroll depth, time on page, browser user agent and language, screen and
+                        window size, time zone, connection type, and any <code>utm_</code> campaign
+                        parameters in the URL. Uncaught JavaScript errors are reported so bugs get
+                        fixed.
+                    </p>
+                    <p>
+                        It never sends the contents of a résumé, a file name, an email address, or a
+                        share link’s token — a shared résumé is counted against
+                        <code>/s</code>, never its full address. Events carry a random visitor ID in
+                        <code>localStorage</code> and a session ID in
+                        <code>sessionStorage</code> that expires after thirty minutes; neither is
+                        tied to your account. Data goes to Papertrail’s own ingestion service, is
+                        never sold or shared, and IP addresses are hashed rather than stored.
+                    </p>
+                    <p>
+                        If your browser sends <em>Do Not Track</em>, nothing is collected at all.
+                        Otherwise you can switch it off here — this deletes the stored identifiers
+                        and remembers the choice in this browser.
+                    </p>
+                    <p class="legal-action">
+                        <button
+                            class="pill pill-quiet"
+                            type="button"
+                            id="analyticsOptOut"
+                            aria-pressed="false"
+                            disabled
+                        >
+                            Turn analytics off
+                        </button>
+                        <span id="analyticsOptOutState" role="status"></span>
                     </p>
                 </section>
 
@@ -136,5 +183,6 @@
                 </div>
             </footer>
         </div>
+        <script type="module" src="/src/static-page.ts"></script>
     </body>
 </html>

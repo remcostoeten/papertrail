@@ -1,0 +1,224 @@
+/* ---------- Focus ----------
+   Focus is a surface state, not a ring. A focused control steps one rung past its own hover
+   on the `--hover-surface` / `--focus-surface` / `--active-surface` ladder in base.css, its
+   ink goes to full contrast, and a hairline is drawn *inside* its own box. Nothing is painted
+   outside the element, so a focused control reads as lit within the dark surface rather than
+   outlined by the browser.
+
+   Everything here keys off :focus-visible, so a pointer click leaves nothing behind.
+
+   This file is imported last on purpose. Almost every rule is one class plus :focus-visible —
+   exactly the specificity a component's own :hover rule carries — and focus has to win that
+   tie for a control that is hovered and focused at the same time. Moving this earlier in the
+   import list silently hands those ties back to :hover. */
+
+/* The floor. Zero-specificity, so every rule below overrides it, and it only claims elements
+   that are interactive by contract — a focusable container keeps the UA outline instead. */
+:where(
+    button,
+    summary,
+    [role='button'],
+    [role='menuitem'],
+    [role='tab'],
+    [tabindex]:not([tabindex='-1'])
+):focus-visible {
+    outline: none;
+    background-color: var(--focus-surface);
+    color: var(--ink);
+    box-shadow: var(--focus-inset);
+}
+
+/* A link has no box to light up, so it takes the contrast half of the language on its own. */
+:where(a[href]):focus-visible {
+    outline: none;
+    color: var(--ink);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+/* Quiet controls: transparent or panel-coloured, soft ink at rest. The bulk of the app. */
+.btn:focus-visible,
+.icon-btn:focus-visible,
+.account-btn:focus-visible,
+.account-menu-item:focus-visible,
+.draft-switcher:focus-visible,
+.brand-home:focus-visible,
+.nav-toggle:focus-visible,
+.nav-add:focus-visible,
+.add-entry:focus-visible,
+.rich-toolbar button:focus-visible,
+.tool-btn:focus-visible,
+.tighten-btn:focus-visible,
+.tighten-option:focus-visible,
+.welcome-action:focus-visible,
+.welcome-dismiss:focus-visible,
+.share-chip:focus-visible,
+.share-tools .icon-btn:focus-visible,
+.seg button:focus-visible,
+.view-seg button:focus-visible,
+.mobile-tabs button:focus-visible,
+.tpl-option:focus-visible,
+.template-card-action:focus-visible {
+    outline: none;
+    background-color: var(--focus-surface);
+    color: var(--ink);
+    box-shadow: var(--focus-inset);
+    text-decoration: none;
+}
+
+/* Focusing something already selected must not walk it back down the ladder: it keeps the
+   selected surface and takes only the hairline and the ink bump as the focus cue. */
+.seg button[aria-pressed='true']:focus-visible,
+.view-seg button[aria-pressed='true']:focus-visible,
+.mobile-tabs button[aria-selected='true']:focus-visible,
+.tool-btn[aria-expanded='true']:focus-visible,
+.tighten-btn[aria-expanded='true']:focus-visible,
+.account-btn[aria-expanded='true']:focus-visible {
+    background-color: var(--active-surface);
+}
+/* The picked template and the current draft mark themselves with a border rather than a
+   surface, so focus has to hand that border back after overriding it. */
+.tpl-option[aria-pressed='true']:focus-visible {
+    background-color: var(--active-surface);
+    border-color: var(--selected-border);
+    box-shadow:
+        var(--focus-inset),
+        0 0 0 2px var(--selected-ring);
+}
+.draft-card.current:has(:focus-visible) {
+    border-color: var(--selected-border);
+    box-shadow: 0 0 0 2px var(--selected-ring);
+}
+
+/* Solid buttons are already the brightest thing in the row, so their focus runs the other
+   way: the hairline is drawn in the ink colour, inside the fill. */
+.btn.primary:focus-visible,
+.welcome-action.primary:focus-visible {
+    background-color: var(--accent);
+    color: var(--accent-ink);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent-ink) 36%, transparent);
+    filter: brightness(1.04);
+}
+/* The pair's divider is an inset shadow too, and it outranks the rule above. */
+.btn-pair .btn.primary:last-child:focus-visible {
+    box-shadow:
+        inset 1px 0 0 color-mix(in srgb, var(--accent-ink) 25%, transparent),
+        inset 0 0 0 1px color-mix(in srgb, var(--accent-ink) 36%, transparent);
+}
+
+/* Controls that ship no transition of their own would otherwise snap between the rungs.
+   Anything with its own transition list is retimed where it is declared instead — setting it
+   from here would clobber the transform and filter halves of those lists. */
+.account-btn,
+.account-menu-item,
+.tighten-option,
+.draft-switcher,
+.nav-toggle,
+.draft-name,
+.share-chip {
+    transition:
+        background-color var(--focus-t) ease,
+        border-color var(--focus-t) ease,
+        color var(--focus-t) ease,
+        box-shadow var(--focus-t) ease;
+}
+
+/* The nav row paints its hover as a pseudo-element behind the whole row, so a focused link
+   lights the row rather than the text box inside it. */
+.nav-item:has(.nav-link:focus-visible)::after {
+    display: block;
+    opacity: 1;
+    animation: none;
+    background: var(--focus-surface);
+}
+.nav-link:focus-visible {
+    outline: none;
+    color: var(--ink);
+    background-color: transparent;
+    box-shadow: none;
+}
+.nav-item.active:has(.nav-link:focus-visible) {
+    box-shadow: var(--shadow), var(--focus-inset);
+}
+
+/* A draft card is a thumbnail that fills its own button, so there is no background left to
+   step; the card around it takes the surface change and the thumbnail takes a flat scrim. */
+.draft-card:has(:focus-visible) {
+    background: var(--focus-surface);
+    border-color: color-mix(in srgb, var(--ink) 22%, var(--line));
+}
+.draft-open:focus-visible {
+    outline: none;
+    background: var(--panel-2);
+    box-shadow: none;
+}
+.draft-open:focus-visible .draft-thumb::before {
+    content: '';
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    background: color-mix(in srgb, var(--ink) 11%, transparent);
+    pointer-events: none;
+}
+
+/* Bare text with no padding of its own: a surface behind it would hug the glyphs. It takes
+   the card's own focus surface and answers with contrast, the way its hover does. */
+.draft-name:focus-visible {
+    outline: none;
+    color: var(--ink);
+    background: none;
+    box-shadow: none;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+/* A swatch *is* its colour — nothing underneath to light up. It borrows the pressed state's
+   own neutral halo at reduced strength, plus the hover lift, so the three stay separable. */
+.swatch:focus-visible {
+    outline: none;
+    border-color: var(--panel);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--ink) 26%, transparent);
+    transform: scale(1.08);
+}
+.swatch[aria-pressed='true']:focus-visible {
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--ink) 40%, transparent);
+}
+
+/* A range draws its own track and thumb, so the surface goes behind the whole control —
+   without this it is the one thing in the app left holding the UA's outline. */
+input[type='range']:focus-visible {
+    outline: none;
+    background-color: var(--focus-surface);
+    border-radius: 999px;
+}
+
+/* Five pixels of dot: it can only go to the selected width and full contrast. */
+.tour-dot:focus-visible {
+    outline: none;
+    width: 12px;
+    background: var(--ink);
+    box-shadow: none;
+}
+
+.skip-link:focus-visible,
+.skip-link:focus {
+    outline: none;
+    background: var(--accent);
+    color: var(--accent-ink);
+    box-shadow: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .swatch:focus-visible {
+        transform: none;
+    }
+}
+
+/* Every rule above trades the outline for a paint change, and forced-colors throws those
+   paints away — so the outline has to come back when it does. */
+@media (forced-colors: active) {
+    :focus-visible {
+        outline: 2px solid Highlight;
+        outline-offset: 2px;
+    }
+}

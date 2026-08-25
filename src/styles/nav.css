@@ -141,6 +141,7 @@
     text-align: left;
     font-size: 13px;
     color: var(--ink-soft);
+    transition: color var(--focus-t) ease;
 }
 .nav-item.active .nav-link {
     color: var(--ink);
@@ -210,6 +211,11 @@
     color: var(--ink-soft);
     font-size: 13px;
     font-weight: 600;
+    transition:
+        background var(--focus-t) ease,
+        border-color var(--focus-t) ease,
+        color var(--focus-t) ease,
+        box-shadow var(--focus-t) ease;
 }
 .nav-add:hover,
 .nav-add.active {

@@ -1,6 +1,7 @@
 :root {
     color-scheme: light;
     --ground: #fafafa;
+    --ground-grad: linear-gradient(180deg, #ffffff 0%, var(--ground) 55%, #f1f1f2 100%);
     --panel: #ffffff;
     --panel-2: #f2f2f2;
     --ink: #171717;
@@ -8,16 +9,21 @@
     --line: #eaeaea;
     --accent: #000000;
     --accent-ink: #ffffff;
-    --ring: #1d4ed8;
     --focus-border: #d4d4d4;
-    --focus-ring: transparent;
     --selected-border: color-mix(in srgb, var(--accent) 48%, var(--line));
     --selected-ring: color-mix(in srgb, var(--accent) 12%, transparent);
     --field-bg: #f1f1f1;
     --field-bg-hover: #ececec;
     --field-bg-focus: #ffffff;
+    /* The four rungs every interactive surface climbs: rest → hover → focus → pressed or
+       selected. They are one ladder on purpose — focus has to sit above hover to be legible
+       when a control is both, and below the selected state so focusing a selected control
+       never makes it look less selected. See focus.css. */
     --hover-surface: color-mix(in srgb, var(--panel) 94%, var(--ink));
-    --active-surface: color-mix(in srgb, var(--panel) 89%, var(--ink));
+    --focus-surface: color-mix(in srgb, var(--panel) 89%, var(--ink));
+    --active-surface: color-mix(in srgb, var(--panel) 85%, var(--ink));
+    --focus-inset: inset 0 0 0 1px color-mix(in srgb, var(--ink) 15%, transparent);
+    --focus-t: 120ms;
     --danger: #ee0000;
     --fit-ok-fg: #0f6d3a;
     --fit-ok-bg: #e8f5ec;
@@ -34,6 +40,7 @@
     :root:not([data-theme='light']) {
         color-scheme: dark;
         --ground: #000000;
+        --ground-grad: linear-gradient(180deg, #141414 0%, #050505 55%, var(--ground) 100%);
         --panel: #0a0a0a;
         --panel-2: #171717;
         --ink: #ededed;
@@ -41,7 +48,6 @@
         --line: #2a2a2a;
         --accent: #ffffff;
         --accent-ink: #000000;
-        --ring: #93c5fd;
         --focus-border: #3d3d3d;
         --field-bg: #151515;
         --field-bg-hover: #1b1b1b;
@@ -59,6 +65,7 @@
 :root[data-theme='dark'] {
     color-scheme: dark;
     --ground: #000000;
+    --ground-grad: linear-gradient(180deg, #141414 0%, #050505 55%, var(--ground) 100%);
     --panel: #0a0a0a;
     --panel-2: #171717;
     --ink: #ededed;
@@ -66,7 +73,6 @@
     --line: #2a2a2a;
     --accent: #ffffff;
     --accent-ink: #000000;
-    --ring: #93c5fd;
     --focus-border: #3d3d3d;
     --field-bg: #151515;
     --field-bg-hover: #1b1b1b;
@@ -96,7 +102,11 @@ html {
     text-size-adjust: 100%;
 }
 body {
-    background: var(--ground);
+    /* Fixed attachment anchors the gradient to the viewport: on desktop the panes scroll
+       internally so the body never grows, but below 900px the page itself scrolls and a
+       document-sized gradient would drift out from under the paper. */
+    background: var(--ground-grad) fixed;
+    background-color: var(--ground);
     color: var(--ink);
     font-family:
         'Public Sans',
@@ -126,8 +136,7 @@ select {
 }
 
 /* The base look for every text-entry control, at zero specificity so any surface can restyle
-   it without an override war. The matching focus rule is not wrapped in :where(), so it beats
-   the generic :focus-visible outline below for these controls. */
+   it without an override war. */
 :where(
     input:not([type='range'], [type='checkbox'], [type='radio'], [type='color'], [type='file']),
     textarea,
@@ -138,8 +147,9 @@ select {
     border-radius: 7px;
     background-color: var(--field-bg);
     transition:
-        border-color 220ms var(--ease-out),
-        background-color 220ms var(--ease-out);
+        border-color var(--focus-t) var(--ease-out),
+        background-color var(--focus-t) var(--ease-out),
+        color var(--focus-t) var(--ease-out);
 }
 :where(
         input:not([type='range'], [type='checkbox'], [type='radio'], [type='color'], [type='file']),
@@ -167,10 +177,7 @@ select:focus-visible {
     outline: none;
     border-color: var(--focus-border);
     background-color: var(--field-bg-focus);
-}
-:focus-visible {
-    outline: 3px solid var(--ring);
-    outline-offset: 3px;
+    color: var(--ink);
 }
 
 .skip-link {

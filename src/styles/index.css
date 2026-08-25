@@ -15,4 +15,6 @@
 @import './tour.css';
 @import './tooltip.css';
 @import './format-bar.css';
+/* Last: its rules tie with each component's own :hover on specificity and must win the tie. */
+@import './focus.css';
 @import './print.css';

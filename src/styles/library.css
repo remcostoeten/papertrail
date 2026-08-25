@@ -318,8 +318,12 @@
     font-size: 12px;
     color: var(--ink-soft);
 }
+.view-seg button:hover {
+    background: var(--hover-surface);
+    color: var(--ink);
+}
 .view-seg button[aria-pressed='true'] {
-    background: var(--panel-2);
+    background: var(--active-surface);
     color: var(--ink);
 }
 
@@ -347,8 +351,9 @@
     border-radius: 10px;
     background: var(--panel);
     transition:
-        box-shadow 0.15s ease,
-        border-color 0.15s ease,
+        background-color var(--focus-t) ease,
+        box-shadow var(--focus-t) ease,
+        border-color var(--focus-t) ease,
         transform 0.15s ease;
 }
 .draft-card:hover,
@@ -371,9 +376,6 @@
     background: var(--panel-2);
     text-align: left;
     cursor: pointer;
-}
-.draft-open:focus-visible {
-    outline-offset: -2px;
 }
 .draft-thumb {
     position: relative;
@@ -406,6 +408,7 @@
 .thumb-sheet .r-edit {
     background: none;
     box-shadow: none;
+    transition: none;
 }
 .draft-foot {
     display: flex;
@@ -457,17 +460,19 @@
     line-height: inherit;
     outline: none;
     transition:
-        background 0.14s var(--ease-out),
-        border-color 0.14s var(--ease-out),
-        box-shadow 0.14s var(--ease-out);
+        background var(--focus-t) var(--ease-out),
+        border-color var(--focus-t) var(--ease-out),
+        color var(--focus-t) var(--ease-out);
 }
 .draft-rename:hover {
     border-color: var(--line);
+    background: var(--field-bg-hover);
 }
 .draft-rename:focus,
 .draft-rename:focus-visible {
     border-color: var(--focus-border);
     background: var(--field-bg-focus);
+    color: var(--ink);
     outline: none;
 }
 .draft-meta time {
@@ -496,9 +501,28 @@
     width: 26px;
     height: 26px;
 }
+/* Arming a delete opens a window that closes on its own, and nothing used to say so — the
+   drain is the window. `--confirm-window` is set from CONFIRM_WINDOW_MS at the one place
+   the timeout is scheduled, so the bar cannot finish early or run past the disarm. */
 .draft-actions .icon-btn.danger.confirming {
+    position: relative;
+    overflow: hidden;
     background: color-mix(in srgb, var(--danger) 16%, transparent);
     color: var(--danger);
+}
+.draft-actions .icon-btn.danger.confirming::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0 0;
+    height: 2px;
+    background: var(--danger);
+    transform-origin: left;
+    animation: confirm-drain var(--confirm-window, 4000ms) linear forwards;
+}
+@keyframes confirm-drain {
+    to {
+        transform: scaleX(0);
+    }
 }
 .lib-list[data-mode='grid'] .draft-actions {
     position: absolute;
@@ -681,5 +705,9 @@
     #exportWrap[data-ending-style],
     .draft-card .share-panel[data-starting-style] {
         transform: none;
+    }
+    /* The bar stays, full width and still: the armed state is what it is for. */
+    .draft-actions .icon-btn.danger.confirming::after {
+        animation: none;
     }
 }

@@ -51,8 +51,9 @@
     text-align: left;
     transition:
         transform 160ms var(--rail-ease),
-        background-color 200ms var(--ease-out),
-        color 200ms var(--ease-out);
+        background-color var(--focus-t) var(--ease-out),
+        color var(--focus-t) var(--ease-out),
+        box-shadow var(--focus-t) var(--ease-out);
 }
 .tool-btn > span:first-child {
     justify-self: center;
@@ -104,11 +105,11 @@
     }
 }
 .tool-btn:hover {
-    background-color: color-mix(in srgb, var(--ink) 6%, transparent);
+    background-color: var(--hover-surface);
     color: var(--ink);
 }
 .tool-btn[aria-expanded='true'] {
-    background-color: color-mix(in srgb, var(--ink) 9%, transparent);
+    background-color: var(--active-surface);
     color: var(--ink);
 }
 .tool-dot {
@@ -120,8 +121,12 @@
     border-radius: 50%;
     box-shadow: 0 0 0 2px var(--panel);
 }
-.tool-btn[aria-expanded='true'] .tool-dot {
-    box-shadow: 0 0 0 2px color-mix(in srgb, var(--ink) 9%, var(--panel));
+.tool-btn[aria-expanded='true'] .tool-dot,
+.tool-btn[aria-expanded='true']:focus-visible .tool-dot {
+    box-shadow: 0 0 0 2px var(--active-surface);
+}
+.tool-btn:focus-visible .tool-dot {
+    box-shadow: 0 0 0 2px var(--focus-surface);
 }
 .tool-pop {
     position: absolute;

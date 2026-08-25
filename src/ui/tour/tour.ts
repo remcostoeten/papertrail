@@ -1,3 +1,4 @@
+import { track } from '@/analytics/track'
 import { byId, el } from '@/ui/dom/el'
 import { noop } from '@/shared/noop'
 import { TOUR_KEY } from '@/core/constants'
@@ -282,6 +283,9 @@ function build(): HTMLElement {
 
 export function endTour(): void {
     if (!overlay) return
+    /* Fires however the tour ends, so the step reached separates finishing it from
+       abandoning it — two events could not, the escape hatch never reports. */
+    track('tour.complete', { step: index + 1, steps: steps.length })
     steps[index]?.exit?.()
     settleTimers.forEach(id => window.clearTimeout(id))
     settleTimers = []
@@ -412,6 +416,7 @@ function startWelcome(): void {
 
 export function startTour(): void {
     if (overlay) return
+    track('tour.start')
     lastFocus = document.activeElement as HTMLElement | null
     steps = TOUR_STEPS
     index = 0

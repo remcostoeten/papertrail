@@ -3,8 +3,6 @@ import { el } from '@/ui/dom/el'
 import { IC, icon, type IconName } from '@/ui/dom/icons'
 import { tip } from '@/ui/dom/tooltip'
 import {
-    SEGMENTS,
-    buildSegment,
     buildSlider,
     mountSwatches,
     mountTemplateGrid,
@@ -12,8 +10,10 @@ import {
     wireSegment,
     wireSlider
 } from '@/ui/drawer/render-drawer-state'
+import { SEGMENTS, buildSegment } from '@/ui/dom/segment'
 import type { Resume } from '@/core/types'
-import type { SettingsKey, SliderKey } from '@/ui/drawer/render-drawer-state'
+import type { SettingsKey } from '@/ui/dom/segment'
+import type { SliderKey } from '@/ui/drawer/render-drawer-state'
 
 type ToolKey = 'template' | 'accent' | SettingsKey
 

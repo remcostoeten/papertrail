@@ -20,6 +20,45 @@
     src: url('../assets/fonts/source-serif-4-italic.woff') format('woff');
 }
 
+/* The other two faces the résumé can be set in. Declared, never linked: a browser
+   fetches a family only once something renders in it, so these cost nothing until a
+   visitor picks Sans or Mixed in the mock's typeface control. */
+@font-face {
+    font-family: 'Fraunces';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('../assets/fonts/fraunces-regular.woff') format('woff');
+}
+@font-face {
+    font-family: 'Fraunces';
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+    src: url('../assets/fonts/fraunces-bold.woff') format('woff');
+}
+@font-face {
+    font-family: 'Source Sans 3';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('../assets/fonts/source-sans-3-regular.woff') format('woff');
+}
+@font-face {
+    font-family: 'Source Sans 3';
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+    src: url('../assets/fonts/source-sans-3-bold.woff') format('woff');
+}
+@font-face {
+    font-family: 'Source Sans 3';
+    font-style: italic;
+    font-weight: 400;
+    font-display: swap;
+    src: url('../assets/fonts/source-sans-3-italic.woff') format('woff');
+}
+
 /* The app's own UI face, so the hero mock is set in exactly what the editor is set in. */
 @font-face {
     font-family: 'Public Sans';
@@ -56,7 +95,11 @@
     --secondary: #ececec;
     --secondary-ink: #222222;
     --accent: #e4e4e4;
-    --ring: #1d4ed8;
+    /* Mirrors the editor's ladder in base.css: rest → hover → focus → pressed. */
+    --hover-surface: color-mix(in srgb, var(--panel) 94%, var(--ink));
+    --focus-surface: color-mix(in srgb, var(--panel) 89%, var(--ink));
+    --focus-inset: inset 0 0 0 1px color-mix(in srgb, var(--ink) 15%, transparent);
+    --focus-t: 120ms;
     --glow: rgba(0, 0, 0, 0.06);
     --shot-shadow: 0 1px 2px rgba(0, 0, 0, 0.05), 0 24px 64px -24px rgba(0, 0, 0, 0.22);
     --shell: 1400px;
@@ -80,7 +123,6 @@
         --secondary: #262626;
         --secondary-ink: #eeeeee;
         --accent: #2b2b2b;
-        --ring: #93c5fd;
         --glow: rgba(251, 251, 251, 0.07);
         --shot-shadow: 0 1px 2px rgba(0, 0, 0, 0.6), 0 32px 80px -28px rgba(0, 0, 0, 0.9);
     }
@@ -114,10 +156,20 @@ a {
     text-decoration: none;
 }
 
-:focus-visible {
-    outline: 2px solid var(--ring);
-    outline-offset: 3px;
-    border-radius: 6px;
+/* Focus is a surface state, not a ring — see styles/focus.css, which owns the same language
+   for the editor. Nothing is painted outside the element: it steps one rung past its own
+   hover and its ink goes to full contrast. */
+:where(button, [role='button'], [tabindex]:not([tabindex='-1'])):focus-visible {
+    outline: none;
+    background-color: var(--focus-surface);
+    color: var(--ink);
+    box-shadow: var(--focus-inset);
+}
+:where(a[href]):focus-visible {
+    outline: none;
+    color: var(--ink);
+    text-decoration: underline;
+    text-underline-offset: 3px;
 }
 
 .sr-only {
@@ -229,8 +281,9 @@ a {
     white-space: nowrap;
     user-select: none;
     transition:
-        background-color 0.15s ease,
-        color 0.15s ease,
+        background-color var(--focus-t) ease,
+        color var(--focus-t) ease,
+        box-shadow var(--focus-t) ease,
         transform 0.15s ease;
 }
 .pill:active {
@@ -365,6 +418,9 @@ a {
     --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 6px 24px rgba(0, 0, 0, 0.06);
     --fit-ok-fg: #0f6d3a;
     --fit-ok-bg: #e8f5ec;
+    /* The paper's accent — core/constants.ts ACCENTS[0] — shared by the sheet and by
+       the accent bars in the picker's thumbnails, exactly as the editor pairs them. */
+    --demo-acc: #0e7569;
     position: relative;
     overflow: hidden;
     border: 1px solid var(--mock-line);
@@ -963,7 +1019,7 @@ a {
     width: 8px;
     height: 8px;
     border-radius: 50%;
-    background: #0e7569;
+    background: var(--demo-acc);
     box-shadow: 0 0 0 2px var(--panel);
 }
 .app-mock .tool-pop {
@@ -1010,12 +1066,21 @@ a {
     color: var(--mock-ink-soft);
     margin-bottom: 8px;
 }
+/* The picker is the editor's own — same templates, same thumbnails, same badges
+   (ui/dom/template-option.ts) — dressed in the mock's chrome tokens. It runs three
+   tiles wide rather than the drawer's two, in a wider popover: the mock's stage
+   dissolves into the page below its halfway mark, and six tiles in two columns
+   would fade out mid-grid. */
+.app-mock .tool[data-tool='template'] .tool-pop {
+    width: 300px;
+}
 .app-mock .tpl-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 8px;
 }
 .app-mock .tpl-option {
+    position: relative;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -1034,20 +1099,100 @@ a {
     border-color: color-mix(in srgb, var(--mock-accent) 48%, var(--mock-line));
     box-shadow: 0 0 0 2px color-mix(in srgb, var(--mock-accent) 12%, transparent);
 }
+.app-mock .tpl-hint {
+    position: absolute;
+    top: 9px;
+    right: 9px;
+    font-style: normal;
+    font-size: 8px;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: 0.02em;
+    padding: 2px 4px;
+    border-radius: 999px;
+    color: var(--fit-ok-fg);
+    background: var(--fit-ok-bg);
+}
 .app-mock .tpl-thumb {
+    position: relative;
+    overflow: hidden;
     width: 100%;
-    aspect-ratio: 1 / 1.414;
+    aspect-ratio: 3 / 4;
     border: 1px solid var(--mock-line);
     border-radius: 3px;
-    background:
-        linear-gradient(var(--mock-ink-soft), var(--mock-ink-soft)) 12% 22% / 56% 2px no-repeat,
-        linear-gradient(var(--mock-line), var(--mock-line)) 12% 40% / 76% 1px no-repeat,
-        linear-gradient(var(--mock-line), var(--mock-line)) 12% 52% / 76% 1px no-repeat,
-        linear-gradient(var(--mock-line), var(--mock-line)) 12% 64% / 60% 1px no-repeat,
-        var(--panel);
+    background: var(--panel-2);
+}
+.app-mock .tpl-thumb i {
+    position: absolute;
+    border-radius: 1px;
+    background: var(--mock-ink-soft);
+    opacity: 0.5;
+}
+.app-mock .tpl-thumb .acc {
+    background: var(--demo-acc);
+    opacity: 1;
 }
 
-/* Ghost cursor — the one-shot template tour. The movement itself is a Web Animations
+/* The accent and typeface pickers, likewise the editor's own controls
+   (ui/dom/swatch.ts, ui/dom/segment.ts). */
+.app-mock .swatches {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+.app-mock .swatch {
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border: 2px solid transparent;
+    border-radius: 50%;
+    cursor: pointer;
+    transition:
+        border-color 200ms ease,
+        box-shadow 200ms ease,
+        transform 200ms ease;
+}
+.app-mock .swatch:hover {
+    transform: scale(1.08);
+}
+.app-mock .swatch[aria-pressed='true'] {
+    border-color: var(--panel);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--mock-ink) 40%, transparent);
+}
+.app-mock .seg {
+    display: flex;
+    overflow: hidden;
+    border: 1px solid var(--mock-line);
+    border-radius: 7px;
+}
+.app-mock .seg button {
+    flex: 1;
+    padding: 7px 4px;
+    border: none;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+        background-color 150ms ease,
+        color 150ms ease;
+}
+.app-mock .seg button + button {
+    border-left: 1px solid var(--mock-line);
+}
+.app-mock .seg button[aria-pressed='true'] {
+    background: var(--hover-surface);
+    color: var(--mock-ink);
+}
+@media (prefers-reduced-motion: reduce) {
+    .app-mock .swatch:hover {
+        transform: none;
+    }
+}
+
+/* Ghost cursor — the one-shot tour of the rail. The movement itself is a Web Animations
    glide along a curved path (cursor-demo.ts); only the fade lives here, so a cancel
    mid-flight fades the cursor out wherever it is without ever snapping. */
 
@@ -1119,14 +1264,19 @@ a {
 /* The paper carries the app's real default accent and inks (core/constants.ts
    ACCENTS[0], render-preview's INK), so the hero shows exactly what exports. */
 .demo-sheet {
-    --acc: #0e7569;
+    --acc: var(--demo-acc);
     --paper-ink: #1a1a1a;
+    --paper-hairline: #c4cbd3;
+    /* The three typefaces are core/constants.ts FONTS, head and body pair for pair —
+       never the marketing page's own faces. */
+    --paper-head: var(--serif);
+    --paper-body: var(--serif);
     display: block;
     width: 100%;
     min-height: 620px;
     background: #ffffff;
     color: var(--paper-ink);
-    font-family: var(--serif);
+    font-family: var(--paper-body);
     font-size: clamp(11px, 1.85cqw, 15px);
     line-height: 1.5;
     padding: 7.6% 8.1%;
@@ -1137,19 +1287,35 @@ a {
         0 18px 48px rgba(0, 0, 0, 0.18);
 }
 
+/* The mock's paper is white in both themes, so this ladder is spelled out in the sheet's own
+   ink rather than the page tokens — the same treatment `.r-edit` gets in styles/sheet.css. */
 .ds-edit {
-    border-radius: 2px;
+    --ds-edit-hover: rgba(26, 26, 26, 0.05);
+    --ds-edit-focus: rgba(26, 26, 26, 0.09);
+    border-radius: 3px;
     cursor: text;
+    box-shadow: 0 0 0 3px transparent;
     transition:
-        background-color 0.15s ease,
-        box-shadow 0.15s ease;
+        background-color var(--focus-t) ease,
+        box-shadow var(--focus-t) ease;
 }
 .ds-edit:hover {
-    box-shadow: 0 0 0 1px color-mix(in srgb, var(--acc) 20%, transparent);
+    background-color: var(--ds-edit-hover);
+    box-shadow: 0 0 0 3px var(--ds-edit-hover);
 }
 .ds-edit:focus {
     outline: none;
-    box-shadow: 0 0 0 2px color-mix(in srgb, var(--acc) 38%, transparent);
+    background-color: var(--ds-edit-focus);
+    box-shadow: 0 0 0 3px var(--ds-edit-focus);
+}
+
+.demo-sheet[data-font='sans'] {
+    --paper-head: 'Public Sans', ui-sans-serif, system-ui, sans-serif;
+    --paper-body: 'Public Sans', ui-sans-serif, system-ui, sans-serif;
+}
+.demo-sheet[data-font='mix'] {
+    --paper-head: 'Fraunces', ui-serif, Georgia, serif;
+    --paper-body: 'Source Sans 3', ui-sans-serif, system-ui, sans-serif;
 }
 
 .ds-name {
@@ -1157,6 +1323,7 @@ a {
     font-size: 2.3em;
     font-weight: 700;
     line-height: 1.1;
+    font-family: var(--paper-head);
     color: var(--acc);
     transition:
         color 0.25s ease,
@@ -1187,6 +1354,7 @@ a {
     margin: 0 0 0.6em;
     font-size: 0.85em;
     font-weight: 700;
+    font-family: var(--paper-head);
     letter-spacing: 0.14em;
     text-transform: uppercase;
     color: var(--acc);
@@ -1256,19 +1424,19 @@ a {
     }
 }
 
-.demo-sheet[data-template='ledger'] {
-    font-family: var(--sans);
-}
+/* The six templates, each carrying its own row of core/style.ts across: the
+   typeface never changes with the template here either — that is its own setting. */
+
+/* Modern — headings live in a margin gutter beside the body, the same 26%/1fr
+   split the real template uses, under a heavy accent rule. */
 .demo-sheet[data-template='ledger'] .ds-name {
-    font-size: 2.9em;
+    font-size: 2.57em;
     letter-spacing: -0.02em;
 }
 .demo-sheet[data-template='ledger'] .ds-head {
     border-bottom: 3px solid var(--acc);
     padding-bottom: 0.9em;
 }
-/* The ledger's signature: headings live in a margin gutter beside the body,
-   the same 26%/1fr split the real template uses. */
 .demo-sheet[data-template='ledger'] .ds-sec {
     display: grid;
     grid-template-columns: 26% minmax(0, 1fr);
@@ -1283,28 +1451,160 @@ a {
     margin: 0.25em 0 0;
 }
 
+/* Simple — one column, no colour, skills as running text: what a parser reads best. */
 .demo-sheet[data-template='plain'] {
-    --acc: #1a1a1a;
-    font-family: var(--sans);
+    --acc: var(--paper-ink);
 }
 .demo-sheet[data-template='plain'] .ds-name {
-    font-size: 1.92em;
-    font-weight: 700;
+    font-size: 2.03em;
 }
 .demo-sheet[data-template='plain'] .ds-sec {
     margin-top: 1.05em;
 }
 .demo-sheet[data-template='plain'] .ds-h {
     letter-spacing: 0.1em;
-    border-bottom-width: 1px;
+    border-bottom-width: 0.8px;
     padding-bottom: 0.25em;
 }
-.demo-sheet[data-template='plain'] .ds-chips li {
+
+/* Sidebar — the short sections and the contact line move into a tinted column;
+   a heading there labels the column rather than ruling a body of text. */
+.demo-sheet[data-template='split'] {
+    display: grid;
+    grid-template-columns: 31% minmax(0, 1fr);
+    column-gap: 2.2em;
+    align-items: start;
+}
+.demo-sheet[data-template='split'] .ds-head {
+    grid-column: 1 / -1;
+}
+.demo-sheet[data-template='split'] .ds-sec:nth-of-type(1) {
+    grid-column: 2;
+    grid-row: 2;
+}
+.demo-sheet[data-template='split'] .ds-sec:nth-of-type(2) {
+    grid-column: 2;
+    grid-row: 3;
+}
+.demo-sheet[data-template='split'] .ds-sec:nth-of-type(3) {
+    grid-column: 1;
+    grid-row: 2 / span 2;
+    border-radius: 6px;
+    padding: 1.1em 1em;
+    background: color-mix(in srgb, var(--acc) 6%, #ffffff);
+}
+.demo-sheet[data-template='split'] .ds-sec:nth-of-type(3) .ds-h {
+    border-bottom: 0;
+    padding-bottom: 0;
+}
+.demo-sheet[data-template='split'] .ds-chips {
+    gap: 0.4em;
+}
+.demo-sheet[data-template='split'] .ds-chips li {
+    background: #ffffff;
+}
+
+/* Academic — no colour at all, contacts set as a block beside the name,
+   organisation above the role, hairline rules under unbolded headings. */
+.demo-sheet[data-template='latex'] {
+    --acc: var(--paper-ink);
+}
+.demo-sheet[data-template='latex'] .ds-head {
+    display: grid;
+    grid-template-columns: 58% 42%;
+    border-bottom: 1px solid var(--paper-ink);
+    padding-bottom: 0.65em;
+}
+.demo-sheet[data-template='latex'] .ds-name {
+    font-size: 1.7em;
+}
+.demo-sheet[data-template='latex'] .ds-role {
+    margin: 0.1em 0 0;
+    color: var(--paper-ink);
+}
+.demo-sheet[data-template='latex'] .ds-contact {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: start;
+    text-align: right;
+    color: var(--paper-ink);
+}
+.demo-sheet[data-template='latex'] .ds-h {
+    font-size: 1.02em;
+    font-weight: 400;
+    letter-spacing: 0.04em;
+    border-bottom-width: 0.8px;
+    padding-bottom: 0.12em;
+    margin-bottom: 0.45em;
+}
+.demo-sheet[data-template='latex'] .ds-row strong {
+    font-weight: 400;
+}
+.demo-sheet[data-template='latex'] .ds-item {
+    display: flex;
+    flex-direction: column;
+}
+.demo-sheet[data-template='latex'] .ds-sub {
+    order: -1;
+    margin: 0 0 0.05em;
+    font-weight: 700;
+    font-style: normal;
+    color: var(--paper-ink);
+}
+.demo-sheet[data-template='latex'] .ds-p {
+    margin-top: 0.1em;
+}
+
+/* Compact — a centred masthead over hairline rules, everything pulled tight. */
+.demo-sheet[data-template='compact'] {
+    line-height: 1.42;
+}
+.demo-sheet[data-template='compact'] .ds-head {
+    text-align: center;
+    border-bottom: 1px solid var(--paper-hairline);
+    padding-bottom: 0.5em;
+}
+.demo-sheet[data-template='compact'] .ds-name {
+    font-size: 1.86em;
+    color: var(--paper-ink);
+}
+.demo-sheet[data-template='compact'] .ds-role {
+    margin: 0.1em 0 0.2em;
+    font-weight: 700;
+    color: var(--paper-ink);
+}
+.demo-sheet[data-template='compact'] .ds-contact {
+    color: var(--paper-ink);
+}
+.demo-sheet[data-template='compact'] .ds-sec {
+    margin-top: 1.05em;
+}
+.demo-sheet[data-template='compact'] .ds-h {
+    font-size: 0.72em;
+    letter-spacing: 0.16em;
+    border-bottom: 0.8px solid var(--paper-hairline);
+    padding-bottom: 0.25em;
+    margin-bottom: 0.45em;
+}
+.demo-sheet[data-template='compact'] .ds-when {
+    font-style: italic;
+    color: var(--paper-ink);
+}
+.demo-sheet[data-template='compact'] .ds-item + .ds-item {
+    margin-top: 0.7em;
+}
+
+/* Set as running text wherever the template drops the chips. */
+.demo-sheet:is([data-template='plain'], [data-template='latex'], [data-template='compact'])
+    .ds-chips
+    li {
     border-color: transparent;
     background: transparent;
     padding: 0.15em 0;
 }
-.demo-sheet[data-template='plain'] .ds-chips li:not(:first-child)::before {
+.demo-sheet:is([data-template='plain'], [data-template='latex'], [data-template='compact'])
+    .ds-chips
+    li:not(:first-child)::before {
     content: '·';
     margin-right: 6px;
     color: #888888;
@@ -1425,6 +1725,16 @@ a {
     margin: 0;
     color: var(--ink-soft);
 }
+.legal section p + p {
+    margin-top: 12px;
+}
+.legal section .legal-action {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-top: 20px;
+}
 .legal code {
     padding: 1px 5px;
     border: 1px solid var(--line);
@@ -1523,9 +1833,56 @@ a {
     }
 }
 
+/* ---------- Focus ----------
+   Kept last for the same reason styles/focus.css is: these rules tie with each component's
+   own :hover on specificity, and focus has to win the tie when a control is both. */
+
+/* The pills are anchors, so each one has to opt out of the link underline above. */
+.pill:focus-visible,
+.mock-open:focus-visible {
+    text-decoration: none;
+}
+.pill-quiet:focus-visible {
+    background: color-mix(in srgb, var(--secondary) 88%, var(--ink));
+    color: var(--ink);
+    box-shadow: var(--focus-inset);
+}
+/* A solid pill is already the brightest thing in the row, so its hairline goes on the inside,
+   drawn in its own ink. */
+.pill-solid:focus-visible {
+    background: var(--primary);
+    color: var(--primary-ink);
+    box-shadow:
+        0 1px 3px rgba(0, 0, 0, 0.1),
+        0 1px 2px -1px rgba(0, 0, 0, 0.1),
+        inset 0 0 0 1px color-mix(in srgb, var(--primary-ink) 38%, transparent);
+}
+.mock-open:focus-visible {
+    background: var(--panel);
+    border-color: color-mix(in srgb, var(--ink) 30%, var(--line));
+    color: var(--ink);
+    box-shadow: var(--focus-inset);
+    scale: 1.04;
+}
+.skip:focus-visible {
+    background: var(--panel);
+    color: var(--ink);
+    box-shadow: none;
+    text-decoration: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
     * {
         transition-duration: 0.01ms !important;
         animation-duration: 0.01ms !important;
+    }
+}
+
+/* Every rule above trades the outline for a paint change, and forced-colors throws those
+   paints away — so the outline has to come back when it does. */
+@media (forced-colors: active) {
+    :focus-visible {
+        outline: 2px solid Highlight;
+        outline-offset: 2px;
     }
 }

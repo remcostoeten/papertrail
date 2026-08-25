@@ -1,7 +1,7 @@
 import { persist, replaceState } from '@/app/store'
 import { byId } from '@/ui/dom/el'
 import { hideTransient, isTransientHidden, showTransient } from '@/ui/dom/motion'
-import { isSignedIn, onAccountChange, signOut, wireAccount } from '@/storage/account-sync'
+import { signOut, wireAccount } from '@/storage/account-sync'
 import { buildStamp } from '@/ui/dom/build-info'
 import { canRedo, canUndo, redo, setHistoryListener, undo } from '@/core/history'
 import { exportPdf, previewPdf } from '@/pdf/export-pdf'
@@ -303,13 +303,7 @@ function wireShortcuts(): void {
 }
 
 function wireBuildStamp(): void {
-    const host = byId('buildStamp')
-    host.appendChild(buildStamp())
-    function sync() {
-        host.hidden = !isSignedIn()
-    }
-    sync()
-    onAccountChange(sync)
+    byId('buildStamp').appendChild(buildStamp())
 }
 
 export function wireChrome(): void {

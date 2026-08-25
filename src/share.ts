@@ -1,3 +1,4 @@
+import { startAnalytics, track } from '@/analytics/track'
 import { byId, el } from '@/ui/dom/el'
 import { isBusy, withButtonStatus } from '@/ui/dom/button-status'
 import { COPY_PARAM } from '@/core/constants'
@@ -9,6 +10,7 @@ import { inlineText } from '@/shared/sanitize'
 import { trackShareEvent } from '@/storage/share-events'
 import { contactBar } from '@/ui/share/contacts'
 import { wireShareToolbar } from '@/ui/share/toolbar'
+import { showTransient } from '@/ui/dom/motion'
 import type { Resume } from '@/core/types'
 
 type SharedResume = {
@@ -54,6 +56,7 @@ function downloader(shared: SharedResume, state: Resume, token: string): () => v
         void withButtonStatus(button, async () => {
             downloadPdf(await renderPdf(state, name), fileNameFor(name))
             trackShareEvent(token, 'download')
+            track('share.download')
         }).catch((e: Error) => {
             byId('shareState').textContent = `PDF export failed: ${e.message}`
         })
@@ -66,6 +69,7 @@ function wireCopy(token: string): void {
     button.hidden = false
     button.addEventListener('click', () => {
         trackShareEvent(token, 'copy')
+        track('share.copy')
         window.location.assign(`/app?${COPY_PARAM}=${encodeURIComponent(token)}`)
     })
 }
@@ -91,12 +95,13 @@ function wireHeader(shared: SharedResume, state: Resume): void {
     if (role) heading.appendChild(el('p', { class: 'share-subtitle', text: role }))
     const contacts = contactBar(state.personal)
     if (contacts) heading.appendChild(contacts)
-    heading.hidden = false
+    showTransient(heading)
 
     byId('shareState').textContent = `Shared ${new Date(shared.updated).toLocaleDateString()}`
 }
 
 async function show(): Promise<void> {
+    startAnalytics('share')
     const token = tokenFromLocation()
     if (!token) {
         fail('This link is missing its token.')
@@ -113,8 +118,10 @@ async function show(): Promise<void> {
     const state = migrate(shared.data)
 
     wireHeader(shared, state)
+    // The placeholder leaves without a transition so it is out of the flow before the
+    // résumé arrives — otherwise the two overlap in the stage and the sheet jumps.
     byId('shareMessage').hidden = true
-    byId('shareSheetWrap').hidden = false
+    showTransient(byId('shareSheetWrap'))
 
     draw(state)
     wireCopy(token)
@@ -123,7 +130,14 @@ async function show(): Promise<void> {
     const download = downloader(shared, state, token)
     byId('pdfBtn').addEventListener('click', download)
     wireShareToolbar(state, download)
-    window.addEventListener('beforeprint', () => trackShareEvent(token, 'print'), { once: true })
+    window.addEventListener(
+        'beforeprint',
+        () => {
+            trackShareEvent(token, 'print')
+            track('share.print')
+        },
+        { once: true }
+    )
 }
 
 void show().catch(() => fail('Could not load this resume.'))

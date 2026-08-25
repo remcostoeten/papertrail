@@ -30,11 +30,16 @@ import {
     revisionsOf
 } from '@/core/recovery'
 import { createLibraryBackup, parseLibraryBackup } from '@/core/backup'
+import { track } from '@/analytics/track'
+import type { ProductEvent } from '@/analytics/events'
 import type { Draft, Resume, Revision, Uid } from '@/core/types'
 import type { ImportResult } from '@/import/types'
 
 type SortKey = 'updated' | 'name'
 type Mode = 'grid' | 'list'
+
+/** How long a delete stays armed. The drain on `.confirming` is driven off the same value. */
+const CONFIRM_WINDOW_MS = 4000
 
 type TemplateOverview = {
     title: string
@@ -142,6 +147,7 @@ function createTemplateDraft(template: (typeof TEMPLATES)[number]): void {
     library.drafts.push(created)
     closeLibrary()
     switchDraft(created.id)
+    track('draft.new', { template: template.key })
 }
 
 function renderTemplateGallery(): void {
@@ -273,7 +279,7 @@ function deleteButton(entry: Draft, isCurrent: boolean): HTMLElement {
                         deletingId = null
                         renderLibrary()
                     }
-                }, 4000)
+                }, CONFIRM_WINDOW_MS)
                 return
             }
             deletingId = null
@@ -288,7 +294,10 @@ function deleteButton(entry: Draft, isCurrent: boolean): HTMLElement {
         },
         { danger: true, name: 'trash' }
     )
-    if (confirming) button.classList.add('confirming')
+    if (confirming) {
+        button.classList.add('confirming')
+        button.style.setProperty('--confirm-window', `${CONFIRM_WINDOW_MS}ms`)
+    }
     return button
 }
 
@@ -413,6 +422,7 @@ function loadSample(index: number): void {
 function cycleSample(): void {
     const current = sampleIndex(currentDraft().sample)
     loadSample((current + 1) % SAMPLES.length)
+    track('draft.example')
 }
 
 function clearSample(): void {
@@ -702,7 +712,9 @@ function handleImport(): void {
         return
     }
 
-    if (importParsed(parsed)) importText.value = ''
+    if (!importParsed(parsed)) return
+    importText.value = ''
+    track('import.paste')
 }
 
 async function handleJsonFileImport(file: File): Promise<void> {
@@ -717,12 +729,13 @@ async function handleJsonFileImport(file: File): Promise<void> {
         return
     }
 
-    importParsed(parsed)
+    if (importParsed(parsed)) track('import.json')
 }
 
 type FileReader = (buffer: ArrayBuffer) => Promise<ImportResult>
 
 async function handleFileImport(
+    kind: BinaryImportKind,
     buttonId: string,
     file: File,
     read: FileReader,
@@ -749,6 +762,7 @@ async function handleFileImport(
         library.drafts.push(imported)
         switchDraft(imported.id)
         if (result.warnings.length) showImportWarnings(result.warnings)
+        track(IMPORT_EVENTS[kind], { warnings: result.warnings.length })
     } catch (err) {
         importError.textContent = err instanceof Error ? err.message : fallbackError
     } finally {
@@ -777,6 +791,7 @@ function createDraft(rename: boolean): void {
     library.drafts.push(created)
     if (rename) renamingId = created.id
     switchDraft(created.id)
+    track('draft.new')
 }
 
 /** A blank draft, straight into the editor — the app bar's entry point. */
@@ -792,10 +807,19 @@ export function loadNextExample(): void {
 
 export type ImportKind = 'pdf' | 'docx' | 'json' | 'paste'
 
+/** The kinds read as bytes by a parser, rather than parsed as JSON in the page. */
+type BinaryImportKind = 'pdf' | 'docx'
+
 const IMPORT_INPUTS: Record<Exclude<ImportKind, 'paste'>, string> = {
     pdf: 'pdfInput',
     docx: 'docxInput',
     json: 'jsonInput'
+}
+
+/** JSON is not here: it never reaches `handleFileImport`, it is parsed in the page. */
+const IMPORT_EVENTS: Record<BinaryImportKind, ProductEvent> = {
+    pdf: 'import.pdf',
+    docx: 'import.docx'
 }
 
 /**
@@ -912,9 +936,13 @@ export function wireLibrary(): void {
         const file = docxInput.files?.[0]
         docxInput.value = ''
         if (!file) return
-        handleFileImport('docxBtn', file, importDocx, 'That Word file could not be read.').catch(
-            noop
-        )
+        handleFileImport(
+            'docx',
+            'docxBtn',
+            file,
+            importDocx,
+            'That Word file could not be read.'
+        ).catch(noop)
     })
 
     const pdfInput = byId<HTMLInputElement>('pdfInput')
@@ -923,7 +951,13 @@ export function wireLibrary(): void {
         const file = pdfInput.files?.[0]
         pdfInput.value = ''
         if (!file) return
-        handleFileImport('pdfImportBtn', file, importPdf, 'That PDF could not be read.').catch(noop)
+        handleFileImport(
+            'pdf',
+            'pdfImportBtn',
+            file,
+            importPdf,
+            'That PDF could not be read.'
+        ).catch(noop)
     })
 
     const jsonInput = byId<HTMLInputElement>('jsonInput')
@@ -940,6 +974,7 @@ export function wireLibrary(): void {
             `${slugify(entry.name)}.papertrail.json`,
             JSON.stringify(draftExport(entry), null, 2)
         )
+        track('export.json')
     })
 
     byId('downloadDocxBtn').addEventListener('click', () => {
@@ -948,6 +983,7 @@ export function wireLibrary(): void {
             `${slugify(entry.name)}.docx`,
             new Blob([buildDocx(entry.data)], { type: DOCX_MIME })
         )
+        track('export.docx', { template: entry.data.settings.template })
     })
 
     byId('downloadJsonResumeBtn').addEventListener('click', () => {
@@ -956,5 +992,6 @@ export function wireLibrary(): void {
             `${slugify(entry.name)}.resume.json`,
             JSON.stringify(toJsonResume(entry.data), null, 2)
         )
+        track('export.json-resume')
     })
 }

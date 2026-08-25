@@ -56,6 +56,70 @@ describe('the editor boots', () => {
     })
 })
 
+describe('collapsing a section', () => {
+    function firstSection() {
+        const card = document.querySelector<HTMLElement>('#editor .card[data-motion-section-id]')
+        if (!card) throw new Error('no section card')
+        return {
+            card,
+            body: card.querySelector<HTMLElement>('.card-body')!,
+            chevron: card.querySelector<HTMLButtonElement>('.card-head button')!
+        }
+    }
+
+    it('folds and unfolds in place, keeping the folded fields out of the tab order', async () => {
+        await boot()
+        const { card, body, chevron } = firstSection()
+        expect(card.classList.contains('collapsed')).toBe(false)
+        expect(body.inert).toBe(false)
+
+        chevron.click()
+        expect(card.classList.contains('collapsed')).toBe(true)
+        expect(body.inert).toBe(true)
+        expect(chevron.getAttribute('aria-label')).toBe('Expand section')
+
+        chevron.click()
+        expect(card.classList.contains('collapsed')).toBe(false)
+        expect(body.inert).toBe(false)
+        expect(chevron.getAttribute('aria-label')).toBe('Collapse section')
+    })
+
+    // The card body is mutated in place rather than re-rendered, so the node the animation
+    // measured has to be the node still on the page afterwards.
+    it('keeps the same card body node across a fold', async () => {
+        await boot()
+        const { body, chevron } = firstSection()
+        chevron.click()
+        expect(firstSection().body).toBe(body)
+        expect(body.isConnected).toBe(true)
+    })
+
+    it('leaves no inline overflow clamp behind to clip the fields', async () => {
+        await boot()
+        const { body, chevron } = firstSection()
+        chevron.click()
+        chevron.click()
+        expect(body.style.overflow).toBe('')
+    })
+
+    it('keeps the nav collapse-all label in step', async () => {
+        const { app } = await boot()
+        function toggle() {
+            return document.querySelector('.nav-toggle')?.textContent
+        }
+        expect(toggle()).toBe('Collapse all')
+
+        const chevrons = [
+            ...document.querySelectorAll<HTMLButtonElement>(
+                '#editor .card[data-motion-section-id] .card-head button[aria-label="Collapse section"]'
+            )
+        ]
+        expect(chevrons.length).toBe(app.getState().sections.length)
+        chevrons.forEach(c => c.click())
+        expect(toggle()).toBe('Expand all')
+    })
+})
+
 describe('editing', () => {
     it('adds a section and shows it in the preview', async () => {
         const { app } = await boot()

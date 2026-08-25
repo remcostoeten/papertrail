@@ -1,3 +1,9 @@
 allowBuilds:
     esbuild: true
     workerd: true
+# The analytics SDK declares react as an *optional* peer for its React entry, which this
+# app never imports — only `@remcostoeten/analytics/browser`. Left on, pnpm would resolve
+# and install react anyway.
+autoInstallPeers: false
+minimumReleaseAgeExclude:
+    - '@remcostoeten/analytics@1.7.1'

@@ -1,6 +1,10 @@
+import { track } from '@/analytics/track'
 import { getState, persist } from '@/app/store'
 import { ACCENTS, SPACING_RANGE, TEMPLATES, spacingScale } from '@/core/constants'
 import { byId, el } from '@/ui/dom/el'
+import { SEGMENTS, type SettingsKey } from '@/ui/dom/segment'
+import { swatchButton } from '@/ui/dom/swatch'
+import { templateOption } from '@/ui/dom/template-option'
 import { refreshPreview } from '@/app/refresh'
 import { MARGIN_MM_RANGE, marginFromMm, marginMm } from '@/pdf/page'
 import type {
@@ -12,53 +16,6 @@ import type {
     SizeKey,
     SpacingKey
 } from '@/core/types'
-
-export type SettingsKey = 'font' | 'size' | 'spacing' | 'pageSize' | 'margin'
-
-type SegmentOption = { value: string; label: string }
-
-/** The segmented settings and their options, in the order the UI shows them. */
-export const SEGMENTS: Record<SettingsKey, { label: string; options: SegmentOption[] }> = {
-    font: {
-        label: 'Typeface',
-        options: [
-            { value: 'serif', label: 'Serif' },
-            { value: 'sans', label: 'Sans' },
-            { value: 'mix', label: 'Mixed' }
-        ]
-    },
-    size: {
-        label: 'Text size',
-        options: [
-            { value: 's', label: 'Small' },
-            { value: 'm', label: 'Medium' },
-            { value: 'l', label: 'Large' }
-        ]
-    },
-    spacing: {
-        label: 'Density',
-        options: [
-            { value: 'compact', label: 'Compact' },
-            { value: 'normal', label: 'Normal' },
-            { value: 'relaxed', label: 'Relaxed' }
-        ]
-    },
-    pageSize: {
-        label: 'Page size',
-        options: [
-            { value: 'a4', label: 'A4' },
-            { value: 'letter', label: 'US Letter' }
-        ]
-    },
-    margin: {
-        label: 'Margins',
-        options: [
-            { value: 'narrow', label: 'Narrow' },
-            { value: 'normal', label: 'Normal' },
-            { value: 'wide', label: 'Wide' }
-        ]
-    }
-}
 
 const SETTINGS_KEYS = Object.keys(SEGMENTS) as SettingsKey[]
 
@@ -110,50 +67,24 @@ export function settingLabel(settings: Settings, key: SettingsKey | 'template' |
 
 export function mountTemplateGrid(grid: HTMLElement): void {
     TEMPLATES.forEach(tpl => {
-        const thumb = el('div', { class: 'tpl-thumb' })
-        tpl.thumb.forEach(spec => {
-            const isAcc = spec.startsWith('acc ')
-            const bar = el('i', { class: isAcc ? 'acc' : '' })
-            bar.style.cssText += isAcc ? spec.slice(4) : spec
-            thumb.appendChild(bar)
-        })
-
-        const button = el(
-            'button',
-            {
-                class: 'tpl-option',
-                'aria-pressed': 'false',
-                onclick: () => {
-                    getState().settings.template = tpl.key
-                    applySetting()
-                }
-            },
-            [
-                thumb,
-                el('span', { text: tpl.label }),
-                tpl.hint ? el('em', { class: 'tpl-hint', text: tpl.hint.badge }) : null
-            ]
+        grid.appendChild(
+            templateOption(tpl, () => {
+                getState().settings.template = tpl.key
+                applySetting()
+                track('template.change', { template: tpl.key })
+            })
         )
-        if (tpl.hint) button.setAttribute('data-tip', tpl.hint.reason)
-        button.dataset.tpl = tpl.key
-        grid.appendChild(button)
     })
 }
 
 export function mountSwatches(wrap: HTMLElement): void {
     ACCENTS.forEach(color => {
-        const button = el('button', {
-            class: 'swatch',
-            'aria-label': `Accent ${color}`,
-            'aria-pressed': 'false',
-            onclick: () => {
+        wrap.appendChild(
+            swatchButton(color, () => {
                 getState().settings.accent = color
                 applySetting()
-            }
-        })
-        button.style.background = color
-        button.dataset.color = color
-        wrap.appendChild(button)
+            })
+        )
     })
 
     const custom = el('input', {
@@ -167,19 +98,6 @@ export function mountSwatches(wrap: HTMLElement): void {
         }
     })
     wrap.appendChild(custom)
-}
-
-/** Builds an unwired segmented control; call `wireSegment` once it is in the document. */
-export function buildSegment(key: SettingsKey): HTMLElement {
-    const { options } = SEGMENTS[key]
-    const seg = el(
-        'div',
-        { class: 'seg', 'data-key': key, 'data-values': options.map(o => o.value).join(',') },
-        options.map(option =>
-            el('button', { type: 'button', 'aria-pressed': 'false', text: option.label })
-        )
-    )
-    return seg
 }
 
 export function wireSegment(seg: HTMLElement): void {

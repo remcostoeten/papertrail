@@ -16,7 +16,9 @@ recruiter opens without signing up for anything. Sign in and your drafts follow 
 keep a version per application and pick any of them back up later.
 
 Under the hood it is native TypeScript against the DOM — no React, no Vue, no Svelte, no UI
-framework of any kind — and the shipped bundle carries zero runtime dependencies. **Download PDF**
+framework of any kind. The only runtime dependency is a cookie-free analytics tracker, loaded
+lazily and absent from the portable build; [Privacy](privacy.html) says what it records and the
+page carries a switch to turn it off. **Download PDF**
 writes a real vector PDF, tagged for screen readers, with the exact typefaces you designed with
 embedded as subsetted fonts. No print dialog and no server round trip.
 
@@ -41,7 +43,7 @@ actually be.
 | Layer   | What it is                                                                      |
 | ------- | ------------------------------------------------------------------------------- |
 | UI      | TypeScript straight against the DOM. No framework, no virtual DOM, no JSX.      |
-| Build   | Vite, preceded by `tsc --noEmit`. The bundle has no runtime dependencies.       |
+| Build   | Vite, preceded by `tsc --noEmit`. One runtime dependency, loaded on demand.     |
 | PDF     | A PDF 1.7 writer written for this project, in `src/pdf/`.                       |
 | Fonts   | A TrueType parser and subsetter written for this project, in `src/font/`.       |
 | Storage | `localStorage` behind a `DraftStore` seam, then Cloudflare D1 once you sign in. |
@@ -166,6 +168,25 @@ wrangler d1 create papertrail
 wrangler d1 migrations apply papertrail --remote --config worker/wrangler.jsonc
 pnpm build:worker
 ```
+
+## Analytics
+
+Every hosted page reports to a self-hosted [`@remcostoeten/analytics`](https://www.npmjs.com/package/@remcostoeten/analytics)
+ingestion service — pageviews, web vitals, and named product events such as a PDF export or an
+import. No resume content is ever sent, and the share viewer reports its path as `/s` rather than
+`/s/<token>`, so a share token never reaches the analytics database. `/privacy` lists what is
+collected and carries a switch that turns it off; `Do Not Track` turns it off with no action.
+
+Two build-time variables configure it. Neither is a secret — both end up in the bundle:
+
+| Variable               | Default                             | Does                                           |
+| ---------------------- | ----------------------------------- | ---------------------------------------------- |
+| `VITE_ANALYTICS_URL`   | `https://ingestion.remcostoeten.nl` | Ingestion base URL; the SDK posts to `{url}/e` |
+| `VITE_ANALYTICS_DEBUG` | unset                               | `1` also reports from `pnpm dev`, and logs     |
+
+Add the app's origin to the ingestion service's `ORIGIN_ALLOWLIST`, or browser events are
+rejected. Reporting is off in `pnpm dev` and the SDK is absent from `pnpm build:single` entirely —
+the portable file is opened off disk and has nothing to reach.
 
 ## Share links
 

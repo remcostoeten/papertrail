@@ -123,8 +123,59 @@ function fadeOut(demo: Demo): void {
     window.setTimeout(() => demo.cursor.remove(), 260)
 }
 
+type Pick = { target: HTMLElement; dwell: number }
+type Stop = { button: HTMLElement; picks: Pick[] }
+
 /**
- * Plays a one-shot guided tour of the template picker with a ghost cursor.
+ * The tour, tool by tool: a margin gutter, then a sidebar, then home; a second
+ * accent and back; a sans face and back. Every stop ends on the default, so the
+ * hero settles into the same page a first-time visitor loads.
+ */
+const SCRIPT: Array<{ tool: string; picks: Array<[string, number]> }> = [
+    {
+        tool: 'template',
+        picks: [
+            ['.tpl-option[data-tpl="ledger"]', 700],
+            ['.tpl-option[data-tpl="split"]', 700],
+            ['.tpl-option[data-tpl="classic"]', 450]
+        ]
+    },
+    {
+        tool: 'accent',
+        picks: [
+            ['.swatch:nth-child(3)', 650],
+            ['.swatch:nth-child(1)', 420]
+        ]
+    },
+    {
+        tool: 'font',
+        picks: [
+            ['.seg button:nth-child(2)', 700],
+            ['.seg button:nth-child(1)', 420]
+        ]
+    }
+]
+
+/** Resolves the script against the mounted rail; empty if any part of it is missing. */
+function readStops(tools: HTMLElement): Stop[] {
+    const stops: Stop[] = []
+    for (const entry of SCRIPT) {
+        const item = tools.querySelector<HTMLElement>(`.tool[data-tool="${entry.tool}"]`)
+        const button = item?.querySelector<HTMLElement>('.tool-btn')
+        if (!item || !button) return []
+        const picks: Pick[] = []
+        for (const [selector, dwell] of entry.picks) {
+            const target = item.querySelector<HTMLElement>(selector)
+            if (!target) return []
+            picks.push({ target, dwell })
+        }
+        stops.push({ button, picks })
+    }
+    return stops
+}
+
+/**
+ * Plays a one-shot guided tour of the appearance rail with a ghost cursor.
  * Purely decorative: any real pointer or keyboard engagement with the mock
  * cancels it instantly and hands the controls back untouched.
  */
@@ -136,25 +187,15 @@ export function runCursorDemo(): void {
     const foundMock = document.getElementById('appMock')
     const foundTools = document.getElementById('mockTools')
     const foundSheet = document.querySelector<HTMLElement>('.demo-sheet')
-    const foundItem = foundTools?.querySelector<HTMLElement>('.tool-live')
-    const foundBtn = foundItem?.querySelector<HTMLElement>('.tool-btn')
-    if (!foundHost || !foundMock || !foundTools || !foundSheet || !foundItem || !foundBtn) return
+    if (!foundHost || !foundMock || !foundTools || !foundSheet) return
     if (foundTools.offsetParent === null) return
     const host = foundHost
     const mock = foundMock
     const tools = foundTools
     const sheet = foundSheet
-    const item = foundItem
-    const templateBtn = foundBtn
 
-    const options = new Map<string, HTMLElement>()
-    for (const option of item.querySelectorAll<HTMLElement>('.tpl-option')) {
-        if (option.dataset.template) options.set(option.dataset.template, option)
-    }
-    const ledger = options.get('ledger')
-    const plain = options.get('plain')
-    const classic = options.get('classic')
-    if (!ledger || !plain || !classic) return
+    const stops = readStops(tools)
+    if (!stops.length) return
 
     const cursor = el('div', { class: 'demo-cursor', 'aria-hidden': 'true', html: ARROW_SVG })
     const demo: Demo = {
@@ -169,15 +210,19 @@ export function runCursorDemo(): void {
 
     let moveOrigin: { x: number; y: number } | null = null
 
+    function closeOpenTool(): void {
+        const open = tools.querySelector<HTMLElement>('.tool.open')
+        if (!open) return
+        open.classList.remove('open')
+        open.querySelector('.tool-btn')?.setAttribute('aria-expanded', 'false')
+    }
+
     function cancel(closePopover: boolean): void {
         if (demo.cancelled) return
         demo.cancelled = true
         removeListeners()
         tools.classList.remove('demo-hover')
-        if (closePopover && demo.openedPopover && item.classList.contains('open')) {
-            item.classList.remove('open')
-            templateBtn.setAttribute('aria-expanded', 'false')
-        }
+        if (closePopover && demo.openedPopover) closeOpenTool()
         fadeOut(demo)
     }
 
@@ -221,32 +266,37 @@ export function runCursorDemo(): void {
         await sleep(350)
         if (demo.cancelled) return
 
-        await glideTo(demo, templateBtn, 0.5, 0.55)
-        if (demo.cancelled) return
-        tools.classList.add('demo-hover')
-        await sleep(280)
-        if (demo.cancelled) return
-
-        await press(demo, templateBtn)
-        demo.openedPopover = true
-        await sleep(220)
-        if (demo.cancelled) return
-
-        for (const [option, dwell] of [
-            [ledger, 950],
-            [plain, 950],
-            [classic, 550]
-        ] as Array<[HTMLElement, number]>) {
-            await glideTo(demo, option, 0.5, 0.42)
+        /* Each tool button closes whichever popover the last one left open, so the
+           cursor only ever has to reach for the next tool — no closing detour. */
+        for (const [i, stop] of stops.entries()) {
+            await glideTo(demo, stop.button, 0.5, 0.55)
             if (demo.cancelled) return
-            await press(demo, option)
-            await sleep(dwell)
+            if (i === 0) {
+                tools.classList.add('demo-hover')
+                await sleep(280)
+                if (demo.cancelled) return
+            }
+
+            await press(demo, stop.button)
+            demo.openedPopover = true
+            await sleep(220)
             if (demo.cancelled) return
+
+            for (const pick of stop.picks) {
+                await glideTo(demo, pick.target, 0.5, 0.42)
+                if (demo.cancelled) return
+                await press(demo, pick.target)
+                await sleep(pick.dwell)
+                if (demo.cancelled) return
+            }
         }
 
-        await glideTo(demo, templateBtn, 0.14, 0.55)
-        if (demo.cancelled) return
-        await press(demo, templateBtn)
+        const last = stops[stops.length - 1]
+        if (last) {
+            await glideTo(demo, last.button, 0.14, 0.55)
+            if (demo.cancelled) return
+            await press(demo, last.button)
+        }
         demo.openedPopover = false
         await sleep(120)
         if (demo.cancelled) return

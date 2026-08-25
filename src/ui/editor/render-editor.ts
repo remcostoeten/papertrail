@@ -3,6 +3,7 @@ import { ENTRY_LABELS, QUICK_FIELDS } from '@/core/constants'
 import { styleOf } from '@/core/style'
 import { byId, el } from '@/ui/dom/el'
 import { IC, iconBtn } from '@/ui/dom/icons'
+import { animateCollapse } from '@/ui/dom/motion'
 import { refreshAll, refreshPreview } from '@/app/refresh'
 import { defaultResume } from '@/core/state'
 import { uid } from '@/shared/uid'
@@ -635,6 +636,31 @@ function duplicateSection(section: Section): Section {
     return copy
 }
 
+/**
+ * The chevron that folds a section away. Collapsing is presentation only, so it mutates the
+ * card in place rather than re-rendering the editor — a rebuilt node has no previous height
+ * to animate from. The nav still needs its pass: its "Collapse all" label reads every
+ * section's state.
+ */
+function collapseToggle(card: HTMLElement, body: HTMLElement, sectionId: string): HTMLElement {
+    function label(): string {
+        return isCollapsed(sectionId) ? 'Expand section' : 'Collapse section'
+    }
+
+    const button = iconBtn(IC.chev, label(), () => {
+        animateCollapse(body, () => {
+            toggleCollapsed(sectionId)
+            const folded = isCollapsed(sectionId)
+            card.classList.toggle('collapsed', folded)
+            body.inert = folded
+        })
+        button.setAttribute('aria-label', label())
+        button.setAttribute('data-tip', label())
+        renderNav(getState())
+    })
+    return button
+}
+
 function sectionCard(state: Resume, section: Section, index: number): HTMLDivElement {
     const folded = isCollapsed(section.id)
     const card = el('div', {
@@ -642,6 +668,9 @@ function sectionCard(state: Resume, section: Section, index: number): HTMLDivEle
         'data-nav-id': section.id,
         'data-motion-section-id': section.id
     })
+
+    const body = el('div', { class: 'card-body' })
+    body.inert = folded
 
     const titleInput = el('input', {
         class: 'card-title-input',
@@ -659,10 +688,7 @@ function sectionCard(state: Resume, section: Section, index: number): HTMLDivEle
     card.appendChild(
         el('div', { class: 'card-head' }, [
             dragGrip('section', 'sections', index, card),
-            iconBtn(IC.chev, folded ? 'Expand section' : 'Collapse section', () => {
-                toggleCollapsed(section.id)
-                renderEditor(getState())
-            }),
+            collapseToggle(card, body, section.id),
             titleInput,
             iconBtn(
                 IC.up,
@@ -705,8 +731,6 @@ function sectionCard(state: Resume, section: Section, index: number): HTMLDivEle
             )
         ])
     )
-
-    const body = el('div', { class: 'card-body' })
 
     if (styleOf(state.settings.template).layout === 'sidebar') {
         body.appendChild(columnPicker(section))

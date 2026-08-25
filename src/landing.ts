@@ -1,7 +1,9 @@
+import { startAnalytics } from '@/analytics/track'
 import { buildStamp } from '@/ui/dom/build-info'
 import { byId } from '@/ui/dom/el'
 import { mountAppMock } from '@/ui/landing/app-mock'
 import { runCursorDemo } from '@/ui/landing/cursor-demo'
+import type { FontKey, TemplateKey } from '@/core/types'
 
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
 
@@ -12,13 +14,8 @@ function normalizeEditable() {
     }
 }
 
-function pickTemplate(key: string) {
-    const sheet = document.querySelector<HTMLElement>('.demo-sheet')
-    if (!sheet || sheet.dataset.template === key) return
-    sheet.dataset.template = key
-    for (const option of document.querySelectorAll<HTMLElement>('.tpl-option')) {
-        option.setAttribute('aria-pressed', String(option.dataset.template === key))
-    }
+/** The redraw the editor gets for free from re-rendering the preview. */
+function flashSheet(sheet: HTMLElement) {
     if (reducedMotion.matches) return
     sheet.animate(
         [
@@ -27,6 +24,30 @@ function pickTemplate(key: string) {
         ],
         { duration: 260, easing: 'ease-out' }
     )
+}
+
+function pickTemplate(key: TemplateKey) {
+    const sheet = document.querySelector<HTMLElement>('.demo-sheet')
+    if (!sheet || sheet.dataset.template === key) return
+    sheet.dataset.template = key
+    flashSheet(sheet)
+}
+
+/* The accent lives on the mock rather than the paper, so the picker's own thumbnails
+   and the rail's dot follow the colour the way they do in the editor. */
+function pickAccent(color: string) {
+    const mock = document.getElementById('appMock')
+    const sheet = document.querySelector<HTMLElement>('.demo-sheet')
+    if (!mock || !sheet) return
+    mock.style.setProperty('--demo-acc', color)
+    flashSheet(sheet)
+}
+
+function pickFont(key: FontKey) {
+    const sheet = document.querySelector<HTMLElement>('.demo-sheet')
+    if (!sheet || sheet.dataset.font === key) return
+    sheet.dataset.font = key
+    flashSheet(sheet)
 }
 
 function wireTyping(onDone: () => void) {
@@ -89,7 +110,8 @@ function wireTyping(onDone: () => void) {
     observer.observe(sheet)
 }
 
+startAnalytics('landing')
 normalizeEditable()
 byId('buildInfo').appendChild(buildStamp())
-mountAppMock(pickTemplate)
+mountAppMock({ template: pickTemplate, accent: pickAccent, font: pickFont })
 wireTyping(runCursorDemo)

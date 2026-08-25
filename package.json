@@ -41,5 +41,8 @@
         "vite-plugin-singlefile": "^2.3.3",
         "vitest": "^4.1.10",
         "wrangler": "^4.124.0"
+    },
+    "dependencies": {
+        "@remcostoeten/analytics": "^1.7.1"
     }
 }

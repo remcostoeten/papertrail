@@ -1,12 +1,16 @@
 lockfileVersion: '9.0'
 
 settings:
-  autoInstallPeers: true
+  autoInstallPeers: false
   excludeLinksFromLockfile: false
 
 importers:
 
   .:
+    dependencies:
+      '@remcostoeten/analytics':
+        specifier: ^1.7.1
+        version: 1.7.1
     devDependencies:
       '@cloudflare/vitest-pool-workers':
         specifier: ^0.22.0
@@ -747,6 +751,14 @@ packages:
 
   '@poppinss/exception@1.2.3':
     resolution: {integrity: sha512-dCED+QRChTVatE9ibtoaxc+WkdzOSjYTKi/+uacHWIsfodVfpsueo3+DKpgU5Px8qXjgmXkSvhXvSCz3fnP9lw==}
+
+  '@remcostoeten/analytics@1.7.1':
+    resolution: {integrity: sha512-5dNMwNwi1P0Ms/4E//mnkjlTQOOyzjcwtraVIbiGBQ7kG38yH/xocWIOY8fgLmHc3PfEBqI8/+1ymuN2kR4GJQ==}
+    peerDependencies:
+      react: ^18.0.0 || ^19.0.0
+    peerDependenciesMeta:
+      react:
+        optional: true
 
   '@rolldown/binding-android-arm-eabi@1.2.5':
     resolution: {integrity: sha512-DLe/i+l8ynIBY7XEQ191TeZvCoowIGa18R+dIV30GW7DiOtp74i/xX8hs8GUjW5ARV7VZuie3d6AumSmCwbeRA==}
@@ -1849,6 +1861,8 @@ snapshots:
       supports-color: 10.2.2
 
   '@poppinss/exception@1.2.3': {}
+
+  '@remcostoeten/analytics@1.7.1': {}
 
   '@rolldown/binding-android-arm-eabi@1.2.5':
     optional: true

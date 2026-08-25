@@ -22,8 +22,9 @@
     padding: 4px 6px;
     border-radius: 6px;
     transition:
-        border-color 220ms var(--ease-out),
-        background-color 220ms var(--ease-out);
+        border-color var(--focus-t) var(--ease-out),
+        background-color var(--focus-t) var(--ease-out),
+        color var(--focus-t) var(--ease-out);
 }
 .card-title-input:hover {
     border-color: var(--line);
@@ -33,6 +34,7 @@
 .card-title-input:focus-visible {
     border-color: var(--focus-border);
     background-color: var(--field-bg-focus);
+    color: var(--ink);
     outline: none;
 }
 .card-title-static {
@@ -51,8 +53,9 @@
     background: transparent;
     color: var(--ink-soft);
     transition:
-        background 140ms ease,
-        color 140ms ease,
+        background var(--focus-t) ease,
+        color var(--focus-t) ease,
+        box-shadow var(--focus-t) ease,
         transform 140ms var(--ease-out);
 }
 .icon-btn:active:not(:disabled) {
@@ -80,8 +83,15 @@
 .card.hidden-section {
     opacity: 0.55;
 }
+/* Both resting states, and nothing between them: `animateCollapse` drives the run with the
+   Web Animations API, so a browser without it — or a reader who asked for less motion — gets
+   the plain snap this used to be. The body stays in the tree, so it is also marked `inert`
+   to keep the folded fields out of the tab order. */
 .card.collapsed .card-body {
-    display: none;
+    height: 0;
+    padding-block: 0;
+    border-top-width: 0;
+    overflow: hidden;
 }
 
 .field {
@@ -131,6 +141,10 @@
     color: var(--ink-soft);
     font-size: 12px;
     font-weight: 700;
+    transition:
+        background var(--focus-t) ease,
+        color var(--focus-t) ease,
+        box-shadow var(--focus-t) ease;
 }
 .rich-toolbar button:hover {
     background: var(--hover-surface);
@@ -152,8 +166,9 @@
     background-color: var(--field-bg);
     overflow-wrap: break-word;
     transition:
-        border-color 220ms var(--ease-out),
-        background-color 220ms var(--ease-out);
+        border-color var(--focus-t) var(--ease-out),
+        background-color var(--focus-t) var(--ease-out),
+        color var(--focus-t) var(--ease-out);
 }
 .rich-box:hover {
     background-color: var(--field-bg-hover);
@@ -162,6 +177,7 @@
     outline: none;
     border-color: var(--focus-border);
     background-color: var(--field-bg-focus);
+    color: var(--ink);
 }
 .rich-box ul,
 .rich-box ol {
@@ -297,6 +313,11 @@
     background: transparent;
     color: var(--ink-soft);
     font-weight: 600;
+    transition:
+        background var(--focus-t) ease,
+        border-color var(--focus-t) ease,
+        color var(--focus-t) ease,
+        box-shadow var(--focus-t) ease;
 }
 .add-entry:hover {
     border-color: color-mix(in srgb, var(--accent) 42%, var(--line));

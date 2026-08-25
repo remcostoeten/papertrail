@@ -83,6 +83,13 @@
     font-kerning: none;
     font-variant-ligatures: none;
 }
+/* The sheet is paper — always white with dark ink — so it cannot inherit the app's
+   themed ::selection, whose ink goes near-white in dark mode. */
+.sheet::selection,
+.sheet ::selection {
+    background: color-mix(in srgb, var(--r-accent, #0e7569) 28%, #fff);
+    color: #1a1a1a;
+}
 .sheet a {
     color: inherit;
     text-decoration: none;
@@ -364,25 +371,37 @@
     font-size: 12px;
     color: var(--ink-soft);
 }
+/* The same rest → hover → focus → editing ladder the app chrome climbs, but spelled out in
+   the sheet's own ink: the paper is white whatever theme the app is in, so none of the
+   surface tokens in base.css mean anything here. The matching spread on the shadow is what
+   turns the fill into a padded highlight — a run of text has no box to pad. */
 .r-edit {
-    --r-edit-ring: color-mix(in srgb, var(--r-accent, #0e7569) 38%, transparent);
+    --r-edit-hover: rgba(26, 26, 26, 0.05);
+    --r-edit-focus: rgba(26, 26, 26, 0.09);
+    --r-edit-active: rgba(26, 26, 26, 0.13);
     cursor: text;
-    border-radius: 2px;
-    transition: box-shadow 0.12s ease;
-}
-.r-edit:focus-visible {
-    outline: none;
-    box-shadow: 0 0 0 2px var(--r-edit-ring);
+    border-radius: 3px;
+    box-shadow: 0 0 0 3px transparent;
+    transition:
+        background-color var(--focus-t) ease,
+        box-shadow var(--focus-t) ease;
 }
 @media (hover: hover) {
     .r-edit:hover {
-        box-shadow: 0 0 0 1px color-mix(in srgb, var(--r-accent, #0e7569) 20%, transparent);
+        background-color: var(--r-edit-hover);
+        box-shadow: 0 0 0 3px var(--r-edit-hover);
     }
+}
+.r-edit:focus-visible {
+    outline: none;
+    background-color: var(--r-edit-focus);
+    box-shadow: 0 0 0 3px var(--r-edit-focus);
 }
 .r-edit.is-editing,
 .r-edit.is-editing:hover {
     outline: none;
-    box-shadow: 0 0 0 2px var(--r-edit-ring);
+    background-color: var(--r-edit-active);
+    box-shadow: 0 0 0 3px var(--r-edit-active);
 }
 
 /* On a phone the sheet reflows to the screen width instead of scaling down, so the only
