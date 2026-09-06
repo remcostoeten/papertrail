@@ -30,11 +30,19 @@
                 {
                     "pattern": "resume-creator.remcostoeten.nl",
                     "custom_domain": true
+                },
+                // Attached only so the Worker can 301 it to APP_ORIGIN; see REDIRECT_HOST.
+                {
+                    "pattern": "papertrail.cv",
+                    "custom_domain": true
                 }
             ],
             "assets": {
                 "directory": "../dist",
-                "binding": "ASSETS"
+                "binding": "ASSETS",
+                // Without this the assets binding answers static paths on the redirected host
+                // directly and the REDIRECT_HOST redirect never runs.
+                "run_worker_first": true
             },
             "d1_databases": [
                 {
@@ -53,6 +61,7 @@
             ],
             "vars": {
                 "APP_ORIGIN": "https://resume-creator.remcostoeten.nl",
+                "REDIRECT_HOST": "papertrail.cv",
                 "GOOGLE_CLIENT_ID": "674464382428-o6eh7btla9juifvmg5p8kvr962e54dcr.apps.googleusercontent.com"
             }
         }

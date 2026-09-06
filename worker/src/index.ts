@@ -7,6 +7,15 @@ export type Env = {
     GITHUB_CLIENT_SECRET?: string
     GOOGLE_CLIENT_ID?: string
     GOOGLE_CLIENT_SECRET?: string
+    /**
+     * A hostname the Worker answers on but does not serve: every request to it is 301'd to
+     * `APP_ORIGIN`, path and query intact. Deliberately direction-neutral — it holds whichever of
+     * the attached domains is not canonical, so changing which domain is primary is a swap of this
+     * and `APP_ORIGIN` rather than a code change. Production needs `run_worker_first` for the
+     * redirect to fire on static paths, which the assets binding would otherwise answer without
+     * ever invoking the Worker.
+     */
+    REDIRECT_HOST?: string
     RESEND_API_KEY?: string
     SHARED_RATE_LIMIT: RateLimit
 }
@@ -1323,9 +1332,17 @@ async function handleSharePage(
     return share ? shareDocument(rebuilt, share, url) : rebuilt
 }
 
+function canonicalRedirect(url: URL, env: Env): Response | null {
+    if (!env.REDIRECT_HOST || url.host !== env.REDIRECT_HOST) return null
+    const target = new URL(url.pathname + url.search, env.APP_ORIGIN)
+    return Response.redirect(target.toString(), 301)
+}
+
 export default {
     async fetch(request, env, ctx): Promise<Response> {
         const url = new URL(request.url)
+        const canonical = canonicalRedirect(url, env)
+        if (canonical) return canonical
         if (url.pathname.startsWith('/api/')) return handleApi(request, env, ctx)
         const sharePath = /^\/s\/([^/]*)\/?$/.exec(url.pathname)
         if (sharePath) return handleSharePage(request, env, sharePath[1])
