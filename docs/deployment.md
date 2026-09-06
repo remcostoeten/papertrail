@@ -1,0 +1,80 @@
+# Deployment
+
+Running your own Papertrail. The app itself is a static build; everything below is the
+Cloudflare Worker in `worker/`, which serves it, runs the OAuth callbacks, stores server-side
+sessions in D1, and exposes the authenticated draft and share APIs.
+
+## OAuth clients
+
+Create the OAuth clients with these redirect URIs. Google's predates the second provider, which
+is why the paths differ:
+
+| Provider | Redirect URI                                   |
+| -------- | ---------------------------------------------- |
+| Google   | `https://your-domain/api/auth/callback`        |
+| GitHub   | `https://your-domain/api/auth/callback/github` |
+
+Then set the Worker secrets before deployment. A GitHub OAuth app allows a single callback URL,
+so local development needs a second app pointing at `http://localhost:5173`, with its credentials
+in `worker/.dev.vars`:
+
+```sh
+wrangler secret put GOOGLE_CLIENT_ID --config worker/wrangler.jsonc
+wrangler secret put GOOGLE_CLIENT_SECRET --config worker/wrangler.jsonc
+wrangler secret put GITHUB_CLIENT_ID --config worker/wrangler.jsonc
+wrangler secret put GITHUB_CLIENT_SECRET --config worker/wrangler.jsonc
+```
+
+Only providers with credentials configured are offered in the sign-in menu, which the app builds
+from `/api/auth/providers`.
+
+## Email sign-in
+
+Mail goes out through [Resend](https://resend.com) over plain HTTP: one POST, no SDK. Its free
+tier is 3,000 messages a month and 100 a day, which is what this is sized for. Verify the sending
+domain there first (it hands you the SPF/DKIM/DMARC records; on Cloudflare DNS they are three
+entries), then set both secrets. `EMAIL_FROM` must be on that verified domain, and email sign-in is
+offered only when both are present:
+
+```sh
+wrangler secret put RESEND_API_KEY --config worker/wrangler.jsonc
+wrangler secret put EMAIL_FROM --config worker/wrangler.jsonc   # "Papertrail <no-reply@your-domain>"
+```
+
+## Database
+
+Create the D1 database, put its generated ID in `worker/wrangler.jsonc`, set `APP_ORIGIN` to the
+deployed app origin, and apply the migrations:
+
+```sh
+wrangler d1 create papertrail
+wrangler d1 migrations apply papertrail --remote --config worker/wrangler.jsonc
+pnpm build:worker
+```
+
+Schema changes go in `worker/migrations/`. A deploy without `wrangler d1 migrations apply` breaks
+both share links and ordinary sync.
+
+In development, `worker/.dev.vars` pins `APP_ORIGIN=http://localhost:5173`, which is why the Vite
+port is `strictPort`: a drifted port makes every authenticated write 403 and sync degrade
+silently.
+
+## Analytics
+
+Every hosted page reports to a self-hosted
+[`@remcostoeten/analytics`](https://www.npmjs.com/package/@remcostoeten/analytics) ingestion
+service: pageviews, web vitals, and named product events such as a PDF export or an import. No
+resume content is ever sent, and the share viewer reports its path as `/s` rather than
+`/s/<token>`, so a share token never reaches the analytics database. `/privacy` lists what is
+collected and carries a switch that turns it off; `Do Not Track` turns it off with no action.
+
+Two build-time variables configure it. Neither is a secret; both end up in the bundle:
+
+| Variable               | Default                             | Does                                           |
+| ---------------------- | ----------------------------------- | ---------------------------------------------- |
+| `VITE_ANALYTICS_URL`   | `https://ingestion.remcostoeten.nl` | Ingestion base URL; the SDK posts to `{url}/e` |
+| `VITE_ANALYTICS_DEBUG` | unset                               | `1` also reports from `pnpm dev`, and logs     |
+
+Add the app's origin to the ingestion service's `ORIGIN_ALLOWLIST`, or browser events are
+rejected. Reporting is off in `pnpm dev` and the SDK is absent from `pnpm build:single` entirely:
+the portable file is opened off disk and has nothing to reach.

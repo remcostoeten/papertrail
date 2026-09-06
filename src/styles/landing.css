@@ -151,6 +151,13 @@ img {
     display: block;
 }
 
+/* color-scheme: dark swaps in the browser's dark default selection, which is
+   near-invisible on this page — and on the mock's white paper. */
+::selection {
+    background: color-mix(in srgb, var(--ink) 24%, transparent);
+    color: var(--ink);
+}
+
 a {
     color: inherit;
     text-decoration: none;
@@ -1285,6 +1292,14 @@ a {
     box-shadow:
         0 2px 8px rgba(0, 0, 0, 0.14),
         0 18px 48px rgba(0, 0, 0, 0.18);
+}
+
+/* The paper is white in both themes, so it cannot take the page's themed ::selection,
+   whose ink goes near-white in dark mode — the same rule styles/sheet.css spells out. */
+.demo-sheet::selection,
+.demo-sheet ::selection {
+    background: color-mix(in srgb, var(--acc) 28%, #fff);
+    color: #1a1a1a;
 }
 
 /* The mock's paper is white in both themes, so this ladder is spelled out in the sheet's own

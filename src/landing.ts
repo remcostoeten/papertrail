@@ -57,7 +57,7 @@ function wireTyping(onDone: () => void) {
     const full = (target.textContent ?? '').replace(/\s+/g, ' ').trim()
     target.textContent = full
     if (reducedMotion.matches) return
-    const charMs = 14
+    const charMs = Math.min(14, 850 / full.length)
     let started = false
     let done = false
     let timer = 0
