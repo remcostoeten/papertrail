@@ -66,15 +66,16 @@ one; `REDIRECT_HOST` names the other, and every request to it is 301'd to `APP_O
 and query intact. That redirect needs `assets.run_worker_first: true` — without it the assets
 binding answers static paths on the redirected host directly and the Worker is never invoked.
 
-Today `APP_ORIGIN` is `https://resume-creator.remcostoeten.nl` and `REDIRECT_HOST` is
-`papertrail.cv`.
+Today `APP_ORIGIN` is `https://papertrail.cv` and `REDIRECT_HOST` is
+`resume-creator.remcostoeten.nl`.
 
-**Making papertrail.cv canonical is swapping those two values — but not before its callback URL is
-registered.** `redirect_uri` is derived from `APP_ORIGIN`, so the moment it flips, Google sign-in
-goes to `https://papertrail.cv/api/auth/callback`; until that exact URI is on the OAuth client,
-sign-in fails with `redirect_uri_mismatch`, and because the other host now redirects there is no
-host left where it still works. Session cookies are host-scoped, so a flip also signs everyone out.
-Order: register the callback URL, then swap, then deploy.
+**Changing which one is canonical is swapping those two values — but not before the new one's
+callback URL is registered.** `redirect_uri` is derived from `APP_ORIGIN`, so the moment it flips,
+Google sign-in goes to `<new origin>/api/auth/callback`; until that exact URI is on the OAuth
+client, sign-in fails with `redirect_uri_mismatch`, and because the other host now redirects there
+is no host left where it still works. The `papertrail` client currently authorizes the callback on
+all four of localhost:8787, localhost:5173, resume-creator and papertrail.cv, so both production
+hosts are already covered. Session cookies are host-scoped, so a flip signs everyone out.
 
 ## Analytics
 

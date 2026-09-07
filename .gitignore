@@ -16,3 +16,6 @@ set-oauth.sh
 bun.lock
 components.json
 linkedin-*.png
+
+# Browser profile created by create-google-oauth; holds live session cookies.
+auth_session/

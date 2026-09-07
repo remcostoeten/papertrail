@@ -22,9 +22,7 @@
 </p>
 
 <p align="center">
-  <video src="https://github.com/remcostoeten/Papertrail-online-resume-editor/raw/master/docs/media/inline-edit.mp4" width="100%" autoplay loop muted playsinline>
-    <img src="docs/media/inline-edit.gif" width="100%" alt="Double-clicking a job title on the resume sheet and typing a new one, with the page reflowing live" />
-  </video>
+  <img src="docs/media/inline-edit.gif" width="100%" alt="Double-clicking a job title on the resume sheet and typing a new one, with the page reflowing live" />
 </p>
 <p align="center">
   <sub>The editor at <a href="https://papertrail.cv/app">papertrail.cv/app</a>, captured in real time and uncut. The sheet is the document, not a preview of it: double-click any value and you are typing into the resume.</sub>
