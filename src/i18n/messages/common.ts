@@ -1,0 +1,31 @@
+import type { Dictionary, Translation } from './types'
+
+export const en = {
+    'common.language': 'Language',
+    'common.skipToContent': 'Skip to content',
+    'common.home': 'Home',
+    'common.homeLabel': 'Papertrail home',
+    'common.openApp': 'Open app',
+    'common.source': 'Source',
+    'common.changelog': 'Changelog',
+    'common.privacy': 'Privacy',
+    'common.terms': 'Terms',
+    'common.primaryNav': 'Primary',
+    'common.footerNav': 'Footer',
+    'common.github': 'Papertrail on GitHub'
+} as const satisfies Dictionary
+
+export const nl: Translation<typeof en> = {
+    'common.language': 'Taal',
+    'common.skipToContent': 'Naar de inhoud',
+    'common.home': 'Home',
+    'common.homeLabel': 'Papertrail-startpagina',
+    'common.openApp': 'App openen',
+    'common.source': 'Broncode',
+    'common.changelog': 'Wijzigingen',
+    'common.privacy': 'Privacy',
+    'common.terms': 'Voorwaarden',
+    'common.primaryNav': 'Hoofdnavigatie',
+    'common.footerNav': 'Voettekst',
+    'common.github': 'Papertrail op GitHub'
+}

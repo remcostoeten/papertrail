@@ -2,6 +2,7 @@ import { persist } from '@/app/store'
 import { byId, el } from '@/ui/dom/el'
 import { IC, icon, iconBtn, type IconName } from '@/ui/dom/icons'
 import { refreshAll } from '@/app/refresh'
+import { t } from '@/i18n/locale'
 import { hasEntries } from '@/core/types'
 import { isSubhead } from '@/core/table'
 import type { Resume, Section, SectionType } from '@/core/types'
@@ -71,7 +72,7 @@ function navRow(
 function sectionRow(state: Resume, section: Section, index: number): HTMLDivElement {
     const row = navRow(
         section.id,
-        section.title || 'Untitled section',
+        section.title || t('editor.nav.untitled'),
         SECTION_ICONS[section.type],
         {
             count: sectionCount(section),
@@ -83,7 +84,7 @@ function sectionRow(state: Resume, section: Section, index: number): HTMLDivElem
     row.appendChild(
         iconBtn(
             section.visible ? IC.eye : IC.eyeOff,
-            section.visible ? `Hide ${section.title} from the resume` : `Show ${section.title}`,
+            t(section.visible ? 'editor.nav.hide' : 'editor.nav.show', { title: section.title }),
             () => {
                 section.visible = !section.visible
                 refreshAll()
@@ -105,11 +106,11 @@ export function renderNav(state: Resume): void {
 
     nav.appendChild(
         el('div', { class: 'nav-head' }, [
-            el('span', { text: 'Sections' }),
+            el('span', { text: t('editor.nav.sections') }),
             el('button', {
                 class: 'nav-toggle',
                 type: 'button',
-                text: everyCollapsed ? 'Expand all' : 'Collapse all',
+                text: t(everyCollapsed ? 'editor.nav.expandAll' : 'editor.nav.collapseAll'),
                 onclick: () => {
                     setAllCollapsed(ids, !everyCollapsed)
                     refreshAll()
@@ -119,7 +120,7 @@ export function renderNav(state: Resume): void {
     )
 
     const list = el('div', { class: 'nav-list' }, [
-        navRow('personal', 'Personal details', 'user'),
+        navRow('personal', t('editor.personal.title'), 'user'),
         ...state.sections.map((section, i) => sectionRow(state, section, i))
     ])
     nav.appendChild(list)
@@ -134,7 +135,7 @@ export function renderNav(state: Resume): void {
                     'data-nav-for': 'add-section',
                     onclick: () => scrollToCard('add-section')
                 },
-                [icon(IC.plus, 'plus'), el('span', { text: 'Add a section' })]
+                [icon(IC.plus, 'plus'), el('span', { text: t('editor.add.title') })]
             )
         ])
     )

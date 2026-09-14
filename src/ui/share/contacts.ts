@@ -1,4 +1,5 @@
 import { el } from '@/ui/dom/el'
+import { t } from '@/i18n/locale'
 import { linkHref } from '@/shared/linkify'
 import { inlineText } from '@/shared/sanitize'
 import type { Personal } from '@/core/types'
@@ -43,5 +44,13 @@ export function contactBar(personal: Personal): HTMLElement | null {
         .map(contact => chip(contact.label, contact.value))
 
     if (!chips.length) return null
-    return el('div', { class: 'share-chips', 'aria-label': 'Contact details' }, chips)
+    return el(
+        'div',
+        {
+            class: 'share-chips',
+            'aria-label': t('share.contactDetails'),
+            'data-i18n-attr': 'aria-label:share.contactDetails'
+        },
+        chips
+    )
 }

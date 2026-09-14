@@ -11,6 +11,9 @@ import { trackShareEvent } from '@/storage/share-events'
 import { contactBar } from '@/ui/share/contacts'
 import { wireShareToolbar } from '@/ui/share/toolbar'
 import { showTransient } from '@/ui/dom/motion'
+import { startI18n } from '@/i18n/start'
+import { localeTag, onLocaleChange, t } from '@/i18n/locale'
+import { type MessageKey } from '@/i18n/messages'
 import type { Resume } from '@/core/types'
 
 type SharedResume = {
@@ -19,15 +22,30 @@ type SharedResume = {
     data: Resume
 }
 
+let status: (() => string) | null = null
+
+startI18n()
+onLocaleChange(paintStatus)
+
+function paintStatus(): void {
+    byId('shareState').textContent = status ? status() : ''
+}
+
+function setStatus(render: () => string): void {
+    status = render
+    paintStatus()
+}
+
 function tokenFromLocation(): string {
     return /^\/s\/([^/]+)/.exec(window.location.pathname)?.[1] ?? ''
 }
 
-function fail(message: string): void {
+function fail(key: MessageKey): void {
     const node = byId('shareMessage')
     node.setAttribute('role', 'alert')
     node.setAttribute('aria-live', 'assertive')
-    node.textContent = message
+    node.dataset.i18n = key
+    node.textContent = t(key)
 }
 
 /** The sheet renders with the editor's affordances baked in; a reader should see none of them. */
@@ -51,14 +69,14 @@ function downloader(shared: SharedResume, state: Resume, token: string): () => v
 
     return () => {
         if (isBusy(button)) return
-        const name = shared.name || inlineText(state.personal.name) || 'resume'
+        const name = shared.name || inlineText(state.personal.name) || t('share.fileName')
 
         void withButtonStatus(button, async () => {
             downloadPdf(await renderPdf(state, name), fileNameFor(name))
             trackShareEvent(token, 'download')
             track('share.download')
         }).catch((e: Error) => {
-            byId('shareState').textContent = `PDF export failed: ${e.message}`
+            setStatus(() => t('share.exportFailed', { message: e.message }))
         })
     }
 }
@@ -85,32 +103,42 @@ function wireReflow(state: Resume): void {
 }
 
 function wireHeader(shared: SharedResume, state: Resume): void {
-    document.title = `${shared.name || 'Resume'} · Papertrail`
+    document.querySelector('title')?.removeAttribute('data-i18n')
     byId('shareName').textContent = shared.name
 
     const who = inlineText(state.personal.name).trim()
     const role = inlineText(state.personal.title).trim()
     const heading = byId('shareHeading')
-    heading.appendChild(el('h1', { class: 'share-title', text: who || shared.name || 'Resume' }))
+    const title = el('h1', { class: 'share-title' })
+    heading.appendChild(title)
     if (role) heading.appendChild(el('p', { class: 'share-subtitle', text: role }))
     const contacts = contactBar(state.personal)
     if (contacts) heading.appendChild(contacts)
     showTransient(heading)
 
-    byId('shareState').textContent = `Shared ${new Date(shared.updated).toLocaleDateString()}`
+    function paint(): void {
+        document.title = t('share.documentTitle', { name: shared.name || t('share.resume') })
+        title.textContent = who || shared.name || t('share.resume')
+    }
+    paint()
+    onLocaleChange(paint)
+
+    setStatus(() =>
+        t('share.sharedOn', { date: new Date(shared.updated).toLocaleDateString(localeTag()) })
+    )
 }
 
 async function show(): Promise<void> {
     startAnalytics('share')
     const token = tokenFromLocation()
     if (!token) {
-        fail('This link is missing its token.')
+        fail('share.missingToken')
         return
     }
 
     const response = await fetch(`/api/shared/${encodeURIComponent(token)}`)
     if (!response.ok) {
-        fail('This link has been turned off, or it never existed.')
+        fail('share.notFound')
         return
     }
 
@@ -140,4 +168,4 @@ async function show(): Promise<void> {
     )
 }
 
-void show().catch(() => fail('Could not load this resume.'))
+void show().catch(() => fail('share.loadFailed'))

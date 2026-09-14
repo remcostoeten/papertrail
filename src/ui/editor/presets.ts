@@ -1,8 +1,10 @@
+import { type MessageKey } from '@/i18n/messages'
 import { uid } from '@/shared/uid'
 import type { Section, SectionType } from '@/core/types'
 
 export type SectionPreset = {
-    label: string
+    /** Interface label for the add button; `title` is the resume text the new section starts with. */
+    label: MessageKey
     type: SectionType
     title: string
     /** Overrides the entry field labels, so "Certifications" asks for an issuer. */
@@ -17,24 +19,29 @@ export type SectionPreset = {
  * which covers the long tail of sections without a bespoke editor for each.
  */
 export const SECTION_PRESETS: SectionPreset[] = [
-    { label: 'Experience', type: 'experience', title: 'Experience' },
-    { label: 'Education', type: 'education', title: 'Education' },
-    { label: 'Skills', type: 'skills', title: 'Skills' },
-    { label: 'Languages', type: 'languages', title: 'Languages' },
-    { label: 'Summary', type: 'summary', title: 'Profile' },
-    { label: 'Projects', type: 'custom', title: 'Projects' },
-    { label: 'Certifications', type: 'custom', title: 'Certifications' },
-    { label: 'Publications', type: 'custom', title: 'Publications' },
-    { label: 'Awards', type: 'custom', title: 'Awards' },
-    { label: 'Volunteering', type: 'custom', title: 'Volunteering' },
-    { label: 'Courses', type: 'custom', title: 'Courses & training' },
-    { label: 'Conferences', type: 'custom', title: 'Talks & conferences' },
-    { label: 'Skill matrix', type: 'matrix', title: 'Skills' },
-    { label: 'Table', type: 'matrix', title: 'Table', columns: ['Skill', 'Level', 'Years'] },
-    { label: 'Interests', type: 'interests', title: 'Interests' },
-    { label: 'References', type: 'custom', title: 'References' },
-    { label: 'Text block', type: 'summary', title: 'About' },
-    { label: 'Custom list', type: 'custom', title: 'New section' }
+    { label: 'editor.preset.experience', type: 'experience', title: 'Experience' },
+    { label: 'editor.preset.education', type: 'education', title: 'Education' },
+    { label: 'editor.preset.skills', type: 'skills', title: 'Skills' },
+    { label: 'editor.preset.languages', type: 'languages', title: 'Languages' },
+    { label: 'editor.preset.summary', type: 'summary', title: 'Profile' },
+    { label: 'editor.preset.projects', type: 'custom', title: 'Projects' },
+    { label: 'editor.preset.certifications', type: 'custom', title: 'Certifications' },
+    { label: 'editor.preset.publications', type: 'custom', title: 'Publications' },
+    { label: 'editor.preset.awards', type: 'custom', title: 'Awards' },
+    { label: 'editor.preset.volunteering', type: 'custom', title: 'Volunteering' },
+    { label: 'editor.preset.courses', type: 'custom', title: 'Courses & training' },
+    { label: 'editor.preset.conferences', type: 'custom', title: 'Talks & conferences' },
+    { label: 'editor.preset.skillMatrix', type: 'matrix', title: 'Skills' },
+    {
+        label: 'editor.preset.table',
+        type: 'matrix',
+        title: 'Table',
+        columns: ['Skill', 'Level', 'Years']
+    },
+    { label: 'editor.preset.interests', type: 'interests', title: 'Interests' },
+    { label: 'editor.preset.references', type: 'custom', title: 'References' },
+    { label: 'editor.preset.textBlock', type: 'summary', title: 'About' },
+    { label: 'editor.preset.customList', type: 'custom', title: 'New section' }
 ]
 
 export function buildSection(preset: SectionPreset): Section {

@@ -122,6 +122,17 @@ someone's CV behind the same token. Regenerate the card with `pnpm build:og` (he
 typeset in the same vendored faces as the sheet, with the mark from `src/assets/brand/`). The same
 command refreshes the maskable PWA icon used by `public/site.webmanifest`.
 
+## Language
+
+The interface is available in English and Dutch; resume content is never translated. The EN/NL
+switch sits in the top bar of the editor, the share viewer, the landing page and the static
+pages. The first visit follows the browser's language preference; a choice made with the switch
+is kept in `localStorage` and in the `papertrail_locale` cookie.
+
+On the hosted site the Worker renders every page in the chosen language before sending it
+(cookie first, then `Accept-Language`), so a Dutch reader never sees the English markup first.
+The Vite dev server and the portable build have no Worker and translate in the browser instead.
+
 ## Templates and appearance
 
 ![The six templates side by side: Classic, Sidebar, Modern, Academic, Compact and Simple, each showing the same resume](media/templates.png)

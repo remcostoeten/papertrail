@@ -13,10 +13,12 @@ import type {
 import { buildPdfDoc } from '@/pdf/build-doc'
 import { createFontSet } from '@/pdf/fonts'
 import type { FontSet } from '@/pdf/fonts'
-import { MARGINS, MARGIN_MM_RANGE, marginFromMm, marginMm } from '@/pdf/page'
+import { MARGIN_MM_RANGE, marginFromMm, marginMm } from '@/pdf/page'
 import { el } from '@/ui/dom/el'
 import { IC, icon } from '@/ui/dom/icons'
 import { hideTransient, showTransient } from '@/ui/dom/motion'
+import { plural, t } from '@/i18n/locale'
+import { type MessageKey } from '@/i18n/messages'
 
 export type Candidate = {
     label: string
@@ -28,14 +30,21 @@ export type EvaluatedCandidate = {
     pages: number
 }
 
-const SIZE_LABEL: Record<SizeKey, string> = { s: 'Small', m: 'Medium', l: 'Large' }
-const SIZE_DOWN: Record<SizeKey, SizeKey | null> = { l: 'm', m: 's', s: null }
+const SIZE_LABEL: Record<Exclude<SizeKey, 'l'>, MessageKey> = {
+    s: 'editor.tighten.smallText',
+    m: 'editor.tighten.mediumText'
+}
+const MARGIN_LABEL: Record<Exclude<MarginKey, 'wide'>, MessageKey> = {
+    narrow: 'editor.tighten.narrowMargins',
+    normal: 'editor.tighten.normalMargins'
+}
+const SIZE_DOWN: Record<SizeKey, Exclude<SizeKey, 'l'> | null> = { l: 'm', m: 's', s: null }
 const SPACING_DOWN: Record<SpacingKey, SpacingKey | null> = {
     relaxed: 'normal',
     normal: 'compact',
     compact: null
 }
-const MARGIN_DOWN: Record<MarginKey, MarginKey | null> = {
+const MARGIN_DOWN: Record<MarginKey, Exclude<MarginKey, 'wide'> | null> = {
     wide: 'normal',
     normal: 'narrow',
     narrow: null
@@ -96,44 +105,50 @@ function buildGroups(state: Resume): { singles: Candidate[]; combos: Candidate[]
             singles,
             seen,
             settings,
-            spacingBelow === 'compact' ? 'Compact spacing' : 'Denser spacing',
+            t(
+                spacingBelow === 'compact'
+                    ? 'editor.tighten.compactSpacing'
+                    : 'editor.tighten.denserSpacing'
+            ),
             { spacing: spacingBelow }
         )
     }
-    pushIfChanged(singles, seen, settings, 'Compact spacing', { spacing: 'compact' })
+    pushIfChanged(singles, seen, settings, t('editor.tighten.compactSpacing'), {
+        spacing: 'compact'
+    })
 
     const marginBelow = MARGIN_DOWN[marginBucket(settings.margin)]
     if (marginBelow) {
-        pushIfChanged(singles, seen, settings, `${MARGINS[marginBelow].label} margins`, {
+        pushIfChanged(singles, seen, settings, t(MARGIN_LABEL[marginBelow]), {
             margin: marginBelow
         })
     }
-    pushIfChanged(singles, seen, settings, 'Narrowest margins', {
+    pushIfChanged(singles, seen, settings, t('editor.tighten.narrowestMargins'), {
         margin: marginFromMm(MARGIN_MM_RANGE.min)
     })
 
     const sizeBelow = SIZE_DOWN[settings.size]
     if (sizeBelow) {
-        pushIfChanged(singles, seen, settings, `${SIZE_LABEL[sizeBelow]} text`, { size: sizeBelow })
+        pushIfChanged(singles, seen, settings, t(SIZE_LABEL[sizeBelow]), { size: sizeBelow })
     }
 
     if (settings.template !== 'compact') {
-        pushIfChanged(singles, seen, settings, 'Compact template', {
+        pushIfChanged(singles, seen, settings, t('editor.tighten.compactTemplate'), {
             template: 'compact'
         })
     }
 
     const combos: Candidate[] = []
-    pushIfChanged(combos, seen, settings, 'Denser spacing + narrower margins', {
+    pushIfChanged(combos, seen, settings, t('editor.tighten.denserNarrower'), {
         spacing: spacingBelow ?? 'compact',
         margin: marginBelow ?? marginFromMm(MARGIN_MM_RANGE.min)
     })
-    pushIfChanged(combos, seen, settings, 'Compact spacing + narrowest margins', {
+    pushIfChanged(combos, seen, settings, t('editor.tighten.compactNarrowest'), {
         spacing: 'compact',
         margin: marginFromMm(MARGIN_MM_RANGE.min)
     })
     if (settings.template !== 'compact') {
-        pushIfChanged(combos, seen, settings, 'Compact template + compact spacing', {
+        pushIfChanged(combos, seen, settings, t('editor.tighten.compactTemplateSpacing'), {
             template: 'compact',
             spacing: 'compact'
         })
@@ -185,7 +200,7 @@ function closePopover(): void {
 }
 
 function pagesLabel(pages: number): string {
-    return pages <= 1 ? '1 page' : `${pages} pages`
+    return plural(Math.max(1, pages), 'editor.fit.page', 'editor.fit.pagesPlain')
 }
 
 function optionRow(entry: EvaluatedCandidate): HTMLElement {
@@ -248,7 +263,7 @@ export function renderTightenOffer(state: Resume, pages: number): void {
             'aria-expanded': 'false',
             onclick: () => toggle()
         },
-        [el('span', { text: 'Fit to one page' }), icon(IC.down)]
+        [el('span', { text: t('editor.fit.offer') }), icon(IC.down)]
     )
     container.appendChild(button)
 

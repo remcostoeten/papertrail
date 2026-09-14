@@ -1,6 +1,7 @@
 import { getState, persist } from '@/app/store'
 import { el } from '@/ui/dom/el'
 import { refreshAll, refreshPreview } from '@/app/refresh'
+import { t } from '@/i18n/locale'
 import { escapeHtml, isEmptyRich, safeHref, sanitizeHtml, toRichHtml } from '@/shared/sanitize'
 
 type FieldOptions = {
@@ -110,7 +111,10 @@ export function richField(
     }
 
     let savedRange: Range | null = null
-    const linkInput = el('input', { placeholder: 'https://example.com', 'aria-label': 'Link URL' })
+    const linkInput = el('input', {
+        placeholder: 'https://example.com',
+        'aria-label': t('editor.rich.linkUrl')
+    })
 
     function applyLink(): void {
         const url = safeHref(linkInput.value)
@@ -127,11 +131,16 @@ export function richField(
 
     const linkRow = el('div', { class: 'link-row' }, [
         linkInput,
-        el('button', { type: 'button', class: 'btn small', text: 'Add link', onclick: applyLink }),
+        el('button', {
+            type: 'button',
+            class: 'btn small',
+            text: t('editor.rich.addLink'),
+            onclick: applyLink
+        }),
         el('button', {
             type: 'button',
             class: 'btn small ghost',
-            text: 'Cancel',
+            text: t('editor.rich.cancel'),
             onclick: () => {
                 linkRow.style.display = 'none'
             }
@@ -149,8 +158,8 @@ export function richField(
 
     const linkBtn = el('button', {
         type: 'button',
-        'data-tip': 'Link selected text',
-        'aria-label': 'Link selected text',
+        'data-tip': t('editor.rich.link'),
+        'aria-label': t('editor.rich.link'),
         html: '&#128279;',
         onmousedown: (e: Event) => e.preventDefault(),
         onclick: () => {
@@ -176,13 +185,13 @@ export function richField(
     return el('div', { class: 'field' }, [
         el('span', { class: 'field-label', id: labelId, text: labelText }),
         el('div', { class: 'rich-toolbar' }, [
-            cmd('Bold (Ctrl+B)', 'B', 'bold'),
-            cmd('Italic (Ctrl+I)', '<i>I</i>', 'italic'),
-            cmd('Underline (Ctrl+U)', '<u>U</u>', 'underline'),
-            cmd('Bullet list', '&bull;&mdash;', 'insertUnorderedList'),
-            cmd('Numbered list', '1.', 'insertOrderedList'),
+            cmd(t('editor.rich.bold'), 'B', 'bold'),
+            cmd(t('editor.rich.italic'), '<i>I</i>', 'italic'),
+            cmd(t('editor.rich.underline'), '<u>U</u>', 'underline'),
+            cmd(t('editor.rich.bullets'), '&bull;&mdash;', 'insertUnorderedList'),
+            cmd(t('editor.rich.numbered'), '1.', 'insertOrderedList'),
             linkBtn,
-            cmd('Clear formatting', '&#10005;', 'removeFormat')
+            cmd(t('editor.rich.clear'), '&#10005;', 'removeFormat')
         ]),
         linkRow,
         box,

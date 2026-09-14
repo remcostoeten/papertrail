@@ -1,5 +1,7 @@
 import { el } from '@/ui/dom/el'
 import { safeHref } from '@/shared/sanitize'
+import { onLocaleChange, t } from '@/i18n/locale'
+import { type MessageKey } from '@/i18n/messages'
 
 type FormatBarHooks = {
     /** Called when focus leaves both the host and the bar, so the edit can be committed. */
@@ -7,15 +9,15 @@ type FormatBarHooks = {
 }
 
 type FormatCommand = {
-    label: string
+    label: MessageKey
     html: string
     command: string
 }
 
 const COMMANDS: FormatCommand[] = [
-    { label: 'Bold (Ctrl+B)', html: 'B', command: 'bold' },
-    { label: 'Italic (Ctrl+I)', html: '<i>I</i>', command: 'italic' },
-    { label: 'Underline (Ctrl+U)', html: '<u>U</u>', command: 'underline' }
+    { label: 'editor.rich.bold', html: 'B', command: 'bold' },
+    { label: 'editor.rich.italic', html: '<i>I</i>', command: 'italic' },
+    { label: 'editor.rich.underline', html: '<u>U</u>', command: 'underline' }
 ]
 
 const GAP = 8
@@ -113,7 +115,6 @@ function build(): HTMLDivElement {
     const input = el('input', {
         type: 'url',
         placeholder: 'https://example.com',
-        'aria-label': 'Link URL',
         onkeydown: (e: KeyboardEvent) => {
             if (e.key === 'Enter') {
                 e.preventDefault()
@@ -129,43 +130,54 @@ function build(): HTMLDivElement {
 
     linkRow = el('div', { class: 'link-row' }, [
         input,
-        el('button', { type: 'button', class: 'btn small', text: 'Add link', onclick: applyLink }),
+        el('button', { type: 'button', class: 'btn small', onclick: applyLink }),
         el('button', {
             type: 'button',
             class: 'btn small ghost',
-            text: 'Cancel',
             onclick: () => {
                 closeLinkRow()
                 host?.focus()
             }
         })
     ])
+    const [addLink, cancel] = Array.from(linkRow.querySelectorAll('button'))
     linkRow.style.display = 'none'
 
-    function button(label: string, html: string, onclick: () => void): HTMLButtonElement {
-        return el('button', {
+    const tips: [HTMLButtonElement, MessageKey][] = []
+
+    function button(label: MessageKey, html: string, onclick: () => void): HTMLButtonElement {
+        const btn = el('button', {
             type: 'button',
-            'data-tip': label,
-            'aria-label': label,
             html,
             onmousedown: (e: Event) => e.preventDefault(),
             onclick
         })
+        tips.push([btn, label])
+        return btn
     }
 
-    const node = el(
-        'div',
-        { class: 'format-bar', role: 'toolbar', 'aria-label': 'Text formatting' },
-        [
-            el('div', { class: 'format-bar-row rich-toolbar' }, [
-                ...COMMANDS.map(cmd => button(cmd.label, cmd.html, () => run(cmd.command))),
-                button('Link selected text (Ctrl+K)', '&#128279;', toggleLink),
-                button('Clear formatting', '&#10005;', () => run('removeFormat'))
-            ]),
-            linkRow
-        ]
-    )
+    const node = el('div', { class: 'format-bar', role: 'toolbar' }, [
+        el('div', { class: 'format-bar-row rich-toolbar' }, [
+            ...COMMANDS.map(cmd => button(cmd.label, cmd.html, () => run(cmd.command))),
+            button('editor.rich.linkShortcut', '&#128279;', toggleLink),
+            button('editor.rich.clear', '&#10005;', () => run('removeFormat'))
+        ]),
+        linkRow
+    ])
     node.hidden = true
+
+    function label(): void {
+        node.setAttribute('aria-label', t('editor.rich.formatting'))
+        input.setAttribute('aria-label', t('editor.rich.linkUrl'))
+        if (addLink) addLink.textContent = t('editor.rich.addLink')
+        if (cancel) cancel.textContent = t('editor.rich.cancel')
+        tips.forEach(([tip, key]) => {
+            tip.setAttribute('data-tip', t(key))
+            tip.setAttribute('aria-label', t(key))
+        })
+    }
+    label()
+    onLocaleChange(label)
 
     node.addEventListener('focusout', (e: FocusEvent) => {
         const next = e.relatedTarget as Node | null

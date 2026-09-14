@@ -1,4 +1,6 @@
 import { getState } from '@/app/store'
+import { t } from '@/i18n/locale'
+import { type MessageKey } from '@/i18n/messages'
 import { el } from '@/ui/dom/el'
 import { IC, icon, type IconName } from '@/ui/dom/icons'
 import { tip } from '@/ui/dom/tooltip'
@@ -19,7 +21,7 @@ type ToolKey = 'template' | 'accent' | SettingsKey
 
 type Tool = {
     key: ToolKey
-    label: string
+    labelKey: MessageKey
     icon: IconName
     build: () => HTMLElement
     wire?: (panel: HTMLElement) => void
@@ -30,7 +32,7 @@ const TOOLBAR_ID = 'stageTools'
 function segmentTool(key: SettingsKey, glyph: IconName, slider?: SliderKey): Tool {
     return {
         key,
-        label: SEGMENTS[key].label,
+        labelKey: SEGMENTS[key].labelKey,
         icon: glyph,
         build: () =>
             slider ? el('div', {}, [buildSegment(key), buildSlider(slider)]) : buildSegment(key),
@@ -46,7 +48,7 @@ function segmentTool(key: SettingsKey, glyph: IconName, slider?: SliderKey): Too
 const TOOLS: Tool[] = [
     {
         key: 'template',
-        label: 'Template',
+        labelKey: 'app.template',
         icon: 'template',
         build: () => {
             const grid = el('div', { class: 'tpl-grid' })
@@ -56,7 +58,7 @@ const TOOLS: Tool[] = [
     },
     {
         key: 'accent',
-        label: 'Accent color',
+        labelKey: 'app.accentColor',
         icon: 'palette',
         build: () => {
             const wrap = el('div', { class: 'swatches' })
@@ -127,8 +129,10 @@ function toggleTool(item: HTMLElement): void {
     }
 }
 
-function toolLabel(text: string): HTMLElement {
-    return el('span', { class: 'tool-label', 'aria-hidden': 'true' }, [el('span', { text })])
+function toolLabel(key: MessageKey): HTMLElement {
+    return el('span', { class: 'tool-label', 'aria-hidden': 'true' }, [
+        el('span', { 'data-i18n': key, text: t(key) })
+    ])
 }
 
 function buildTool(tool: Tool, index: number, total: number): HTMLElement {
@@ -138,10 +142,18 @@ function buildTool(tool: Tool, index: number, total: number): HTMLElement {
         {
             class: 'tool-pop',
             role: 'dialog',
-            'aria-label': tool.label,
+            'aria-label': t(tool.labelKey),
+            'data-i18n-attr': `aria-label:${tool.labelKey}`,
             id: `tool-pop-${tool.key}`
         },
-        [el('div', { class: 'tool-pop-title', text: tool.label }), panel]
+        [
+            el('div', {
+                class: 'tool-pop-title',
+                'data-i18n': tool.labelKey,
+                text: t(tool.labelKey)
+            }),
+            panel
+        ]
     )
     const button = el(
         'button',
@@ -152,7 +164,7 @@ function buildTool(tool: Tool, index: number, total: number): HTMLElement {
             'aria-expanded': 'false',
             'aria-controls': pop.id
         },
-        [icon(IC[tool.icon], tool.icon), toolLabel(tool.label)]
+        [icon(IC[tool.icon], tool.icon), toolLabel(tool.labelKey)]
     )
     button.style.setProperty('--i', String(index))
     if (tool.key === 'accent')
@@ -173,7 +185,8 @@ export function renderToolbarState(state: Resume): void {
         if (!key) return
         const button = item.querySelector<HTMLElement>('button.tool-btn')
         if (!button) return
-        const label = `${TOOLS.find(t => t.key === key)?.label ?? key}: ${settingLabel(state.settings, key)}`
+        const tool = TOOLS.find(candidate => candidate.key === key)
+        const label = `${tool ? t(tool.labelKey) : key}: ${settingLabel(state.settings, key)}`
         button.setAttribute('aria-label', label)
         tip(button, label)
         if (key === 'accent') {
@@ -197,14 +210,16 @@ export function wireToolbar(): void {
         {
             type: 'button',
             class: 'tool-btn tool-more',
-            'data-tip': 'All appearance settings (Ctrl+K)',
-            'aria-label': 'All appearance settings',
+            'data-tip': t('app.allAppearanceSettingsTip'),
+            'aria-label': t('app.allAppearanceSettings'),
+            'data-i18n-attr':
+                'data-tip:app.allAppearanceSettingsTip; aria-label:app.allAppearanceSettings',
             onclick: () => {
                 closeTools()
                 document.getElementById('customizeBtn')?.click()
             }
         },
-        [icon(IC.sliders, 'sliders'), toolLabel('All settings')]
+        [icon(IC.sliders, 'sliders'), toolLabel('app.allSettings')]
     )
     more.style.setProperty('--i', String(TOOLS.length))
     toolbar.appendChild(el('div', { class: 'tool tool-spacer' }, [more]))

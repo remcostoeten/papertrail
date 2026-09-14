@@ -51,7 +51,7 @@
 .tighten-btn:focus-visible,
 .tighten-option:focus-visible,
 .welcome-action:focus-visible,
-.welcome-dismiss:focus-visible,
+.welcome-link:focus-visible,
 .share-chip:focus-visible,
 .share-tools .icon-btn:focus-visible,
 .seg button:focus-visible,
@@ -92,8 +92,7 @@
 
 /* Solid buttons are already the brightest thing in the row, so their focus runs the other
    way: the hairline is drawn in the ink colour, inside the fill. */
-.btn.primary:focus-visible,
-.welcome-action.primary:focus-visible {
+.btn.primary:focus-visible {
     background-color: var(--accent);
     color: var(--accent-ink);
     box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent-ink) 36%, transparent);

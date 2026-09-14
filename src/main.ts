@@ -16,11 +16,16 @@ import { forgetShares, loadShares } from '@/ui/library/share-panel'
 import { maybeStartTour } from '@/ui/tour/tour'
 import { wireTooltips } from '@/ui/dom/tooltip'
 import { claimCopyRequest, settleCopyRequest } from '@/app/copy-shared'
+import { startI18n } from '@/i18n/start'
+import { onLocaleChange } from '@/i18n/locale'
+import { refreshAll } from '@/app/refresh'
 
 startAnalytics('editor')
+startI18n()
 
 setRefreshers({ all: renderAll, preview: renderPreviewOnly, editor: renderEditorOnly })
 claimCopyRequest()
+onLocaleChange(() => refreshAll())
 
 onAccountChange(() => {
     if (!isSignedIn()) forgetShares()

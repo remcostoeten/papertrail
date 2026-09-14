@@ -1,4 +1,5 @@
 import { track } from '@/analytics/track'
+import { t } from '@/i18n/locale'
 import { byId } from '@/ui/dom/el'
 import { isBusy, withButtonStatus } from '@/ui/dom/button-status'
 import { showNotice } from '@/ui/dom/notice'
@@ -21,7 +22,7 @@ export async function exportPdf(): Promise<void> {
         })
         track('export.pdf', { template: state.settings.template })
     } catch (e) {
-        showNotice(`PDF export failed: ${(e as Error).message}`)
+        showNotice(t('library.pdf.exportFailed', { message: (e as Error).message }))
     }
 }
 
@@ -33,7 +34,7 @@ export async function previewPdf(): Promise<void> {
        navigated once the bytes exist. */
     const tab = window.open('', '_blank')
     if (!tab) {
-        showNotice('The preview tab was blocked — allow pop-ups for this site.')
+        showNotice(t('library.pdf.previewBlocked'))
         return
     }
 
@@ -48,6 +49,6 @@ export async function previewPdf(): Promise<void> {
         track('export.pdf-preview', { template: state.settings.template })
     } catch (e) {
         tab.close()
-        showNotice(`PDF preview failed: ${(e as Error).message}`)
+        showNotice(t('library.pdf.previewFailed', { message: (e as Error).message }))
     }
 }

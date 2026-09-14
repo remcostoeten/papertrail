@@ -1,5 +1,5 @@
 import { getState, persist, replaceState } from '@/app/store'
-import { ENTRY_LABELS, QUICK_FIELDS } from '@/core/constants'
+import { QUICK_FIELDS } from '@/core/constants'
 import { styleOf } from '@/core/style'
 import { byId, el } from '@/ui/dom/el'
 import { IC, iconBtn } from '@/ui/dom/icons'
@@ -7,6 +7,8 @@ import { animateCollapse } from '@/ui/dom/motion'
 import { refreshAll, refreshPreview } from '@/app/refresh'
 import { defaultResume } from '@/core/state'
 import { uid } from '@/shared/uid'
+import { t } from '@/i18n/locale'
+import { type MessageKey } from '@/i18n/messages'
 import { hasEntries, isMatrixSection } from '@/core/types'
 import { emptyCells, isSubhead, tableMode } from '@/core/table'
 import type {
@@ -14,7 +16,7 @@ import type {
     ColumnKey,
     DetailEntry,
     DetailSection,
-    EntryLabels,
+    DetailSectionType,
     LanguageEntry,
     LanguagesSection,
     MatrixRow,
@@ -33,10 +35,18 @@ import { renderNav } from './render-nav'
 
 let confirmingReset = false
 
-const PHOTO_POSITIONS: { value: PhotoPosKey; label: string }[] = [
-    { value: 'left', label: 'Left' },
-    { value: 'center', label: 'Centred' },
-    { value: 'right', label: 'Right' }
+type EntryLabelKeys = { role: MessageKey; org: MessageKey }
+
+const ENTRY_LABEL_KEYS: Record<DetailSectionType, EntryLabelKeys> = {
+    experience: { role: 'editor.entry.jobTitle', org: 'editor.entry.company' },
+    education: { role: 'editor.entry.degree', org: 'editor.entry.school' },
+    custom: { role: 'editor.entry.title', org: 'editor.entry.subtitle' }
+}
+
+const PHOTO_POSITIONS: { value: PhotoPosKey; label: MessageKey }[] = [
+    { value: 'left', label: 'editor.personal.photoLeft' },
+    { value: 'center', label: 'editor.personal.photoCentre' },
+    { value: 'right', label: 'editor.personal.photoRight' }
 ]
 
 function applyAndRefresh(): void {
@@ -57,7 +67,7 @@ function personalCard(state: Resume): HTMLDivElement {
         type: 'file',
         accept: 'image/*',
         hidden: '',
-        'aria-label': 'Choose photo',
+        'aria-label': t('editor.personal.choosePhoto'),
         onchange: (e: Event) => {
             const input = e.target as HTMLInputElement
             const file = input.files?.[0]
@@ -68,16 +78,22 @@ function personalCard(state: Resume): HTMLDivElement {
 
     const photoRow = el('div', { class: 'photo-row' }, [
         photoInput,
-        p.photo ? el('img', { class: 'photo-thumb', src: p.photo, alt: 'Photo preview' }) : null,
+        p.photo
+            ? el('img', {
+                  class: 'photo-thumb',
+                  src: p.photo,
+                  alt: t('editor.personal.photoPreview')
+              })
+            : null,
         el('button', {
             class: 'btn small',
-            text: p.photo ? 'Replace photo' : 'Add photo',
+            text: t(p.photo ? 'editor.personal.replacePhoto' : 'editor.personal.addPhoto'),
             onclick: () => photoInput.click()
         }),
         p.photo
             ? el('button', {
                   class: 'btn small ghost danger-text',
-                  text: 'Remove',
+                  text: t('editor.personal.removePhoto'),
                   onclick: () => {
                       delete p.photo
                       applyAndRefresh()
@@ -89,11 +105,11 @@ function personalCard(state: Resume): HTMLDivElement {
     const photoPos = state.settings.photoPos ?? 'right'
     const positionSeg = el(
         'div',
-        { class: 'seg', role: 'group', 'aria-label': 'Photo position' },
+        { class: 'seg', role: 'group', 'aria-label': t('editor.personal.photoPosition') },
         PHOTO_POSITIONS.map(choice =>
             el('button', {
                 type: 'button',
-                text: choice.label,
+                text: t(choice.label),
                 'aria-pressed': String(choice.value === photoPos),
                 onclick: () => {
                     state.settings.photoPos = choice.value
@@ -104,24 +120,24 @@ function personalCard(state: Resume): HTMLDivElement {
     )
 
     const body = el('div', { class: 'card-body' }, [
-        fieldInput('Full name', p.name, bind('name')),
-        fieldInput('Job title', p.title, bind('title')),
+        fieldInput(t('editor.personal.fullName'), p.name, bind('name')),
+        fieldInput(t('editor.personal.jobTitle'), p.title, bind('title')),
         el('div', { class: 'field' }, [
-            el('label', { text: 'Photo' }),
+            el('label', { text: t('editor.personal.photo') }),
             photoRow,
             p.photo ? positionSeg : null,
             p.photo && styleOf(state.settings.template).layout === 'sidebar'
-                ? el('p', { class: 'hint', text: 'This template keeps the photo in the sidebar.' })
+                ? el('p', { class: 'hint', text: t('editor.personal.photoSidebar') })
                 : null
         ]),
-        el('div', { class: 'field' }, [el('label', { text: 'Contact & detail fields' })])
+        el('div', { class: 'field' }, [el('label', { text: t('editor.personal.contactFields') })])
     ])
 
     p.contacts.forEach((item, i) => {
         const labelInput = el('input', {
             class: 'row-label',
-            'aria-label': 'Field name',
-            placeholder: 'Field',
+            'aria-label': t('editor.personal.fieldName'),
+            placeholder: t('editor.personal.fieldPlaceholder'),
             oninput: (e: Event) => {
                 item.label = (e.target as HTMLInputElement).value
                 refreshPreview()
@@ -131,8 +147,10 @@ function personalCard(state: Resume): HTMLDivElement {
         labelInput.value = item.label
 
         const valueInput = el('input', {
-            'aria-label': `${item.label || 'Field'} value`,
-            placeholder: 'Value',
+            'aria-label': t('editor.personal.fieldValue', {
+                field: item.label || t('editor.personal.fieldPlaceholder')
+            }),
+            placeholder: t('editor.personal.valuePlaceholder'),
             oninput: (e: Event) => {
                 item.value = (e.target as HTMLInputElement).value
                 refreshPreview()
@@ -149,7 +167,7 @@ function personalCard(state: Resume): HTMLDivElement {
                 dragGrip('contact', 'personal', i, row),
                 iconBtn(
                     IC.up,
-                    'Move field up',
+                    t('editor.personal.moveFieldUp'),
                     () => {
                         move(p.contacts, i, i - 1)
                         applyAndRefresh()
@@ -158,7 +176,7 @@ function personalCard(state: Resume): HTMLDivElement {
                 ),
                 iconBtn(
                     IC.down,
-                    'Move field down',
+                    t('editor.personal.moveFieldDown'),
                     () => {
                         move(p.contacts, i, i + 1)
                         applyAndRefresh()
@@ -167,7 +185,7 @@ function personalCard(state: Resume): HTMLDivElement {
                 ),
                 iconBtn(
                     IC.trash,
-                    'Delete field',
+                    t('editor.personal.deleteField'),
                     () => {
                         p.contacts = p.contacts.filter(x => x.id !== item.id)
                         applyAndRefresh()
@@ -200,7 +218,7 @@ function personalCard(state: Resume): HTMLDivElement {
     quickRow.appendChild(
         el('button', {
             class: 'btn small ghost',
-            text: '+ Custom field',
+            text: t('editor.personal.customField'),
             onclick: () => {
                 p.contacts.push({ id: uid(), label: '', value: '' })
                 applyAndRefresh()
@@ -212,13 +230,13 @@ function personalCard(state: Resume): HTMLDivElement {
     body.appendChild(
         el('div', {
             class: 'hint',
-            text: 'Delete any field you don’t need; re-add it anytime from the buttons above. Fields appear on the resume in this order.'
+            text: t('editor.personal.fieldsHint')
         })
     )
 
     return el('div', { class: 'card', 'data-nav-id': 'personal' }, [
         el('div', { class: 'card-head' }, [
-            el('div', { class: 'card-title-static', text: 'Personal details' })
+            el('div', { class: 'card-title-static', text: t('editor.personal.title') })
         ]),
         body
     ])
@@ -236,7 +254,7 @@ function entryToolbar<T extends { id: Uid; hidden?: boolean }>(
         dragGrip('entry', section.id, index, entryNode),
         iconBtn(
             IC.up,
-            'Move entry up',
+            t('editor.entry.moveUp'),
             () => {
                 move(entries, index, index - 1)
                 applyAndRefresh()
@@ -245,21 +263,21 @@ function entryToolbar<T extends { id: Uid; hidden?: boolean }>(
         ),
         iconBtn(
             IC.down,
-            'Move entry down',
+            t('editor.entry.moveDown'),
             () => {
                 move(entries, index, index + 1)
                 applyAndRefresh()
             },
             { disabled: index === entries.length - 1 }
         ),
-        iconBtn(IC.copy, 'Duplicate entry', () => {
+        iconBtn(IC.copy, t('editor.entry.duplicate'), () => {
             entries.splice(index + 1, 0, { ...entry, id: uid() })
             applyAndRefresh()
         }),
         hideable
             ? iconBtn(
                   entry.hidden ? IC.eyeOff : IC.eye,
-                  entry.hidden ? 'Show this entry' : 'Hide this entry',
+                  t(entry.hidden ? 'editor.entry.show' : 'editor.entry.hide'),
                   () => {
                       entry.hidden = !entry.hidden
                       applyAndRefresh()
@@ -268,7 +286,7 @@ function entryToolbar<T extends { id: Uid; hidden?: boolean }>(
             : null,
         iconBtn(
             IC.trash,
-            'Delete entry',
+            t('editor.entry.delete'),
             () => {
                 const at = entries.findIndex(x => x.id === entry.id)
                 if (at !== -1) entries.splice(at, 1)
@@ -283,7 +301,7 @@ function entryEditor(
     section: DetailSection,
     entry: DetailEntry,
     index: number,
-    labels: EntryLabels
+    labels: EntryLabelKeys
 ): HTMLDivElement {
     function bind(key: 'role' | 'org' | 'loc' | 'start' | 'end' | 'desc' | 'link') {
         return (v: string) => {
@@ -299,20 +317,26 @@ function entryEditor(
 
     const children = [
         entryToolbar(section, section.entries, entry, index, node, true),
-        fieldInput(labels.role, entry.role, bind('role')),
+        fieldInput(t(labels.role), entry.role, bind('role')),
         el('div', { class: 'field-row' }, [
-            fieldInput(labels.org, entry.org, bind('org')),
-            fieldInput('Location', entry.loc, bind('loc'), { placeholder: 'City (optional)' })
+            fieldInput(t(labels.org), entry.org, bind('org')),
+            fieldInput(t('editor.entry.location'), entry.loc, bind('loc'), {
+                placeholder: t('editor.entry.locationPlaceholder')
+            })
         ]),
         el('div', { class: 'field-row' }, [
-            fieldInput('Start', entry.start, bind('start'), { placeholder: 'e.g. 2021' }),
-            fieldInput('End', entry.end, bind('end'), { placeholder: 'e.g. Present' })
+            fieldInput(t('editor.entry.start'), entry.start, bind('start'), {
+                placeholder: t('editor.entry.startPlaceholder')
+            }),
+            fieldInput(t('editor.entry.end'), entry.end, bind('end'), {
+                placeholder: t('editor.entry.endPlaceholder')
+            })
         ]),
-        fieldInput('Link', entry.link ?? '', bind('link'), {
-            placeholder: 'github.com/you/project (optional)'
+        fieldInput(t('editor.entry.link'), entry.link ?? '', bind('link'), {
+            placeholder: t('editor.entry.linkPlaceholder')
         }),
-        richField('Description', entry.desc, bind('desc'), {
-            hint: 'Use the toolbar for bold, italic, and bullet points.'
+        richField(t('editor.entry.description'), entry.desc, bind('desc'), {
+            hint: t('editor.entry.descriptionHint')
         })
     ]
     children.forEach(child => node.appendChild(child))
@@ -330,16 +354,16 @@ function languageEditor(
     const children = [
         entryToolbar(section, section.entries, entry, index, node, false),
         el('div', { class: 'field-row' }, [
-            fieldInput('Language', entry.lang, v => {
+            fieldInput(t('editor.entry.language'), entry.lang, v => {
                 entry.lang = v
             }),
             fieldInput(
-                'Level',
+                t('editor.entry.level'),
                 entry.level,
                 v => {
                     entry.level = v
                 },
-                { placeholder: 'e.g. Fluent, B2' }
+                { placeholder: t('editor.entry.levelPlaceholder') }
             )
         ])
     ]
@@ -358,20 +382,20 @@ function reshapeRows(section: MatrixSection): void {
     section.rows.forEach(row => reshapeRow(section, row))
 }
 
-const ROW_KINDS: { value: 'row' | 'subhead'; label: string }[] = [
-    { value: 'row', label: 'Row' },
-    { value: 'subhead', label: 'Subheading' }
+const ROW_KINDS: { value: 'row' | 'subhead'; label: MessageKey }[] = [
+    { value: 'row', label: 'editor.table.row' },
+    { value: 'subhead', label: 'editor.table.subheading' }
 ]
 
 function rowKindPicker(section: MatrixSection, row: MatrixRow): HTMLDivElement {
     const current = row.kind ?? 'row'
     const seg = el(
         'div',
-        { class: 'seg', role: 'group', 'aria-label': 'Row type' },
+        { class: 'seg', role: 'group', 'aria-label': t('editor.table.rowType') },
         ROW_KINDS.map(choice =>
             el('button', {
                 type: 'button',
-                text: choice.label,
+                text: t(choice.label),
                 'aria-pressed': String(choice.value === current),
                 onclick: () => {
                     if (current === choice.value) return
@@ -382,18 +406,21 @@ function rowKindPicker(section: MatrixSection, row: MatrixRow): HTMLDivElement {
             })
         )
     )
-    return el('div', { class: 'field' }, [el('label', { text: 'Row type' }), seg])
+    return el('div', { class: 'field' }, [el('label', { text: t('editor.table.rowType') }), seg])
 }
 
 function cellLabel(section: MatrixSection, index: number): string {
-    if (tableMode(section) === 'list') return index === 0 ? 'Label' : 'Values'
+    if (tableMode(section) === 'list')
+        return t(index === 0 ? 'editor.table.label' : 'editor.table.values')
     const label = section.columns[index]?.label.trim()
-    return label ? label : `Column ${index + 1}`
+    return label ? label : t('editor.table.column', { number: index + 1 })
 }
 
 function cellOptions(list: boolean, index: number): { placeholder?: string; hint?: string } {
     if (!list) return {}
-    return index === 0 ? { placeholder: 'e.g. Frontend' } : { hint: 'Separate items with commas.' }
+    return index === 0
+        ? { placeholder: t('editor.table.labelPlaceholder') }
+        : { hint: t('editor.table.commaHint') }
 }
 
 function matrixEditor(section: MatrixSection, row: MatrixRow, index: number): HTMLDivElement {
@@ -405,7 +432,7 @@ function matrixEditor(section: MatrixSection, row: MatrixRow, index: number): HT
 
     if (isSubhead(row)) {
         node.appendChild(
-            fieldInput('Subheading', row.cells[0] ?? '', v => {
+            fieldInput(t('editor.table.subheading'), row.cells[0] ?? '', v => {
                 row.cells[0] = v
             })
         )
@@ -433,9 +460,9 @@ function matrixEditor(section: MatrixSection, row: MatrixRow, index: number): HT
     return node
 }
 
-const ALIGN_CHOICES: { value: CellAlign; label: string }[] = [
-    { value: 'left', label: 'Left' },
-    { value: 'right', label: 'Right' }
+const ALIGN_CHOICES: { value: CellAlign; label: MessageKey }[] = [
+    { value: 'left', label: 'editor.table.alignLeft' },
+    { value: 'right', label: 'editor.table.alignRight' }
 ]
 
 function addColumn(section: MatrixSection): void {
@@ -461,8 +488,8 @@ function seedColumns(section: MatrixSection): void {
 function columnRow(section: MatrixSection, column: TableColumn, index: number): HTMLDivElement {
     const nameInput = el('input', {
         class: 'row-label',
-        'aria-label': `Column ${index + 1} name`,
-        placeholder: `Column ${index + 1}`,
+        'aria-label': t('editor.table.columnName', { number: index + 1 }),
+        placeholder: t('editor.table.column', { number: index + 1 }),
         oninput: (e: Event) => {
             column.label = (e.target as HTMLInputElement).value
             refreshPreview()
@@ -476,7 +503,7 @@ function columnRow(section: MatrixSection, column: TableColumn, index: number): 
         type: 'number',
         min: '1',
         step: '1',
-        'aria-label': `Column ${index + 1} width`,
+        'aria-label': t('editor.table.columnWidth', { number: index + 1 }),
         oninput: (e: Event) => {
             const next = Number((e.target as HTMLInputElement).value)
             column.weight = Number.isFinite(next) && next > 0 ? next : 1
@@ -488,11 +515,15 @@ function columnRow(section: MatrixSection, column: TableColumn, index: number): 
 
     const alignSeg = el(
         'div',
-        { class: 'seg', role: 'group', 'aria-label': `Column ${index + 1} alignment` },
+        {
+            class: 'seg',
+            role: 'group',
+            'aria-label': t('editor.table.columnAlign', { number: index + 1 })
+        },
         ALIGN_CHOICES.map(choice =>
             el('button', {
                 type: 'button',
-                text: choice.label,
+                text: t(choice.label),
                 'aria-pressed': String(choice.value === (column.align ?? 'left')),
                 onclick: () => {
                     column.align = choice.value
@@ -508,7 +539,7 @@ function columnRow(section: MatrixSection, column: TableColumn, index: number): 
         el('div', { class: 'row-actions' }, [
             iconBtn(
                 IC.trash,
-                `Delete column ${index + 1}`,
+                t('editor.table.deleteColumn', { number: index + 1 }),
                 () => {
                     removeColumn(section, index)
                 },
@@ -520,14 +551,14 @@ function columnRow(section: MatrixSection, column: TableColumn, index: number): 
 
 /** Declares the table shape: no columns is the labelled list, columns make a headed table. */
 function columnManager(section: MatrixSection): HTMLDivElement {
-    const box = el('div', { class: 'field' }, [el('label', { text: 'Columns' })])
+    const box = el('div', { class: 'field' }, [el('label', { text: t('editor.table.columns') })])
 
     if (tableMode(section) === 'list') {
         box.appendChild(
             el('div', { class: 'add-section-row' }, [
                 el('button', {
                     class: 'btn small',
-                    text: '+ Add columns',
+                    text: t('editor.table.addColumns'),
                     onclick: () => seedColumns(section)
                 })
             ])
@@ -535,7 +566,7 @@ function columnManager(section: MatrixSection): HTMLDivElement {
         box.appendChild(
             el('div', {
                 class: 'hint',
-                text: 'Rows print as a bold label with its values beside it. Add columns to turn this section into a headed table.'
+                text: t('editor.table.listHint')
             })
         )
         return box
@@ -546,7 +577,7 @@ function columnManager(section: MatrixSection): HTMLDivElement {
         el('div', { class: 'add-section-row' }, [
             el('button', {
                 class: 'btn small',
-                text: '+ Add column',
+                text: t('editor.table.addColumn'),
                 onclick: () => addColumn(section)
             })
         ])
@@ -554,16 +585,16 @@ function columnManager(section: MatrixSection): HTMLDivElement {
     box.appendChild(
         el('div', {
             class: 'hint',
-            text: 'Width is a share of the row, so 2 is twice as wide as 1. Names left blank print no header; remove every column to go back to the labelled list.'
+            text: t('editor.table.tableHint')
         })
     )
     return box
 }
 
-const COLUMN_CHOICES: { value: ColumnKey; label: string }[] = [
-    { value: 'auto', label: 'Auto' },
-    { value: 'main', label: 'Main' },
-    { value: 'side', label: 'Sidebar' }
+const COLUMN_CHOICES: { value: ColumnKey; label: MessageKey }[] = [
+    { value: 'auto', label: 'editor.section.placementAuto' },
+    { value: 'main', label: 'editor.section.placementMain' },
+    { value: 'side', label: 'editor.section.placementSide' }
 ]
 
 /** Lets the author override which column a section lands in on two-column templates. */
@@ -571,11 +602,11 @@ function columnPicker(section: Section): HTMLDivElement {
     const current = section.column ?? 'auto'
     const seg = el(
         'div',
-        { class: 'seg', role: 'group', 'aria-label': 'Column placement' },
+        { class: 'seg', role: 'group', 'aria-label': t('editor.section.placement') },
         COLUMN_CHOICES.map(choice =>
             el('button', {
                 type: 'button',
-                text: choice.label,
+                text: t(choice.label),
                 'aria-pressed': String(choice.value === current),
                 onclick: () => {
                     section.column = choice.value
@@ -584,40 +615,48 @@ function columnPicker(section: Section): HTMLDivElement {
             })
         )
     )
-    return el('div', { class: 'field' }, [el('label', { text: 'Column' }), seg])
+    return el('div', { class: 'field' }, [el('label', { text: t('editor.section.column') }), seg])
 }
 
 /** Start-on-new-page and keep-together toggles; the PDF honours them, the preview marks them. */
 function pageFlowPicker(section: Section): HTMLDivElement {
-    const keepLabel = hasEntries(section) ? 'Keep entries whole' : 'Keep on one page'
-    const seg = el('div', { class: 'seg', role: 'group', 'aria-label': 'Page flow' }, [
-        el('button', {
-            type: 'button',
-            text: 'Start on a new page',
-            'aria-pressed': String(Boolean(section.pageBreak)),
-            onclick: () => {
-                section.pageBreak = section.pageBreak ? undefined : true
-                applyAndRefresh()
-            }
-        }),
-        el('button', {
-            type: 'button',
-            text: keepLabel,
-            'aria-pressed': String(Boolean(section.keepTogether)),
-            onclick: () => {
-                section.keepTogether = section.keepTogether ? undefined : true
-                applyAndRefresh()
-            }
-        })
-    ])
+    const keepLabel = t(
+        hasEntries(section) ? 'editor.section.keepEntries' : 'editor.section.keepPage'
+    )
+    const seg = el(
+        'div',
+        { class: 'seg', role: 'group', 'aria-label': t('editor.section.pageFlow') },
+        [
+            el('button', {
+                type: 'button',
+                text: t('editor.section.newPage'),
+                'aria-pressed': String(Boolean(section.pageBreak)),
+                onclick: () => {
+                    section.pageBreak = section.pageBreak ? undefined : true
+                    applyAndRefresh()
+                }
+            }),
+            el('button', {
+                type: 'button',
+                text: keepLabel,
+                'aria-pressed': String(Boolean(section.keepTogether)),
+                onclick: () => {
+                    section.keepTogether = section.keepTogether ? undefined : true
+                    applyAndRefresh()
+                }
+            })
+        ]
+    )
     return el('div', { class: 'field' }, [
-        el('label', { text: 'Page flow' }),
+        el('label', { text: t('editor.section.pageFlow') }),
         seg,
         el('div', {
             class: 'hint',
-            text: hasEntries(section)
-                ? 'Keeping entries whole never splits one across two pages and keeps the heading with the first.'
-                : 'Keeping the section on one page moves it down when it would straddle a page break.'
+            text: t(
+                hasEntries(section)
+                    ? 'editor.section.keepEntriesHint'
+                    : 'editor.section.keepPageHint'
+            )
         })
     ])
 }
@@ -644,7 +683,7 @@ function duplicateSection(section: Section): Section {
  */
 function collapseToggle(card: HTMLElement, body: HTMLElement, sectionId: string): HTMLElement {
     function label(): string {
-        return isCollapsed(sectionId) ? 'Expand section' : 'Collapse section'
+        return t(isCollapsed(sectionId) ? 'editor.section.expand' : 'editor.section.collapse')
     }
 
     const button = iconBtn(IC.chev, label(), () => {
@@ -674,7 +713,7 @@ function sectionCard(state: Resume, section: Section, index: number): HTMLDivEle
 
     const titleInput = el('input', {
         class: 'card-title-input',
-        'aria-label': 'Section title',
+        'aria-label': t('editor.section.title'),
         oninput: (e: Event) => {
             section.title = (e.target as HTMLInputElement).value
             refreshPreview()
@@ -692,7 +731,7 @@ function sectionCard(state: Resume, section: Section, index: number): HTMLDivEle
             titleInput,
             iconBtn(
                 IC.up,
-                'Move section up',
+                t('editor.section.moveUp'),
                 () => {
                     move(state.sections, index, index - 1)
                     applyAndRefresh()
@@ -701,20 +740,20 @@ function sectionCard(state: Resume, section: Section, index: number): HTMLDivEle
             ),
             iconBtn(
                 IC.down,
-                'Move section down',
+                t('editor.section.moveDown'),
                 () => {
                     move(state.sections, index, index + 1)
                     applyAndRefresh()
                 },
                 { disabled: index === state.sections.length - 1 }
             ),
-            iconBtn(IC.copy, 'Duplicate section', () => {
+            iconBtn(IC.copy, t('editor.section.duplicate'), () => {
                 state.sections.splice(index + 1, 0, duplicateSection(section))
                 applyAndRefresh()
             }),
             iconBtn(
                 section.visible ? IC.eye : IC.eyeOff,
-                section.visible ? 'Hide from resume' : 'Show on resume',
+                t(section.visible ? 'editor.section.hide' : 'editor.section.show'),
                 () => {
                     section.visible = !section.visible
                     applyAndRefresh()
@@ -722,7 +761,7 @@ function sectionCard(state: Resume, section: Section, index: number): HTMLDivEle
             ),
             iconBtn(
                 IC.trash,
-                'Delete section',
+                t('editor.section.delete'),
                 () => {
                     state.sections = state.sections.filter(s => s.id !== section.id)
                     applyAndRefresh()
@@ -739,19 +778,19 @@ function sectionCard(state: Resume, section: Section, index: number): HTMLDivEle
 
     if (section.type === 'summary') {
         body.appendChild(
-            richField('Text', section.text, v => {
+            richField(t('editor.section.text'), section.text, v => {
                 section.text = v
             })
         )
     } else if (section.type === 'skills' || section.type === 'interests') {
         body.appendChild(
             fieldInput(
-                section.type === 'skills' ? 'Skills' : 'Items',
+                t(section.type === 'skills' ? 'editor.section.skills' : 'editor.section.items'),
                 section.skills,
                 v => {
                     section.skills = v
                 },
-                { textarea: true, hint: 'Separate items with commas.' }
+                { textarea: true, hint: t('editor.table.commaHint') }
             )
         )
     } else if (section.type === 'matrix') {
@@ -762,7 +801,7 @@ function sectionCard(state: Resume, section: Section, index: number): HTMLDivEle
         body.appendChild(
             el('button', {
                 class: 'add-entry',
-                text: '+ Add row',
+                text: t('editor.section.addRow'),
                 onclick: () => {
                     section.rows.push({ id: uid(), cells: emptyCells(section) })
                     applyAndRefresh()
@@ -776,7 +815,7 @@ function sectionCard(state: Resume, section: Section, index: number): HTMLDivEle
         body.appendChild(
             el('button', {
                 class: 'add-entry',
-                text: '+ Add language',
+                text: t('editor.section.addLanguage'),
                 onclick: () => {
                     section.entries.push({ id: uid(), lang: '', level: '' })
                     applyAndRefresh()
@@ -784,14 +823,14 @@ function sectionCard(state: Resume, section: Section, index: number): HTMLDivEle
             })
         )
     } else {
-        const labels = ENTRY_LABELS[section.type]
+        const labels = ENTRY_LABEL_KEYS[section.type]
         section.entries.forEach((entry, ei) => {
             body.appendChild(entryEditor(section, entry, ei, labels))
         })
         body.appendChild(
             el('button', {
                 class: 'add-entry',
-                text: '+ Add entry',
+                text: t('editor.section.addEntry'),
                 onclick: () => {
                     section.entries.push({
                         id: uid(),
@@ -816,7 +855,7 @@ function addSectionCard(state: Resume): HTMLDivElement {
     function addBtn(label: string, factory: () => Section): HTMLButtonElement {
         return el('button', {
             class: 'btn',
-            text: `+ ${label}`,
+            text: t('editor.add.button', { label }),
             onclick: () => {
                 state.sections.push(factory())
                 applyAndRefresh()
@@ -826,13 +865,13 @@ function addSectionCard(state: Resume): HTMLDivElement {
 
     return el('div', { class: 'card', 'data-nav-id': 'add-section' }, [
         el('div', { class: 'card-head' }, [
-            el('div', { class: 'card-title-static', text: 'Add a section' })
+            el('div', { class: 'card-title-static', text: t('editor.add.title') })
         ]),
         el('div', { class: 'card-body' }, [
             el(
                 'div',
                 { class: 'add-section-row' },
-                SECTION_PRESETS.map(preset => addBtn(preset.label, () => buildSection(preset)))
+                SECTION_PRESETS.map(preset => addBtn(t(preset.label), () => buildSection(preset)))
             )
         ])
     ])
@@ -851,7 +890,7 @@ export function renderEditor(state: Resume): void {
         el('div', { class: 'danger-zone' }, [
             el('button', {
                 class: 'btn ghost danger-text',
-                text: confirmingReset ? 'Really erase this draft?' : 'Reset this draft',
+                text: t(confirmingReset ? 'editor.resetConfirm' : 'editor.reset'),
                 onclick: () => {
                     if (!confirmingReset) {
                         confirmingReset = true

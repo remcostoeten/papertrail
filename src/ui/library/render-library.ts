@@ -34,6 +34,9 @@ import { track } from '@/analytics/track'
 import type { ProductEvent } from '@/analytics/events'
 import type { Draft, Resume, Revision, Uid } from '@/core/types'
 import type { ImportResult } from '@/import/types'
+import { getLocale, localeTag, plural, t, type Locale } from '@/i18n/locale'
+import { type MessageKey } from '@/i18n/messages'
+import { translateImportMessage } from './import-messages'
 
 type SortKey = 'updated' | 'name'
 type Mode = 'grid' | 'list'
@@ -42,41 +45,41 @@ type Mode = 'grid' | 'list'
 const CONFIRM_WINDOW_MS = 4000
 
 type TemplateOverview = {
-    title: string
-    use: string
-    description: string
+    title: MessageKey
+    use: MessageKey
+    description: MessageKey
 }
 
 const TEMPLATE_OVERVIEWS: Record<string, TemplateOverview> = {
     classic: {
-        title: 'Classic',
-        use: 'Recommended · Most roles',
-        description: 'A balanced single-column resume with familiar, dependable hierarchy.'
+        title: 'library.template.classic.title',
+        use: 'library.template.classic.use',
+        description: 'library.template.classic.description'
     },
     split: {
-        title: 'Sidebar',
-        use: 'Direct sharing',
-        description: 'A distinctive two-column layout for resumes sent straight to a person.'
+        title: 'library.template.split.title',
+        use: 'library.template.split.use',
+        description: 'library.template.split.description'
     },
     ledger: {
-        title: 'Modern',
-        use: 'Contemporary roles',
-        description: 'An editorial layout with a strong masthead and structured section gutter.'
+        title: 'library.template.ledger.title',
+        use: 'library.template.ledger.use',
+        description: 'library.template.ledger.description'
     },
     latex: {
-        title: 'Academic',
-        use: 'Research & education',
-        description: 'A scholarly layout for credentials, publications, grants and detailed work.'
+        title: 'library.template.latex.title',
+        use: 'library.template.latex.use',
+        description: 'library.template.latex.description'
     },
     compact: {
-        title: 'Compact',
-        use: 'Long work histories',
-        description: 'A dense single-column format that fits extensive experience efficiently.'
+        title: 'library.template.compact.title',
+        use: 'library.template.compact.use',
+        description: 'library.template.compact.description'
     },
     plain: {
-        title: 'Simple',
-        use: 'Application portals · ATS-friendly',
-        description: 'A parser-first layout without a photo, columns, chips or colour dependence.'
+        title: 'library.template.plain.title',
+        use: 'library.template.plain.use',
+        description: 'library.template.plain.description'
     }
 }
 
@@ -88,6 +91,27 @@ let deletingId: Uid | null = null
 let renamingId: Uid | null = null
 let copyTimer: number | undefined
 let returnToId: Uid | null = null
+let labelledLocale: Locale | null = null
+let importWarnings: string[] = []
+
+const liveMessages = new Map<string, () => string>()
+
+/** Sets a status line and remembers how to word it, so a language switch can reword it in place. */
+function say(id: string, message: (() => string) | null): void {
+    if (message) liveMessages.set(id, message)
+    else liveMessages.delete(id)
+    byId(id).textContent = message?.() ?? ''
+}
+
+function relabelMessages(): void {
+    const locale = getLocale()
+    if (locale === labelledLocale) return
+    labelledLocale = locale
+    liveMessages.forEach((message, id) => {
+        byId(id).textContent = message()
+    })
+    if (importWarnings.length) showImportWarnings(importWarnings)
+}
 
 function loadPrefs(): void {
     try {
@@ -158,13 +182,16 @@ function renderTemplateGallery(): void {
             return el('article', { class: 'template-card' }, [
                 templateThumbnail(template),
                 el('div', { class: 'template-card-body' }, [
-                    el('span', { class: 'template-card-use', text: overview?.use ?? '' }),
-                    el('h4', { text: overview?.title ?? template.label }),
-                    el('p', { text: overview?.description ?? '' }),
+                    el('span', {
+                        class: 'template-card-use',
+                        text: overview ? t(overview.use) : ''
+                    }),
+                    el('h4', { text: overview ? t(overview.title) : template.label }),
+                    el('p', { text: overview ? t(overview.description) : '' }),
                     el('button', {
                         class: 'btn small template-card-action',
                         type: 'button',
-                        text: 'Use this template',
+                        text: t('library.useTemplate'),
                         onclick: () => createTemplateDraft(template)
                     })
                 ])
@@ -202,19 +229,21 @@ function relativeUpdated(stamp: number): string {
     const minute = 60_000
     const hour = 60 * minute
     const day = 24 * hour
-    if (diff < minute) return 'Updated just now'
-    if (diff < hour) return `Updated ${Math.floor(diff / minute)} min ago`
-    if (diff < day) return `Updated ${Math.floor(diff / hour)} h ago`
-    if (diff < 7 * day) return `Updated ${Math.floor(diff / day)} d ago`
-    return `Updated ${new Date(stamp).toLocaleDateString(undefined, {
-        month: 'short',
-        day: 'numeric',
-        year: diff > 300 * day ? 'numeric' : undefined
-    })}`
+    if (diff < minute) return t('library.updatedJustNow')
+    if (diff < hour) return t('library.updatedMinutes', { count: Math.floor(diff / minute) })
+    if (diff < day) return t('library.updatedHours', { count: Math.floor(diff / hour) })
+    if (diff < 7 * day) return t('library.updatedDays', { count: Math.floor(diff / day) })
+    return t('library.updatedOn', {
+        date: new Date(stamp).toLocaleDateString(localeTag(), {
+            month: 'short',
+            day: 'numeric',
+            year: diff > 300 * day ? 'numeric' : undefined
+        })
+    })
 }
 
 function fullDate(stamp: number): string {
-    return new Date(stamp).toLocaleString(undefined, {
+    return new Date(stamp).toLocaleString(localeTag(), {
         dateStyle: 'medium',
         timeStyle: 'short'
     })
@@ -223,7 +252,8 @@ function fullDate(stamp: number): string {
 function sortedDrafts(): Draft[] {
     const drafts = library.drafts.slice()
     if (sortKey === 'name') {
-        return drafts.sort((a, b) => (a.name || 'Untitled').localeCompare(b.name || 'Untitled'))
+        const untitled = t('library.untitled')
+        return drafts.sort((a, b) => (a.name || untitled).localeCompare(b.name || untitled))
     }
     return drafts.sort((a, b) => b.updated - a.updated)
 }
@@ -232,7 +262,7 @@ function renameField(entry: Draft): HTMLElement {
     const input = el('input', {
         class: 'draft-rename',
         value: entry.name,
-        'aria-label': 'Draft name',
+        'aria-label': t('library.draftName'),
         maxlength: 120
     })
 
@@ -269,7 +299,7 @@ function deleteButton(entry: Draft, isCurrent: boolean): HTMLElement {
     const confirming = deletingId === entry.id
     const button = iconBtn(
         IC.trash,
-        confirming ? 'Click again to delete' : 'Delete',
+        confirming ? t('library.confirmDelete') : t('library.delete'),
         () => {
             if (!confirming) {
                 deletingId = entry.id
@@ -303,7 +333,7 @@ function deleteButton(entry: Draft, isCurrent: boolean): HTMLElement {
 
 function sampleChip(entry: Draft): HTMLElement | null {
     if (!entry.sample) return null
-    return el('span', { class: 'sample-chip', text: 'Example — safe to clear' })
+    return el('span', { class: 'sample-chip', text: t('library.sampleChip') })
 }
 
 function cardActions(entry: Draft, isCurrent: boolean): HTMLElement {
@@ -312,7 +342,7 @@ function cardActions(entry: Draft, isCurrent: boolean): HTMLElement {
     actions.appendChild(
         iconBtn(
             IC.edit,
-            'Rename',
+            t('library.rename'),
             () => {
                 renamingId = entry.id
                 renderLibrary()
@@ -324,7 +354,7 @@ function cardActions(entry: Draft, isCurrent: boolean): HTMLElement {
     actions.appendChild(
         iconBtn(
             IC.copy,
-            'Duplicate',
+            t('library.duplicate'),
             () => {
                 const copy: Draft = {
                     id: uid(),
@@ -349,13 +379,13 @@ function cardActions(entry: Draft, isCurrent: boolean): HTMLElement {
 
 function draftCard(entry: Draft): HTMLElement {
     const isCurrent = entry.id === library.currentId
-    const name = entry.name || 'Untitled'
+    const name = entry.name || t('library.untitled')
 
     const open = el(
         'button',
         {
             class: 'draft-open',
-            'aria-label': isCurrent ? `Back to ${name}` : `Open ${name}`,
+            'aria-label': isCurrent ? t('library.backTo', { name }) : t('library.open', { name }),
             onclick: () => openDraft(entry.id)
         },
         [draftThumbnail(migrate(entry.data))]
@@ -367,14 +397,14 @@ function draftCard(entry: Draft): HTMLElement {
             : el('button', {
                   class: 'draft-name',
                   text: name,
-                  title: 'Open this draft',
+                  title: t('library.openDraft'),
                   onclick: () => openDraft(entry.id)
               })
 
     const meta = el('div', { class: 'draft-meta' }, [
         el('div', { class: 'draft-name-row' }, [
             title,
-            isCurrent ? el('span', { class: 'current-tag', text: 'Editing' }) : null
+            isCurrent ? el('span', { class: 'current-tag', text: t('library.editing') }) : null
         ]),
         el('time', {
             text: relativeUpdated(entry.updated),
@@ -444,7 +474,7 @@ function syncExampleControls(): void {
     const button = byId('exampleBtn')
     const index = sampleIndex(currentDraft().sample)
     const next = SAMPLES[(index + 1) % SAMPLES.length]
-    button.textContent = index === -1 ? 'Example' : 'Next example'
+    button.textContent = index === -1 ? t('library.example') : t('library.nextExample')
     if (next) button.dataset.tip = next.blurb
     byId('clearExampleBtn').hidden = index === -1
 }
@@ -463,9 +493,10 @@ export function renderLibrary(): void {
     const drafts = sortedDrafts()
     const count = library.drafts.length
     byId('draftNameLabel').textContent = currentDraft().name
-    byId('libCount').textContent = `${count} ${count === 1 ? 'draft' : 'drafts'}`
+    byId('libCount').textContent = plural(count, 'library.count.one', 'library.count.other')
     renderTemplateGallery()
     syncExampleControls()
+    relabelMessages()
 
     // Typesetting every draft is far too much work to redo on each keystroke, so the grid only
     // draws while it is on screen; opening it always redraws.
@@ -493,7 +524,7 @@ function restoreCheckpoint(revision: Revision): void {
 function revisionRow(revision: Revision): HTMLElement {
     return el('li', { class: 'recovery-row' }, [
         el('div', {}, [
-            el('strong', { text: revision.label || 'Automatic checkpoint' }),
+            el('strong', { text: revision.label || t('library.automaticCheckpoint') }),
             el('time', {
                 text: fullDate(revision.at),
                 datetime: new Date(revision.at).toISOString()
@@ -502,7 +533,7 @@ function revisionRow(revision: Revision): HTMLElement {
         el('button', {
             type: 'button',
             class: 'btn small ghost',
-            text: 'Restore',
+            text: t('library.restore'),
             onclick: () => restoreCheckpoint(revision)
         })
     ])
@@ -514,12 +545,12 @@ function historyRecoveryGroup(): HTMLElement {
         .slice()
         .sort((a, b) => b.at - a.at)
     return el('section', { class: 'recovery-group' }, [
-        el('h4', { text: `History — ${entry.name || 'Untitled'}` }),
+        el('h4', { text: t('library.history', { name: entry.name || t('library.untitled') }) }),
         revisions.length
             ? el('ul', {}, revisions.map(revisionRow))
             : el('p', {
                   class: 'recovery-empty',
-                  text: 'No checkpoints yet. One is saved automatically as you continue editing.'
+                  text: t('library.noCheckpoints')
               })
     ])
 }
@@ -538,7 +569,11 @@ function trashRecoveryGroup(): HTMLElement {
         .slice()
         .sort((a, b) => b.at - a.at)
     return el('section', { class: 'recovery-group' }, [
-        el('h4', { text: `Recently deleted${deleted.length ? ` (${deleted.length})` : ''}` }),
+        el('h4', {
+            text: deleted.length
+                ? t('library.recentlyDeletedCount', { count: deleted.length })
+                : t('library.recentlyDeleted')
+        }),
         deleted.length
             ? el(
                   'ul',
@@ -546,22 +581,22 @@ function trashRecoveryGroup(): HTMLElement {
                   deleted.map(stone =>
                       el('li', { class: 'recovery-row' }, [
                           el('div', {}, [
-                              el('strong', { text: stone.draft?.name || 'Untitled' }),
+                              el('strong', { text: stone.draft?.name || t('library.untitled') }),
                               el('time', {
-                                  text: `Deleted ${fullDate(stone.at)}`,
+                                  text: t('library.deletedAt', { date: fullDate(stone.at) }),
                                   datetime: new Date(stone.at).toISOString()
                               })
                           ]),
                           el('button', {
                               type: 'button',
                               class: 'btn small ghost',
-                              text: 'Recover',
+                              text: t('library.recover'),
                               onclick: () => restoreTrash(stone.id)
                           })
                       ])
                   )
               )
-            : el('p', { class: 'recovery-empty', text: 'Deleted drafts will be recoverable here.' })
+            : el('p', { class: 'recovery-empty', text: t('library.trashEmpty') })
     ])
 }
 
@@ -578,44 +613,40 @@ function downloadLibraryBackup(): void {
 }
 
 async function restoreLibraryFile(file: File): Promise<void> {
-    const error = byId('recoveryError')
-    const status = byId('recoveryState')
-    error.textContent = ''
-    status.textContent = ''
+    say('recoveryError', null)
+    say('recoveryState', null)
 
     let parsed: unknown
     try {
         parsed = JSON.parse(await file.text()) as unknown
     } catch {
-        error.textContent = 'That file is not valid JSON.'
+        say('recoveryError', () => t('library.fileNotJson'))
         return
     }
 
     const restored = parseLibraryBackup(parsed)
     if (!restored) {
-        error.textContent = 'That file is not a complete Papertrail library backup.'
+        say('recoveryError', () => t('library.notBackup'))
         return
     }
-    if (!window.confirm('Replace this library with the selected backup?')) return
+    if (!window.confirm(t('library.confirmReplace'))) return
 
     try {
         replaceLibrary(restored)
     } catch {
-        error.textContent = 'The backup is too large to store in this browser.'
+        say('recoveryError', () => t('library.backupTooLarge'))
         return
     }
     refreshAll()
-    status.textContent = `Restored ${restored.drafts.length} ${restored.drafts.length === 1 ? 'draft' : 'drafts'}.`
+    const count = restored.drafts.length
+    say('recoveryState', () => plural(count, 'library.restored.one', 'library.restored.other'))
     renderLibrary()
 }
 
 function showCopied(): void {
-    const copyState = byId('copyState')
-    copyState.textContent = 'Copied'
+    say('copyState', () => t('library.copied'))
     if (copyTimer) clearTimeout(copyTimer)
-    copyTimer = window.setTimeout(() => {
-        copyState.textContent = ''
-    }, 2000)
+    copyTimer = window.setTimeout(() => say('copyState', null), 2000)
 }
 
 function copyExportFallback(): void {
@@ -640,23 +671,26 @@ function draftExport(entry: Draft): ImportEnvelope {
 }
 
 function showImportWarnings(warnings: string[]): void {
+    importWarnings = warnings
     const importNote = byId('importNote')
-    importNote.appendChild(el('div', { text: 'Imported. Check these:' }))
-    importNote.appendChild(
+    if (!warnings.length) {
+        importNote.replaceChildren()
+        return
+    }
+    importNote.replaceChildren(
+        el('div', { text: t('library.importedCheck') }),
         el(
             'ul',
             null,
-            warnings.map(warning => el('li', { text: warning }))
+            warnings.map(warning => el('li', { text: translateImportMessage(warning) }))
         )
     )
 }
 
 /** Parses a Papertrail export envelope or a raw JSON Resume document into a new draft. */
 function importParsed(parsed: unknown): boolean {
-    const importError = byId('importError')
-    const importNote = byId('importNote')
-    importError.textContent = ''
-    importNote.textContent = ''
+    say('importError', null)
+    showImportWarnings([])
 
     if (isJsonResume(parsed)) {
         const { data, notes } = fromJsonResume(parsed)
@@ -679,8 +713,7 @@ function importParsed(parsed: unknown): boolean {
     }
 
     if (!data || typeof data !== 'object' || !data.personal || !data.sections) {
-        importError.textContent =
-            'This JSON is not a Papertrail draft or a JSON Resume document: it needs either "personal" and "sections", or "basics".'
+        say('importError', () => t('library.notDraftJson'))
         return false
     }
 
@@ -700,15 +733,13 @@ function importParsed(parsed: unknown): boolean {
 
 function handleImport(): void {
     const importText = byId<HTMLTextAreaElement>('importText')
-    const importError = byId('importError')
-    importError.textContent = ''
+    say('importError', null)
 
     let parsed: unknown
     try {
         parsed = JSON.parse(importText.value)
     } catch {
-        importError.textContent =
-            'That doesn’t look like valid JSON. Paste the full export, including the braces.'
+        say('importError', () => t('library.pasteInvalid'))
         return
     }
 
@@ -718,14 +749,13 @@ function handleImport(): void {
 }
 
 async function handleJsonFileImport(file: File): Promise<void> {
-    const importError = byId('importError')
-    importError.textContent = ''
+    say('importError', null)
 
     let parsed: unknown
     try {
         parsed = JSON.parse(await file.text())
     } catch {
-        importError.textContent = 'That file is not valid JSON.'
+        say('importError', () => t('library.fileNotJson'))
         return
     }
 
@@ -739,17 +769,15 @@ async function handleFileImport(
     buttonId: string,
     file: File,
     read: FileReader,
-    fallbackError: string
+    fallbackError: MessageKey
 ): Promise<void> {
-    const importError = byId('importError')
-    const importNote = byId('importNote')
     const button = byId<HTMLButtonElement>(buttonId)
     const label = button.textContent ?? ''
 
-    importError.textContent = ''
-    importNote.textContent = ''
+    say('importError', null)
+    showImportWarnings([])
     button.disabled = true
-    button.textContent = 'Reading…'
+    button.textContent = t('library.reading')
 
     try {
         const result = await read(await file.arrayBuffer())
@@ -764,7 +792,9 @@ async function handleFileImport(
         if (result.warnings.length) showImportWarnings(result.warnings)
         track(IMPORT_EVENTS[kind], { warnings: result.warnings.length })
     } catch (err) {
-        importError.textContent = err instanceof Error ? err.message : fallbackError
+        say('importError', () =>
+            err instanceof Error ? translateImportMessage(err.message) : t(fallbackError)
+        )
     } finally {
         button.disabled = false
         button.textContent = label
@@ -830,8 +860,8 @@ const IMPORT_EVENTS: Record<BinaryImportKind, ProductEvent> = {
 export function startImport(kind: ImportKind): void {
     if (!isOpen()) byId('libraryBtn').click()
     openImportPanel()
-    byId('importError').textContent = ''
-    byId('importNote').textContent = ''
+    say('importError', null)
+    showImportWarnings([])
 
     if (kind === 'paste') {
         byId<HTMLTextAreaElement>('importText').focus()
@@ -873,7 +903,7 @@ function wireViewControls(): void {
         if (!panel.hidden) renderRecovery()
     })
     byId('checkpointBtn').addEventListener('click', () => {
-        const label = window.prompt('Checkpoint name', 'Manual checkpoint')
+        const label = window.prompt(t('library.checkpointName'), 'Manual checkpoint')
         if (label === null) return
         createNamedRevision(currentDraft(), label, Date.now())
         persist()
@@ -916,7 +946,7 @@ export function wireLibrary(): void {
         exportBtn.setAttribute('aria-expanded', String(open))
         if (!open) return
         exportText.value = JSON.stringify(draftExport(currentDraft()), null, 2)
-        byId('copyState').textContent = ''
+        say('copyState', null)
     })
 
     byId('copyExportBtn').addEventListener('click', () => {
@@ -936,13 +966,7 @@ export function wireLibrary(): void {
         const file = docxInput.files?.[0]
         docxInput.value = ''
         if (!file) return
-        handleFileImport(
-            'docx',
-            'docxBtn',
-            file,
-            importDocx,
-            'That Word file could not be read.'
-        ).catch(noop)
+        handleFileImport('docx', 'docxBtn', file, importDocx, 'library.docxFailed').catch(noop)
     })
 
     const pdfInput = byId<HTMLInputElement>('pdfInput')
@@ -951,13 +975,7 @@ export function wireLibrary(): void {
         const file = pdfInput.files?.[0]
         pdfInput.value = ''
         if (!file) return
-        handleFileImport(
-            'pdf',
-            'pdfImportBtn',
-            file,
-            importPdf,
-            'That PDF could not be read.'
-        ).catch(noop)
+        handleFileImport('pdf', 'pdfImportBtn', file, importPdf, 'library.pdfFailed').catch(noop)
     })
 
     const jsonInput = byId<HTMLInputElement>('jsonInput')

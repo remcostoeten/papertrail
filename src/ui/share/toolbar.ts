@@ -2,6 +2,8 @@ import { byId, el } from '@/ui/dom/el'
 import { IC, iconBtn } from '@/ui/dom/icons'
 import { noop } from '@/shared/noop'
 import { measureFit, onFit } from '@/ui/preview/measure-fit'
+import { onLocaleChange, t } from '@/i18n/locale'
+import { type MessageKey } from '@/i18n/messages'
 import type { Resume } from '@/core/types'
 
 const ZOOM_KEY = 'papertrail.share.zoom'
@@ -26,9 +28,11 @@ let group: HTMLElement
 let onDownload: () => void = noop
 
 /** The share page carries no tooltip layer, so `data-tip` would be inert — a native title isn't. */
-function tool(path: string, name: string, handler: () => void): HTMLButtonElement {
+function tool(path: string, key: MessageKey, handler: () => void): HTMLButtonElement {
+    const name = t(key)
     const button = iconBtn(path, name, handler)
     button.title = name
+    button.dataset.i18nAttr = `aria-label:${key}; data-tip:${key}; title:${key}`
     return button
 }
 
@@ -81,7 +85,7 @@ function goToPage(page: number): void {
 
 function paintPager(): void {
     group.hidden = pager.pages < 2
-    pageLabel.textContent = `Page ${pager.current} of ${pager.pages}`
+    pageLabel.textContent = t('share.pageOf', { current: pager.current, pages: pager.pages })
     prevBtn.disabled = pager.current <= 1
     nextBtn.disabled = pager.current >= pager.pages
 }
@@ -98,16 +102,16 @@ function trackScroll(): void {
 function zoomGroup(state: Resume): HTMLElement {
     label = el('span', { class: 'share-zoom-label', role: 'status' })
     return el('div', { class: 'share-tool-group' }, [
-        tool(IC.minus, 'Zoom out (-)', () => setStep(step - 1, state)),
+        tool(IC.minus, 'share.zoomOut', () => setStep(step - 1, state)),
         label,
-        tool(IC.plus, 'Zoom in (+)', () => setStep(step + 1, state))
+        tool(IC.plus, 'share.zoomIn', () => setStep(step + 1, state))
     ])
 }
 
 function pagerGroup(): HTMLElement {
     pageLabel = el('span', { class: 'share-page-label', role: 'status' })
-    prevBtn = tool(IC.up, 'Previous page (k)', () => goToPage(pager.current - 1))
-    nextBtn = tool(IC.down, 'Next page (j)', () => goToPage(pager.current + 1))
+    prevBtn = tool(IC.up, 'share.previousPage', () => goToPage(pager.current - 1))
+    nextBtn = tool(IC.down, 'share.nextPage', () => goToPage(pager.current + 1))
     group = el('div', { class: 'share-tool-group', hidden: true }, [prevBtn, pageLabel, nextBtn])
     return group
 }
@@ -154,7 +158,7 @@ export function wireShareToolbar(state: Resume, download: () => void): void {
     bar.appendChild(zoomGroup(state))
     bar.appendChild(
         el('div', { class: 'share-tool-group' }, [
-            tool(IC.printer, 'Print (p)', () => window.print())
+            tool(IC.printer, 'share.print', () => window.print())
         ])
     )
     bar.hidden = false
@@ -168,6 +172,7 @@ export function wireShareToolbar(state: Resume, download: () => void): void {
     })
 
     applyZoom(state)
+    onLocaleChange(paintPager)
     window.addEventListener('scroll', trackScroll, { passive: true })
     window.addEventListener('keydown', e => handleKey(e, state))
 }

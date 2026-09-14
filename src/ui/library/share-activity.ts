@@ -1,4 +1,6 @@
 import { el } from '@/ui/dom/el'
+import { localeTag, plural, t } from '@/i18n/locale'
+import { type MessageKey } from '@/i18n/messages'
 import { shareActivity } from '@/storage/share-api'
 import type { ShareEvent, ShareEventKind } from '@/core/types'
 
@@ -6,11 +8,11 @@ const DAY = 24 * 60 * 60 * 1000
 const DAYS = 14
 const RECENT = 8
 
-const VERB: Record<ShareEventKind, string> = {
-    open: 'Opened',
-    download: 'Downloaded the PDF',
-    copy: 'Took a copy',
-    print: 'Printed'
+const VERB: Record<ShareEventKind, MessageKey> = {
+    open: 'library.activity.open',
+    download: 'library.activity.download',
+    copy: 'library.activity.copy',
+    print: 'library.activity.print'
 }
 
 const loaded = new Map<string, ShareEvent[]>()
@@ -31,9 +33,21 @@ function countOf(events: ShareEvent[], kind: ShareEventKind): number {
 
 function summary(events: ShareEvent[]): HTMLElement {
     const parts = [
-        `${countOf(events, 'open')} opens`,
-        `${countOf(events, 'download')} downloads`,
-        `${countOf(events, 'copy')} copies`
+        plural(
+            countOf(events, 'open'),
+            'library.activity.opens.one',
+            'library.activity.opens.other'
+        ),
+        plural(
+            countOf(events, 'download'),
+            'library.activity.downloads.one',
+            'library.activity.downloads.other'
+        ),
+        plural(
+            countOf(events, 'copy'),
+            'library.activity.copies.one',
+            'library.activity.copies.other'
+        )
     ]
     return el('span', { class: 'share-meta', text: parts.join(' · ') })
 }
@@ -63,20 +77,20 @@ function bars(events: ShareEvent[], today: number): HTMLElement {
 }
 
 function line(event: ShareEvent): HTMLElement {
-    const when = new Date(event.at).toLocaleString([], {
+    const when = new Date(event.at).toLocaleString(localeTag(), {
         day: 'numeric',
         month: 'short',
         hour: '2-digit',
         minute: '2-digit'
     })
     const where = [event.country, event.referrer].filter(Boolean).join(' · ')
-    return el('li', { text: `${VERB[event.kind]} · ${when}${where ? ` · ${where}` : ''}` })
+    return el('li', { text: `${t(VERB[event.kind])} · ${when}${where ? ` · ${where}` : ''}` })
 }
 
 function body(events: ShareEvent[]): HTMLElement {
     if (!events.length) {
         return el('div', { class: 'share-activity' }, [
-            el('span', { class: 'share-meta', text: 'Nothing yet — nobody has opened this link.' })
+            el('span', { class: 'share-meta', text: t('library.activity.empty') })
         ])
     }
     return el('div', { class: 'share-activity' }, [
@@ -98,7 +112,7 @@ export function activityPanel(token: string, redraw: () => void): HTMLElement | 
         redraw()
     })
     return el('div', { class: 'share-activity' }, [
-        el('span', { class: 'share-meta', text: 'Loading…' })
+        el('span', { class: 'share-meta', text: t('library.activity.loading') })
     ])
 }
 

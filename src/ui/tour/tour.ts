@@ -1,15 +1,19 @@
 import { track } from '@/analytics/track'
 import { byId, el } from '@/ui/dom/el'
+import { IC, icon } from '@/ui/dom/icons'
 import { noop } from '@/shared/noop'
 import { TOUR_KEY } from '@/core/constants'
+import { onLocaleChange, t } from '@/i18n/locale'
+import { type MessageKey } from '@/i18n/messages'
 import { TOUR_STEPS } from './steps'
 
 export type TourPlacement = 'top' | 'bottom' | 'left' | 'right'
 
 export type TourStep = {
     id: string
-    title: string
-    body: string
+    title: MessageKey
+    /** Trusted markup: rendered as HTML so a step can show a `<kbd>`. */
+    body: MessageKey
     target?: () => HTMLElement | null
     place?: TourPlacement
     enter?: () => void
@@ -32,6 +36,8 @@ let index = 0
 let settleTimers: number[] = []
 let lastFocus: HTMLElement | null = null
 let welcome: HTMLElement | null = null
+let welcomeLabels: [HTMLElement, MessageKey][] = []
+let stopRelabel: (() => void) | null = null
 
 function hasSeenTour(): boolean {
     try {
@@ -163,7 +169,7 @@ function renderDots(): void {
             el('button', {
                 class: 'tour-dot',
                 'aria-current': i === index,
-                'aria-label': `Step ${i + 1}: ${step.title}`,
+                'aria-label': t('tour.step', { number: i + 1, title: t(step.title) }),
                 onclick: () => goTo(i)
             })
         )
@@ -183,23 +189,47 @@ function show(next: number): void {
     node?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
 
     if (!card) return
-    const title = pick('.tour-title')
-    const body = pick('.tour-body')
-    const count = pick('.tour-count')
-    const back = pick<HTMLButtonElement>('.tour-back')
+    paintStep()
     const forward = pick<HTMLButtonElement>('.tour-next')
-    title.textContent = step.title
-    body.innerHTML = step.body
-    count.textContent = `${index + 1} of ${steps.length}`
-    back.disabled = index === 0
-    forward.textContent = index === steps.length - 1 ? 'Start writing' : 'Next'
-
-    renderDots()
     card.classList.remove('enter')
     void card.offsetWidth
     card.classList.add('enter')
     scheduleLayout()
     forward.focus({ preventScroll: true })
+}
+
+/** Writes the current step's text, so a locale switch can relabel an open tour in place. */
+function paintStep(): void {
+    const step = steps[index]
+    if (!card || !step) return
+    pick('.tour-title').textContent = t(step.title)
+    pick('.tour-body').innerHTML = t(step.body)
+    pick('.tour-count').textContent = t('tour.count', { number: index + 1, total: steps.length })
+    pick('.tour-skip').textContent = t('tour.skip')
+    const back = pick<HTMLButtonElement>('.tour-back')
+    back.textContent = t('tour.back')
+    back.disabled = index === 0
+    pick('.tour-next').textContent = t(index === steps.length - 1 ? 'tour.finish' : 'tour.next')
+    overlay?.setAttribute('aria-label', t('tour.label'))
+    renderDots()
+}
+
+function relabel(): void {
+    paintStep()
+    welcomeLabels.forEach(([node, key]) => {
+        node.textContent = t(key)
+    })
+    welcome?.setAttribute('aria-label', t('tour.start.label'))
+}
+
+function watchLocale(): void {
+    stopRelabel ??= onLocaleChange(relabel)
+}
+
+function unwatchLocale(): void {
+    if (overlay || welcome) return
+    stopRelabel?.()
+    stopRelabel = null
 }
 
 function goTo(next: number): void {
@@ -250,17 +280,14 @@ function build(): HTMLElement {
                 el('div', { class: 'tour-actions' }, [
                     el('button', {
                         class: 'btn ghost small tour-skip',
-                        text: 'Skip',
                         onclick: endTour
                     }),
                     el('button', {
                         class: 'btn small tour-back',
-                        text: 'Back',
                         onclick: () => goTo(index - 1)
                     }),
                     el('button', {
                         class: 'btn primary small tour-next',
-                        text: 'Next',
                         onclick: () => goTo(index + 1)
                     })
                 ])
@@ -274,7 +301,7 @@ function build(): HTMLElement {
         'div',
         {
             class: 'tour',
-            'aria-label': 'Product tour',
+            'aria-label': t('tour.label'),
             onclick: (e: MouseEvent) => e.stopPropagation()
         },
         [el('div', { class: 'tour-veil' }), spot, card]
@@ -301,13 +328,22 @@ export function endTour(): void {
     dots = null
     document.body.classList.remove('touring')
     markTourSeen()
+    unwatchLocale()
     lastFocus?.focus({ preventScroll: true })
+}
+
+function welcomeText<T extends HTMLElement>(node: T, key: MessageKey): T {
+    node.textContent = t(key)
+    welcomeLabels.push([node, key])
+    return node
 }
 
 function closeWelcome(): void {
     if (!welcome) return
     const dying = welcome
     welcome = null
+    welcomeLabels = []
+    unwatchLocale()
     document.removeEventListener('keydown', onWelcomeKey, true)
     document.body.classList.remove('touring')
     dying.classList.add('leaving')
@@ -323,22 +359,29 @@ function onWelcomeKey(event: KeyboardEvent): void {
 }
 
 function welcomeAction(
-    title: string,
-    body: string,
-    action: () => void,
-    primary = false
+    glyph: string,
+    title: MessageKey,
+    hint: MessageKey,
+    action: () => void
 ): HTMLButtonElement {
     return el(
         'button',
         {
-            class: `welcome-action${primary ? ' primary' : ''}`,
+            class: 'welcome-action',
             type: 'button',
             onclick: () => {
                 closeWelcome()
                 action()
             }
         },
-        [el('strong', { text: title }), el('span', { text: body })]
+        [
+            el('span', { class: 'welcome-action-icon' }, [icon(glyph)]),
+            el('span', { class: 'welcome-action-text' }, [
+                welcomeText(el('strong'), title),
+                welcomeText(el('span'), hint)
+            ]),
+            el('span', { class: 'welcome-action-chev' }, [icon(IC.chev)])
+        ]
     )
 }
 
@@ -350,51 +393,48 @@ function buildWelcome(): HTMLElement {
             role: 'dialog',
             'aria-modal': 'true',
             'aria-labelledby': 'welcomeTitle',
+            'aria-describedby': 'welcomeBody',
             onclick: (event: MouseEvent) => event.stopPropagation()
         },
         [
-            el('div', { class: 'welcome-mark', 'aria-hidden': 'true', text: 'P' }),
-            el('span', { class: 'welcome-eyebrow', text: 'A quieter way to make a résumé' }),
-            el('h1', { id: 'welcomeTitle', text: 'Start with the résumé you already have.' }),
-            el('p', {
-                class: 'welcome-body',
-                text: 'Papertrail is free to use without an account. Your draft stays in this browser until you choose to sync or share it.'
-            }),
+            welcomeText(el('h1', { id: 'welcomeTitle' }), 'tour.start.title'),
+            welcomeText(el('p', { class: 'welcome-body', id: 'welcomeBody' }), 'tour.start.body'),
             el('div', { class: 'welcome-actions' }, [
-                welcomeAction(
-                    'Import an existing résumé',
-                    'PDF or Word file',
-                    () => byId('newBtn').click(),
-                    true
+                welcomeAction(IC.page, 'tour.start.import', 'tour.start.importHint', () =>
+                    byId('newBtn').click()
                 ),
-                welcomeAction('Try an example', 'See the editor with real content', () =>
+                welcomeAction(IC.spark, 'tour.start.example', 'tour.start.exampleHint', () =>
                     byId('menuExampleBtn').click()
                 ),
-                welcomeAction('Start blank', 'Build from a clean page', () =>
+                welcomeAction(IC.plus, 'tour.start.blank', 'tour.start.blankHint', () =>
                     byId('menuBlankBtn').click()
                 )
             ]),
             el('div', { class: 'welcome-foot' }, [
-                el('button', {
-                    class: 'btn ghost small',
-                    type: 'button',
-                    text: 'Take a quick tour',
-                    onclick: () => {
-                        closeWelcome()
-                        startTour()
-                    }
-                }),
-                el('button', {
-                    class: 'welcome-dismiss',
-                    type: 'button',
-                    text: 'I’ll explore myself',
-                    onclick: closeWelcome
-                })
+                welcomeText(
+                    el('button', {
+                        class: 'welcome-link',
+                        type: 'button',
+                        onclick: () => {
+                            closeWelcome()
+                            startTour()
+                        }
+                    }),
+                    'tour.start.showAround'
+                ),
+                welcomeText(
+                    el('button', {
+                        class: 'welcome-link welcome-dismiss',
+                        type: 'button',
+                        onclick: closeWelcome
+                    }),
+                    'tour.start.skip'
+                )
             ])
         ]
     )
 
-    return el('div', { class: 'tour welcome-tour', 'aria-label': 'Get started' }, [
+    return el('div', { class: 'tour welcome-tour', 'aria-label': t('tour.start.label') }, [
         el('div', { class: 'tour-veil', onclick: closeWelcome }),
         card
     ])
@@ -404,6 +444,7 @@ function startWelcome(): void {
     if (welcome || overlay) return
     lastFocus = document.activeElement as HTMLElement | null
     welcome = buildWelcome()
+    watchLocale()
     document.body.appendChild(welcome)
     document.body.classList.add('touring')
     document.addEventListener('keydown', onWelcomeKey, true)
@@ -421,6 +462,7 @@ export function startTour(): void {
     steps = TOUR_STEPS
     index = 0
     overlay = build()
+    watchLocale()
     document.body.appendChild(overlay)
     document.body.classList.add('touring')
     window.addEventListener('resize', scheduleLayout)

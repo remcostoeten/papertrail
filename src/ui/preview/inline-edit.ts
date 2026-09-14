@@ -2,6 +2,7 @@ import { getState, persist } from '@/app/store'
 import { byId, el } from '@/ui/dom/el'
 import { setPhotoFromFile } from '@/ui/editor/fields'
 import { refreshEditor, refreshPreview } from '@/app/refresh'
+import { t } from '@/i18n/locale'
 import { isEmptyRich, sanitizeHtml, sanitizeInline, toInlineHtml } from '@/shared/sanitize'
 import { measureFit } from './measure-fit'
 import { type EditTarget, targets } from './editable'
@@ -153,7 +154,7 @@ function photoPicker(): HTMLInputElement {
         type: 'file',
         accept: 'image/*',
         hidden: '',
-        'aria-label': 'Replace photo',
+        'aria-label': t('editor.preview.replacePhoto'),
         onchange: (e: Event) => {
             const input = e.target as HTMLInputElement
             const file = input.files?.[0]

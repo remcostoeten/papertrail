@@ -3,15 +3,16 @@
     <head>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <title>Papertrail — Local-first résumé builder</title>
+        <title data-i18n="app.title">Papertrail — Local-first résumé builder</title>
         <meta
             name="description"
+            data-i18n-attr="content:app.metaDescription"
             content="Import, edit, and export polished résumés in your browser. Papertrail keeps drafts local and creates real PDFs with the exact fonts you chose."
         />
         <meta name="application-name" content="Papertrail" />
         <meta name="robots" content="index, follow" />
         <meta name="color-scheme" content="light dark" />
-        <link rel="canonical" href="https://resume-creator.remcostoeten.nl/app" />
+        <link rel="canonical" href="https://papertrail.cv/app" />
         <link rel="icon" href="/favicon.ico" sizes="16x16 32x32" />
         <link rel="icon" type="image/png" href="/src/assets/brand/favicon.png" sizes="64x64" />
         <link
@@ -22,7 +23,8 @@
         <link rel="manifest" href="/site.webmanifest" />
         <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)" />
         <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
-        <meta property="og:locale" content="en_US" />
+        <meta property="og:locale" content="en_US" data-i18n-attr="content:landing.ogLocale" />
+        <meta property="og:locale:alternate" content="nl_NL" />
         <meta property="og:type" content="website" />
         <meta property="og:site_name" content="Papertrail" />
         <meta property="og:title" content="Papertrail — Build a résumé worth reading" />
@@ -30,12 +32,9 @@
             property="og:description"
             content="A local-first résumé builder with precise typography and real PDF export."
         />
-        <meta property="og:url" content="https://resume-creator.remcostoeten.nl/app" />
-        <meta property="og:image" content="https://resume-creator.remcostoeten.nl/og.png" />
-        <meta
-            property="og:image:secure_url"
-            content="https://resume-creator.remcostoeten.nl/og.png"
-        />
+        <meta property="og:url" content="https://papertrail.cv/app" />
+        <meta property="og:image" content="https://papertrail.cv/og.png" />
+        <meta property="og:image:secure_url" content="https://papertrail.cv/og.png" />
         <meta property="og:image:type" content="image/png" />
         <meta property="og:image:width" content="1200" />
         <meta property="og:image:height" content="630" />
@@ -49,7 +48,7 @@
             name="twitter:description"
             content="A local-first résumé builder with precise typography and real PDF export."
         />
-        <meta name="twitter:image" content="https://resume-creator.remcostoeten.nl/og.png" />
+        <meta name="twitter:image" content="https://papertrail.cv/og.png" />
         <meta
             name="twitter:image:alt"
             content="Papertrail beside a crisply typeset résumé on a dark background"
@@ -58,13 +57,13 @@
             {
                 "@context": "https://schema.org",
                 "@type": "SoftwareApplication",
-                "@id": "https://resume-creator.remcostoeten.nl/#software",
+                "@id": "https://papertrail.cv/#software",
                 "name": "Papertrail",
-                "url": "https://resume-creator.remcostoeten.nl/",
+                "url": "https://papertrail.cv/",
                 "description": "Import, edit, and export polished résumés locally in your browser.",
                 "applicationCategory": "BusinessApplication",
                 "operatingSystem": "Web",
-                "image": "https://resume-creator.remcostoeten.nl/og.png",
+                "image": "https://papertrail.cv/og.png",
                 "offers": {
                     "@type": "Offer",
                     "price": "0",
@@ -79,10 +78,16 @@
         <script type="module" src="/src/main.ts"></script>
     </head>
     <body>
-        <a class="skip-link" href="#editor">Skip to resume editor</a>
+        <a class="skip-link" href="#editor" data-i18n="app.skipToEditor">Skip to resume editor</a>
         <header class="appbar" id="appbar">
             <div class="brand">
-                <a class="brand-home" href="/" aria-label="Papertrail home" data-tip="Back to home">
+                <a
+                    class="brand-home"
+                    href="/"
+                    aria-label="Papertrail home"
+                    data-tip="Back to home"
+                    data-i18n-attr="aria-label:common.homeLabel; data-tip:app.backToHome"
+                >
                     <img
                         class="brand-mark"
                         src="/src/assets/brand/mark.png"
@@ -99,6 +104,7 @@
                     type="button"
                     aria-controls="libraryDrawer"
                     data-tip="View all drafts"
+                    data-i18n-attr="data-tip:app.viewAllDrafts"
                 >
                     <span class="draft-name" id="draftNameLabel"></span>
                     <svg
@@ -127,6 +133,7 @@
                             id="undoBtn"
                             data-tip="Undo (Ctrl+Z)"
                             aria-label="Undo"
+                            data-i18n-attr="data-tip:app.undoTip; aria-label:app.undo"
                         >
                             <svg
                                 data-icon="undo"
@@ -149,6 +156,7 @@
                             id="redoBtn"
                             data-tip="Redo (Ctrl+Shift+Z)"
                             aria-label="Redo"
+                            data-i18n-attr="data-tip:app.redoTip; aria-label:app.redo"
                         >
                             <svg
                                 data-icon="redo"
@@ -171,6 +179,7 @@
                         class="btn ghost"
                         id="libraryBtn"
                         data-tip="Drafts (Ctrl+B)"
+                        data-i18n-attr="data-tip:app.draftsTip"
                         aria-expanded="false"
                         aria-controls="libraryDrawer"
                     >
@@ -215,7 +224,7 @@
                                 stroke-linejoin="round"
                             />
                         </svg>
-                        Drafts
+                        <span data-i18n="app.drafts">Drafts</span>
                     </button>
                     <div class="appbar-menu">
                         <button
@@ -223,6 +232,7 @@
                             id="newBtn"
                             type="button"
                             data-tip="New résumé, or import one"
+                            data-i18n-attr="data-tip:app.newTip"
                             aria-haspopup="menu"
                             aria-expanded="false"
                             aria-controls="newMenu"
@@ -240,7 +250,7 @@
                                     fill="currentColor"
                                 />
                             </svg>
-                            New
+                            <span data-i18n="app.new">New</span>
                             <svg
                                 data-icon="caret"
                                 class="btn-caret"
@@ -265,6 +275,7 @@
                             id="newMenu"
                             role="menu"
                             aria-label="New résumé"
+                            data-i18n-attr="aria-label:app.newMenu"
                             hidden
                         >
                             <button
@@ -273,7 +284,7 @@
                                 type="button"
                                 role="menuitem"
                             >
-                                Blank résumé
+                                <span data-i18n="app.menuBlank">Blank résumé</span>
                             </button>
                             <button
                                 class="account-menu-item"
@@ -281,7 +292,7 @@
                                 type="button"
                                 role="menuitem"
                             >
-                                Start from an example
+                                <span data-i18n="app.menuExample">Start from an example</span>
                             </button>
                             <div class="account-menu-sep" role="separator"></div>
                             <button
@@ -290,7 +301,7 @@
                                 type="button"
                                 role="menuitem"
                             >
-                                Import a PDF…
+                                <span data-i18n="app.menuImportPdf">Import a PDF…</span>
                             </button>
                             <button
                                 class="account-menu-item"
@@ -298,7 +309,7 @@
                                 type="button"
                                 role="menuitem"
                             >
-                                Import a Word file…
+                                <span data-i18n="app.menuImportDocx">Import a Word file…</span>
                             </button>
                             <button
                                 class="account-menu-item"
@@ -306,7 +317,9 @@
                                 type="button"
                                 role="menuitem"
                             >
-                                Import JSON or JSON Resume…
+                                <span data-i18n="app.menuImportJson"
+                                    >Import JSON or JSON Resume…</span
+                                >
                             </button>
                             <div class="account-menu-sep" role="separator"></div>
                             <button
@@ -315,7 +328,7 @@
                                 type="button"
                                 role="menuitem"
                             >
-                                Paste an export…
+                                <span data-i18n="app.menuPaste">Paste an export…</span>
                             </button>
                         </div>
                     </div>
@@ -329,6 +342,7 @@
                         id="themeBtn"
                         data-tip="Switch theme"
                         aria-label="Switch theme"
+                        data-i18n-attr="data-tip:app.switchTheme; aria-label:app.switchTheme"
                     >
                         <svg
                             data-icon="theme"
@@ -351,6 +365,7 @@
                         id="printBtn"
                         data-tip="Print"
                         aria-label="Print"
+                        data-i18n-attr="data-tip:app.print; aria-label:app.print"
                     >
                         <svg
                             data-icon="printer"
@@ -390,6 +405,7 @@
                         class="btn ghost"
                         id="customizeBtn"
                         data-tip="Customize appearance (Ctrl+K)"
+                        data-i18n-attr="data-tip:app.customizeTip"
                         aria-expanded="false"
                         aria-controls="drawer"
                     >
@@ -422,8 +438,14 @@
                                 fill="currentColor"
                             />
                         </svg>
-                        Customize
+                        <span data-i18n="app.customize">Customize</span>
                     </button>
+                </div>
+
+                <span class="appbar-sep" aria-hidden="true"></span>
+
+                <div class="appbar-group appbar-locale">
+                    <span data-locale-toggle></span>
                 </div>
 
                 <div class="btn-pair" id="pdfSplit">
@@ -433,6 +455,7 @@
                         data-status="idle"
                         data-tip="Download PDF (Ctrl+S)"
                         aria-label="Download PDF"
+                        data-i18n-attr="data-tip:app.downloadPdfTip; aria-label:app.downloadPdf"
                     >
                         <span class="btn-face" data-face="idle">
                             <svg
@@ -450,7 +473,9 @@
                                     fill="currentColor"
                                 />
                             </svg>
-                            <span><span class="wide-only">Download </span>PDF</span>
+                            <span data-i18n-html="app.downloadPdfFace"
+                                ><span class="wide-only">Download </span>PDF</span
+                            >
                         </span>
                         <span class="btn-face" data-face="busy">
                             <svg
@@ -476,7 +501,7 @@
                                     stroke-linecap="round"
                                 />
                             </svg>
-                            <span>Generating…</span>
+                            <span data-i18n="app.generating">Generating…</span>
                         </span>
                         <span class="btn-face" data-face="done">
                             <svg
@@ -493,10 +518,10 @@
                                     fill="currentColor"
                                 />
                             </svg>
-                            <span>Downloaded</span>
+                            <span data-i18n="app.downloaded">Downloaded</span>
                         </span>
                         <span class="btn-face" data-face="error">
-                            <span>Failed</span>
+                            <span data-i18n="app.failed">Failed</span>
                         </span>
                     </button>
                     <button
@@ -505,6 +530,7 @@
                         data-status="idle"
                         data-tip="Preview PDF"
                         aria-label="Preview PDF"
+                        data-i18n-attr="data-tip:app.previewPdf; aria-label:app.previewPdf"
                     >
                         <span class="btn-face" data-face="idle">
                             <svg
@@ -600,13 +626,14 @@
                     aria-controls="signInMenu"
                     hidden
                 >
-                    Sign in
+                    <span data-i18n="app.signIn">Sign in</span>
                 </button>
                 <div
                     class="account-menu"
                     id="signInMenu"
                     role="menu"
                     aria-label="Sign in"
+                    data-i18n-attr="aria-label:app.signIn"
                     hidden
                 ></div>
                 <button
@@ -620,7 +647,14 @@
                 >
                     <span class="avatar" id="accountAvatar" aria-hidden="true"></span>
                 </button>
-                <div class="account-menu" id="accountMenu" role="menu" aria-label="Account" hidden>
+                <div
+                    class="account-menu"
+                    id="accountMenu"
+                    role="menu"
+                    aria-label="Account"
+                    data-i18n-attr="aria-label:app.account"
+                    hidden
+                >
                     <div class="account-menu-head">
                         <span class="account-name" id="accountName"></span>
                         <span class="account-email" id="accountEmail"></span>
@@ -631,7 +665,7 @@
                         type="button"
                         role="menuitem"
                     >
-                        My resumes
+                        <span data-i18n="app.myResumes">My resumes</span>
                         <kbd class="account-menu-hint">Ctrl B</kbd>
                     </button>
                     <button
@@ -640,7 +674,7 @@
                         type="button"
                         role="menuitem"
                     >
-                        Customize appearance
+                        <span data-i18n="app.customizeAppearance">Customize appearance</span>
                         <kbd class="account-menu-hint">Ctrl K</kbd>
                     </button>
                     <button
@@ -649,7 +683,7 @@
                         type="button"
                         role="menuitem"
                     >
-                        Switch theme
+                        <span data-i18n="app.switchTheme">Switch theme</span>
                     </button>
                     <div class="account-menu-sep" role="separator"></div>
                     <button
@@ -658,7 +692,7 @@
                         type="button"
                         role="menuitem"
                     >
-                        Keyboard shortcuts
+                        <span data-i18n="app.shortcuts">Keyboard shortcuts</span>
                         <kbd class="account-menu-hint">?</kbd>
                     </button>
                     <button
@@ -667,13 +701,25 @@
                         type="button"
                         role="menuitem"
                     >
-                        Replay the tour
+                        <span data-i18n="app.replayTour">Replay the tour</span>
                     </button>
-                    <a class="account-menu-item" href="/privacy" role="menuitem">Privacy</a>
-                    <a class="account-menu-item" href="/terms" role="menuitem">Terms</a>
+                    <a
+                        class="account-menu-item"
+                        href="/privacy"
+                        role="menuitem"
+                        data-i18n="common.privacy"
+                        >Privacy</a
+                    >
+                    <a
+                        class="account-menu-item"
+                        href="/terms"
+                        role="menuitem"
+                        data-i18n="common.terms"
+                        >Terms</a
+                    >
                     <div class="account-menu-sep" role="separator"></div>
                     <button class="account-menu-item" id="signOutBtn" type="button" role="menuitem">
-                        Sign out
+                        <span data-i18n="app.signOut">Sign out</span>
                     </button>
                     <div class="account-menu-sep" role="separator"></div>
                     <span class="build-stamp" id="buildStamp"></span>
@@ -683,7 +729,13 @@
         <div class="notice" id="saveState" role="status" aria-live="polite" hidden></div>
 
         <div class="mobile-tabs" id="viewTabs" role="tablist">
-            <button role="tab" id="tabEdit" aria-selected="true" aria-controls="editor">
+            <button
+                role="tab"
+                id="tabEdit"
+                aria-selected="true"
+                aria-controls="editor"
+                data-i18n="app.edit"
+            >
                 Edit
             </button>
             <button
@@ -692,19 +744,36 @@
                 aria-selected="false"
                 aria-controls="preview"
                 tabindex="-1"
+                data-i18n="app.preview"
             >
                 Preview
             </button>
         </div>
 
         <div class="workspace">
-            <nav class="section-nav" id="sectionNav" aria-label="Resume sections"></nav>
-            <main class="editor" id="editor" tabindex="-1" aria-label="Resume editor"></main>
-            <section class="stage" id="preview" aria-label="Resume preview">
+            <nav
+                class="section-nav"
+                id="sectionNav"
+                aria-label="Resume sections"
+                data-i18n-attr="aria-label:app.resumeSections"
+            ></nav>
+            <main
+                class="editor"
+                id="editor"
+                tabindex="-1"
+                aria-label="Resume editor"
+                data-i18n-attr="aria-label:app.resumeEditor"
+            ></main>
+            <section
+                class="stage"
+                id="preview"
+                aria-label="Resume preview"
+                data-i18n-attr="aria-label:app.resumePreview"
+            >
                 <div class="stage-inner">
                     <div class="sheet-wrap">
                         <div class="sheet-meta">
-                            <p class="edit-hint">
+                            <p class="edit-hint" data-i18n-html="app.editHint">
                                 <span class="pointer-fine">Double-click</span
                                 ><span class="pointer-coarse">Double-tap</span> any value on the
                                 page to edit it here.
@@ -725,6 +794,7 @@
                         id="stageTools"
                         role="toolbar"
                         aria-label="Appearance"
+                        data-i18n-attr="aria-label:app.appearance"
                     ></div>
                 </div>
             </section>
@@ -736,31 +806,36 @@
             role="dialog"
             aria-modal="true"
             aria-label="Keyboard shortcuts"
+            data-i18n-attr="aria-label:app.shortcuts"
             aria-hidden="true"
             inert
         >
-            <h2>Keyboard shortcuts</h2>
+            <h2 data-i18n="app.shortcuts">Keyboard shortcuts</h2>
             <dl class="shortcuts">
                 <dt><kbd>Ctrl</kbd><kbd>Z</kbd></dt>
-                <dd>Undo</dd>
+                <dd data-i18n="app.undo">Undo</dd>
                 <dt><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>Z</kbd></dt>
-                <dd>Redo</dd>
+                <dd data-i18n="app.redo">Redo</dd>
                 <dt><kbd>Ctrl</kbd><kbd>S</kbd></dt>
-                <dd>Download PDF</dd>
+                <dd data-i18n="app.downloadPdf">Download PDF</dd>
                 <dt><kbd>Ctrl</kbd><kbd>K</kbd></dt>
-                <dd>Customize appearance</dd>
+                <dd data-i18n="app.customizeAppearance">Customize appearance</dd>
                 <dt><kbd>Ctrl</kbd><kbd>B</kbd></dt>
-                <dd>Drafts</dd>
+                <dd data-i18n="app.drafts">Drafts</dd>
                 <dt><kbd>?</kbd></dt>
-                <dd>This list</dd>
+                <dd data-i18n="app.shortcutThisList">This list</dd>
                 <dt><kbd>Esc</kbd></dt>
-                <dd>Close panels</dd>
+                <dd data-i18n="app.shortcutClosePanels">Close panels</dd>
             </dl>
             <div class="group">
-                <button class="btn" id="tourBtn" style="width: 100%">Take the tour again</button>
+                <button class="btn" id="tourBtn" style="width: 100%" data-i18n="app.takeTourAgain">
+                    Take the tour again
+                </button>
             </div>
             <div class="group">
-                <button class="btn" id="shortcutsClose" style="width: 100%">Close</button>
+                <button class="btn" id="shortcutsClose" style="width: 100%" data-i18n="app.close">
+                    Close
+                </button>
             </div>
             <div class="group build-info" id="buildInfo"></div>
         </aside>
@@ -771,18 +846,19 @@
             role="dialog"
             aria-modal="true"
             aria-label="Draft library"
+            data-i18n-attr="aria-label:app.draftLibrary"
             aria-hidden="true"
             inert
         >
             <div class="library-head" id="libraryHead">
                 <div class="library-title">
-                    <h2>Drafts</h2>
+                    <h2 data-i18n="app.drafts">Drafts</h2>
                     <span class="library-count" id="libCount" role="status"></span>
                 </div>
                 <div class="library-actions">
                     <button class="btn ghost" id="exampleBtn" type="button">Example</button>
                     <button class="btn ghost danger-text" id="clearExampleBtn" type="button" hidden>
-                        Clear example
+                        <span data-i18n="app.clearExample">Clear example</span>
                     </button>
                     <button
                         class="btn ghost"
@@ -791,7 +867,7 @@
                         aria-expanded="false"
                         aria-controls="templatePanel"
                     >
-                        Start with a template
+                        <span data-i18n="app.startWithTemplate">Start with a template</span>
                     </button>
                     <button
                         class="btn ghost"
@@ -800,7 +876,7 @@
                         aria-expanded="false"
                         aria-controls="recoveryPanel"
                     >
-                        History & recovery
+                        <span data-i18n="app.historyRecovery">History & recovery</span>
                     </button>
                     <button
                         class="btn"
@@ -825,7 +901,7 @@
                                 fill="currentColor"
                             />
                         </svg>
-                        Import
+                        <span data-i18n="app.import">Import</span>
                     </button>
                     <button class="btn primary" id="newDraftBtn">
                         <svg
@@ -841,12 +917,13 @@
                                 fill="currentColor"
                             />
                         </svg>
-                        New draft
+                        <span data-i18n="app.newDraft">New draft</span>
                     </button>
                     <button
                         class="btn ghost icon-only"
                         id="libraryClose"
                         aria-label="Back to the editor"
+                        data-i18n-attr="aria-label:app.backToEditor"
                     >
                         <svg
                             data-icon="close"
@@ -873,10 +950,14 @@
             >
                 <div class="template-panel-heading">
                     <div>
-                        <p class="template-panel-kicker">New draft</p>
-                        <h3 id="templatePanelTitle">Choose a starting layout</h3>
+                        <p class="template-panel-kicker" data-i18n="app.newDraft">New draft</p>
+                        <h3 id="templatePanelTitle" data-i18n="app.chooseLayout">
+                            Choose a starting layout
+                        </h3>
                     </div>
-                    <p>Each starts as a blank, editable draft. You can change the layout later.</p>
+                    <p data-i18n="app.templateIntro">
+                        Each starts as a blank, editable draft. You can change the layout later.
+                    </p>
                 </div>
                 <div class="template-gallery" id="templateGallery"></div>
             </section>
@@ -889,22 +970,26 @@
             >
                 <div class="recovery-heading">
                     <div>
-                        <p class="template-panel-kicker">Safety</p>
-                        <h3 id="recoveryPanelTitle">History & recovery</h3>
+                        <p class="template-panel-kicker" data-i18n="app.safety">Safety</p>
+                        <h3 id="recoveryPanelTitle" data-i18n="app.historyRecovery">
+                            History & recovery
+                        </h3>
                     </div>
                     <button class="btn small" id="checkpointBtn" type="button">
-                        Save checkpoint
+                        <span data-i18n="app.saveCheckpoint">Save checkpoint</span>
                     </button>
                 </div>
                 <div class="recovery-grid" id="recoveryBody"></div>
                 <div class="recovery-backup">
                     <div>
-                        <strong>Complete library backup</strong>
-                        <p>Includes every draft, checkpoint, and recoverable deleted draft.</p>
+                        <strong data-i18n="app.backupTitle">Complete library backup</strong>
+                        <p data-i18n="app.backupBody">
+                            Includes every draft, checkpoint, and recoverable deleted draft.
+                        </p>
                     </div>
                     <div class="backup-row">
                         <button class="btn small" id="downloadLibraryBtn" type="button">
-                            Download backup
+                            <span data-i18n="app.downloadBackup">Download backup</span>
                         </button>
                         <input
                             type="file"
@@ -912,9 +997,10 @@
                             accept=".json,application/json"
                             hidden
                             aria-label="Restore a Papertrail library backup"
+                            data-i18n-attr="aria-label:app.restoreBackupLabel"
                         />
                         <button class="btn small ghost" id="restoreLibraryBtn" type="button">
-                            Restore backup…
+                            <span data-i18n="app.restoreBackup">Restore backup…</span>
                         </button>
                     </div>
                     <div class="backup-error" id="recoveryError" role="alert"></div>
@@ -924,7 +1010,7 @@
 
             <div class="library-panel" id="importPanel" hidden>
                 <div class="library-panel-col">
-                    <label>Import</label>
+                    <label data-i18n="app.import">Import</label>
                     <div class="backup-row">
                         <input
                             type="file"
@@ -932,32 +1018,41 @@
                             accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
                             hidden
                             aria-label="Import a Word file"
+                            data-i18n-attr="aria-label:app.importWordFile"
                         />
-                        <button class="btn small" id="docxBtn">Import a Word file</button>
+                        <button class="btn small" id="docxBtn" data-i18n="app.importWordFile">
+                            Import a Word file
+                        </button>
                         <input
                             type="file"
                             id="pdfInput"
                             accept=".pdf,application/pdf"
                             hidden
                             aria-label="Import a PDF file"
+                            data-i18n-attr="aria-label:app.importPdfFile"
                         />
-                        <button class="btn small" id="pdfImportBtn">Import a PDF</button>
+                        <button class="btn small" id="pdfImportBtn" data-i18n="app.importPdf">
+                            Import a PDF
+                        </button>
                         <input
                             type="file"
                             id="jsonInput"
                             accept=".json,application/json"
                             hidden
                             aria-label="Import a JSON file"
+                            data-i18n-attr="aria-label:app.importJsonFile"
                         />
-                        <button class="btn small" id="jsonBtn">Choose .json file…</button>
+                        <button class="btn small" id="jsonBtn" data-i18n="app.chooseJson">
+                            Choose .json file…
+                        </button>
                     </div>
-                    <div class="hint">
+                    <div class="hint" data-i18n="app.importHint">
                         Imports the text of a .docx or .pdf into a new draft, or a .json file —
                         either a Papertrail export or a JSON Resume (jsonresume.org) document. Check
                         the result — layout and styling do not survive a Word or PDF import, and a
                         PDF that holds only scanned images has no text to read.
                     </div>
-                    <label for="importText" style="margin-top: 14px"
+                    <label for="importText" style="margin-top: 14px" data-i18n="app.pasteLabel"
                         >Paste an exported draft or JSON Resume</label
                     >
                     <textarea
@@ -965,17 +1060,20 @@
                         id="importText"
                         style="margin-top: 0"
                         placeholder="Paste a Papertrail export or a JSON Resume document here"
+                        data-i18n-attr="placeholder:app.pastePlaceholder"
                     ></textarea>
                     <div class="backup-row">
-                        <button class="btn small" id="importBtn">Import as new draft</button>
+                        <button class="btn small" id="importBtn" data-i18n="app.importAsNew">
+                            Import as new draft
+                        </button>
                     </div>
                     <div class="backup-error" id="importError" role="alert"></div>
                     <div class="hint" id="importNote" role="status"></div>
                 </div>
                 <div class="library-panel-col">
-                    <label>Backup</label>
+                    <label data-i18n="app.backup">Backup</label>
                     <button class="btn small" id="exportBtn" aria-expanded="false">
-                        Export current draft
+                        <span data-i18n="app.exportCurrent">Export current draft</span>
                     </button>
                     <div id="exportWrap" hidden>
                         <textarea
@@ -983,23 +1081,30 @@
                             id="exportText"
                             readonly
                             aria-label="Exported draft JSON"
+                            data-i18n-attr="aria-label:app.exportedJson"
                         ></textarea>
                         <div class="backup-row">
-                            <button class="btn small" id="copyExportBtn">Copy</button>
+                            <button class="btn small" id="copyExportBtn" data-i18n="app.copy">
+                                Copy
+                            </button>
                             <span class="backup-ok" id="copyState" role="status"></span>
                         </div>
                     </div>
                     <div class="backup-row" style="margin-top: 14px">
                         <button class="btn small" id="downloadLibraryBackupBtn">
-                            Download all drafts
+                            <span data-i18n="app.downloadAllDrafts">Download all drafts</span>
                         </button>
-                        <button class="btn small" id="downloadJsonBtn">Download .json</button>
+                        <button class="btn small" id="downloadJsonBtn" data-i18n="app.downloadJson">
+                            Download .json
+                        </button>
                         <button class="btn small" id="downloadJsonResumeBtn">
-                            Download JSON Resume
+                            <span data-i18n="app.downloadJsonResume">Download JSON Resume</span>
                         </button>
-                        <button class="btn small" id="downloadDocxBtn">Download .docx</button>
+                        <button class="btn small" id="downloadDocxBtn" data-i18n="app.downloadDocx">
+                            Download .docx
+                        </button>
                     </div>
-                    <div class="hint" style="margin-top: 14px">
+                    <div class="hint" style="margin-top: 14px" data-i18n="app.exportHint">
                         Download all drafts for a complete backup. The other formats export only the
                         current draft.
                     </div>
@@ -1009,14 +1114,22 @@
             <div class="library-bar">
                 <div class="library-filters">
                     <label class="library-sort">
-                        <span>Sort by</span>
+                        <span data-i18n="app.sortBy">Sort by</span>
                         <select id="libSort">
-                            <option value="updated">Last updated</option>
-                            <option value="name">Name</option>
+                            <option value="updated" data-i18n="app.sortUpdated">
+                                Last updated
+                            </option>
+                            <option value="name" data-i18n="app.sortName">Name</option>
                         </select>
                     </label>
                 </div>
-                <div class="seg view-seg" id="libView" role="group" aria-label="Layout">
+                <div
+                    class="seg view-seg"
+                    id="libView"
+                    role="group"
+                    aria-label="Layout"
+                    data-i18n-attr="aria-label:app.layout"
+                >
                     <button aria-pressed="true" data-mode="grid">
                         <svg
                             width="14"
@@ -1050,7 +1163,7 @@
                                 fill="currentColor"
                             />
                         </svg>
-                        Grid</button
+                        <span data-i18n="app.grid">Grid</span></button
                     ><button aria-pressed="false" data-mode="list">
                         <svg
                             width="14"
@@ -1084,7 +1197,7 @@
                                 fill="currentColor"
                             />
                         </svg>
-                        List
+                        <span data-i18n="app.list">List</span>
                     </button>
                 </div>
             </div>
@@ -1098,48 +1211,56 @@
             role="dialog"
             aria-modal="true"
             aria-label="Customize appearance"
+            data-i18n-attr="aria-label:app.customizeAppearance"
             aria-hidden="true"
             inert
         >
             <div class="drawer-heading">
-                <h2>Appearance</h2>
-                <button class="btn ghost drawer-close" id="drawerClose" type="button">Close</button>
+                <h2 data-i18n="app.appearance">Appearance</h2>
+                <button
+                    class="btn ghost drawer-close"
+                    id="drawerClose"
+                    type="button"
+                    data-i18n="app.close"
+                >
+                    Close
+                </button>
             </div>
             <div class="group">
-                <label>Template</label>
+                <label data-i18n="app.template">Template</label>
                 <div class="tpl-grid" id="tplGrid"></div>
             </div>
             <div class="group">
-                <label>Accent color</label>
+                <label data-i18n="app.accentColor">Accent color</label>
                 <div class="swatches" id="swatches"></div>
             </div>
             <div class="group">
-                <label>Typeface</label>
+                <label data-i18n="app.typeface">Typeface</label>
                 <div class="seg" id="fontSeg" data-key="font" data-values="serif,sans,mix">
-                    <button aria-pressed="true">Serif</button
-                    ><button aria-pressed="false">Sans</button
-                    ><button aria-pressed="false">Mixed</button>
+                    <button aria-pressed="true" data-i18n="app.fontSerif">Serif</button
+                    ><button aria-pressed="false" data-i18n="app.fontSans">Sans</button
+                    ><button aria-pressed="false" data-i18n="app.fontMix">Mixed</button>
                 </div>
             </div>
             <div class="group">
-                <label>Text size</label>
+                <label data-i18n="app.textSize">Text size</label>
                 <div class="seg" id="sizeSeg" data-key="size" data-values="s,m,l">
-                    <button aria-pressed="false">Small</button
-                    ><button aria-pressed="true">Medium</button
-                    ><button aria-pressed="false">Large</button>
+                    <button aria-pressed="false" data-i18n="app.sizeSmall">Small</button
+                    ><button aria-pressed="true" data-i18n="app.sizeMedium">Medium</button
+                    ><button aria-pressed="false" data-i18n="app.sizeLarge">Large</button>
                 </div>
             </div>
             <div class="group">
-                <label>Density</label>
+                <label data-i18n="app.density">Density</label>
                 <div
                     class="seg"
                     id="spaceSeg"
                     data-key="spacing"
                     data-values="compact,normal,relaxed"
                 >
-                    <button aria-pressed="false">Compact</button
-                    ><button aria-pressed="true">Normal</button
-                    ><button aria-pressed="false">Relaxed</button>
+                    <button aria-pressed="false" data-i18n="app.densityCompact">Compact</button
+                    ><button aria-pressed="true" data-i18n="app.densityNormal">Normal</button
+                    ><button aria-pressed="false" data-i18n="app.densityRelaxed">Relaxed</button>
                 </div>
                 <div class="range-row" data-slider="spacing">
                     <input
@@ -1149,23 +1270,24 @@
                         step="0.02"
                         value="1"
                         aria-label="Density, fine adjustment"
+                        data-i18n-attr="aria-label:app.densityFine"
                     />
                     <output class="range-value">100%</output>
                 </div>
             </div>
             <div class="group">
-                <label>Page size</label>
+                <label data-i18n="app.pageSize">Page size</label>
                 <div class="seg" id="pageSeg" data-key="pageSize" data-values="a4,letter">
                     <button aria-pressed="true">A4</button
                     ><button aria-pressed="false">US Letter</button>
                 </div>
             </div>
             <div class="group">
-                <label>Margins</label>
+                <label data-i18n="app.margins">Margins</label>
                 <div class="seg" id="marginSeg" data-key="margin" data-values="narrow,normal,wide">
-                    <button aria-pressed="false">Narrow</button
-                    ><button aria-pressed="true">Normal</button
-                    ><button aria-pressed="false">Wide</button>
+                    <button aria-pressed="false" data-i18n="app.marginNarrow">Narrow</button
+                    ><button aria-pressed="true" data-i18n="app.marginNormal">Normal</button
+                    ><button aria-pressed="false" data-i18n="app.marginWide">Wide</button>
                 </div>
                 <div class="range-row" data-slider="margin">
                     <input
@@ -1175,12 +1297,13 @@
                         step="1"
                         value="17"
                         aria-label="Margins, fine adjustment"
+                        data-i18n-attr="aria-label:app.marginsFine"
                     />
                     <output class="range-value">17 mm</output>
                 </div>
             </div>
             <div class="group">
-                <label for="langInput">Document language</label>
+                <label for="langInput" data-i18n="app.documentLanguage">Document language</label>
                 <div class="field" style="margin-top: 0">
                     <input id="langInput" list="langList" placeholder="en" />
                     <datalist id="langList">
@@ -1195,12 +1318,12 @@
                         <option value="sv">Svenska</option>
                         <option value="da">Dansk</option>
                     </datalist>
-                    <div class="hint">
+                    <div class="hint" data-i18n="app.documentLanguageHint">
                         Written into the PDF so a screen reader pronounces it with the right voice.
                     </div>
                 </div>
             </div>
-            <div class="group hint">
+            <div class="group hint" data-i18n="app.drawerHint">
                 Everything you type is saved automatically in this browser. Download PDF writes a
                 real, tagged PDF with selectable text and the exact fonts shown here — no print
                 dialog needed.

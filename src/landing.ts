@@ -3,6 +3,8 @@ import { buildStamp } from '@/ui/dom/build-info'
 import { byId } from '@/ui/dom/el'
 import { mountAppMock } from '@/ui/landing/app-mock'
 import { runCursorDemo } from '@/ui/landing/cursor-demo'
+import { startI18n } from '@/i18n/start'
+import { onLocaleChange, t } from '@/i18n/locale'
 import type { FontKey, TemplateKey } from '@/core/types'
 
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -54,10 +56,10 @@ function wireTyping(onDone: () => void) {
     const sheet = document.querySelector<HTMLElement>('.demo-sheet')
     const target = document.getElementById('demo-profile')
     if (!sheet || !target) return
-    const full = (target.textContent ?? '').replace(/\s+/g, ' ').trim()
+    let full = (target.textContent ?? '').replace(/\s+/g, ' ').trim()
     target.textContent = full
     if (reducedMotion.matches) return
-    const charMs = Math.min(14, 850 / full.length)
+    let charMs = Math.min(14, 850 / full.length)
     let started = false
     let done = false
     let timer = 0
@@ -89,6 +91,14 @@ function wireTyping(onDone: () => void) {
         timer = window.setTimeout(step, 16 + Math.random() * 24)
     }
 
+    /* A switch mid-type would otherwise keep revealing the old language over the new one. */
+    onLocaleChange(() => {
+        full = t('landing.demo.profile')
+        charMs = Math.min(14, 850 / full.length)
+        if (started) finish(true)
+        else if (!done) target.textContent = full
+    })
+
     sheet.addEventListener('pointerdown', () => finish(false))
     sheet.addEventListener('focusin', () => finish(false))
 
@@ -111,6 +121,7 @@ function wireTyping(onDone: () => void) {
 }
 
 startAnalytics('landing')
+startI18n()
 normalizeEditable()
 byId('buildInfo').appendChild(buildStamp())
 mountAppMock({ template: pickTemplate, accent: pickAccent, font: pickFont })

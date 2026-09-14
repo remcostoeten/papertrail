@@ -1,4 +1,5 @@
 import { el } from '@/ui/dom/el'
+import { t } from '@/i18n/locale'
 import { toInlineHtml } from '@/shared/sanitize'
 
 export type EditTarget = {
@@ -23,8 +24,8 @@ export function editable<T extends HTMLElement>(node: T, target: EditTarget): T 
     targets.set(node, target)
     node.classList.add('r-edit')
     node.tabIndex = 0
-    node.setAttribute('aria-label', `Edit ${target.label}`)
-    node.setAttribute('title', `Double-click, press Enter, or type to edit ${target.label}`)
+    node.setAttribute('aria-label', t('editor.preview.edit', { target: target.label }))
+    node.setAttribute('title', t('editor.preview.editHint', { target: target.label }))
     return node
 }
 

@@ -6,6 +6,7 @@ import { apiRequest } from '@/storage/api'
 import { isSignedIn } from '@/storage/account-sync'
 import { byId } from '@/ui/dom/el'
 import { showNotice } from '@/ui/dom/notice'
+import { t } from '@/i18n/locale'
 import { uid } from '@/shared/uid'
 import { noop } from '@/shared/noop'
 import type { Draft, Resume } from '@/core/types'
@@ -67,23 +68,23 @@ export function claimCopyRequest(): void {
 function promptSignIn(): void {
     const signIn = byId<HTMLButtonElement>('signInBtn')
     if (signIn.hidden) {
-        status('Sign in is unavailable, so the shared resume could not be copied')
+        status(t('app.copySignInUnavailable'))
         writePending(null)
         return
     }
-    status('Sign in to copy this shared resume into your library')
+    status(t('app.copySignInPrompt'))
     signIn.click()
 }
 
 async function copyShared(token: string): Promise<void> {
     const shared = await apiRequest<SharedResume>(`/api/shared/${encodeURIComponent(token)}`)
     if (!shared?.data) {
-        status('That share link has been turned off, so there was nothing to copy')
+        status(t('app.copyLinkOff'))
         return
     }
     const created: Draft = {
         id: uid(),
-        name: shared.name || 'Shared resume',
+        name: shared.name || t('app.copySharedName'),
         updated: Date.now(),
         data: migrate(shared.data)
     }
@@ -91,7 +92,7 @@ async function copyShared(token: string): Promise<void> {
     switchDraft(created.id)
     refreshAll()
     persist()
-    status(`Copied "${created.name}" into your library`)
+    status(t('app.copyDone', { name: created.name }))
 }
 
 /**

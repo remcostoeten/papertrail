@@ -1,5 +1,7 @@
 import { ACCENTS, TEMPLATES } from '@/core/constants'
 import { el } from '@/ui/dom/el'
+import { t } from '@/i18n/locale'
+import { type MessageKey } from '@/i18n/messages'
 import { IC, icon, type IconName } from '@/ui/dom/icons'
 import { SEGMENTS, buildSegment } from '@/ui/dom/segment'
 import { swatchButton } from '@/ui/dom/swatch'
@@ -13,8 +15,10 @@ export type MockActions = {
     font: (key: FontKey) => void
 }
 
+type Copy = string | { key: MessageKey }
+
 type NavRow = {
-    label: string
+    label: MessageKey
     glyph: IconName
     count?: string
     active?: boolean
@@ -22,29 +26,29 @@ type NavRow = {
 
 type Tool = {
     key: string
-    label: string
+    label: MessageKey
     glyph: IconName
     /** Present on the three tools that are live rather than scenery. */
     pop?: (actions: MockActions) => HTMLElement
 }
 
 const NAV_ROWS: NavRow[] = [
-    { label: 'Personal details', glyph: 'user', active: true },
-    { label: 'Profile', glyph: 'text', count: '•' },
-    { label: 'Experience', glyph: 'work', count: '2' },
-    { label: 'Education', glyph: 'cap', count: '1' },
-    { label: 'Skills', glyph: 'spark', count: '6' },
-    { label: 'Languages', glyph: 'globe', count: '2' }
+    { label: 'landing.mock.personal', glyph: 'user', active: true },
+    { label: 'landing.demo.profileHeading', glyph: 'text', count: '•' },
+    { label: 'landing.demo.experienceHeading', glyph: 'work', count: '2' },
+    { label: 'landing.mock.education', glyph: 'cap', count: '1' },
+    { label: 'landing.demo.skillsHeading', glyph: 'spark', count: '6' },
+    { label: 'landing.mock.languages', glyph: 'globe', count: '2' }
 ]
 
 const TOOLS: Tool[] = [
-    { key: 'template', label: 'Template', glyph: 'template', pop: templatePop },
-    { key: 'accent', label: 'Accent color', glyph: 'palette', pop: accentPop },
-    { key: 'font', label: 'Typeface', glyph: 'type', pop: fontPop },
-    { key: 'size', label: 'Text size', glyph: 'textSize' },
-    { key: 'spacing', label: 'Density', glyph: 'density' },
-    { key: 'margin', label: 'Margins', glyph: 'margins' },
-    { key: 'pageSize', label: 'Page size', glyph: 'page' }
+    { key: 'template', label: 'landing.mock.template', glyph: 'template', pop: templatePop },
+    { key: 'accent', label: 'landing.mock.accent', glyph: 'palette', pop: accentPop },
+    { key: 'font', label: 'landing.mock.typeface', glyph: 'type', pop: fontPop },
+    { key: 'size', label: 'landing.mock.textSize', glyph: 'textSize' },
+    { key: 'spacing', label: 'landing.mock.density', glyph: 'density' },
+    { key: 'margin', label: 'landing.mock.margins', glyph: 'margins' },
+    { key: 'pageSize', label: 'landing.mock.pageSize', glyph: 'page' }
 ]
 
 /** The app bar's own glyphs live in `app.html`'s static markup rather than in `IC`. */
@@ -58,11 +62,21 @@ const BAR = {
         '<path fill-rule="evenodd" clip-rule="evenodd" d="M12 1.25C12.41 1.25 12.75 1.59 12.75 2V12.97L14.43 11.01C14.7 10.7 15.17 10.66 15.49 10.93C15.8 11.2 15.84 11.67 15.57 11.99L12.57 15.49C12.43 15.65 12.22 15.75 12 15.75C11.78 15.75 11.57 15.65 11.43 15.49L8.43 11.99C8.16 11.67 8.2 11.2 8.51 10.93C8.83 10.66 9.3 10.7 9.57 11.01L11.25 12.97V2C11.25 1.59 11.59 1.25 12 1.25ZM7 8.25C7.41 8.25 7.75 8.58 7.75 9C7.75 9.41 7.42 9.75 7 9.75C5.91 9.76 5.14 9.79 4.55 9.89C3.98 10 3.65 10.17 3.41 10.41C3.13 10.69 2.95 11.07 2.85 11.81C2.75 12.56 2.75 13.56 2.75 15V16C2.75 17.44 2.75 18.44 2.85 19.19C2.95 19.93 3.13 20.31 3.41 20.59C3.69 20.87 4.07 21.05 4.81 21.15C5.56 21.25 6.56 21.25 8 21.25H16C17.44 21.25 18.44 21.25 19.19 21.15C19.93 21.05 20.31 20.87 20.59 20.59C20.87 20.31 21.05 19.93 21.15 19.19C21.25 18.44 21.25 17.44 21.25 16V15C21.25 13.56 21.25 12.56 21.15 11.81C21.05 11.07 20.87 10.69 20.59 10.41C20.35 10.17 20.02 10 19.45 9.89C18.86 9.79 18.09 9.76 17 9.75C16.58 9.75 16.25 9.41 16.25 9C16.25 8.58 16.59 8.25 17 8.25C18.09 8.26 18.99 8.28 19.72 8.42C20.48 8.56 21.13 8.82 21.65 9.35C22.25 9.95 22.51 10.71 22.63 11.61C22.75 12.48 22.75 13.58 22.75 14.95V16.06C22.75 17.42 22.75 18.52 22.63 19.39C22.51 20.29 22.25 21.05 21.65 21.65C21.05 22.25 20.29 22.51 19.39 22.63C18.52 22.75 17.42 22.75 16.05 22.75H7.95C6.58 22.75 5.48 22.75 4.61 22.63C3.71 22.51 2.95 22.25 2.35 21.65C1.75 21.05 1.49 20.29 1.37 19.39C1.25 18.52 1.25 17.42 1.25 16.06V14.95C1.25 13.58 1.25 12.48 1.37 11.61C1.49 10.71 1.75 9.95 2.35 9.35C2.87 8.82 3.52 8.56 4.28 8.42C5.01 8.28 5.91 8.26 7 8.25Z" fill="currentColor"/>'
 } as const
 
+/** Text plus the `data-i18n` hook, so `startI18n` relabels the mock in place on a switch. */
+function copy(value: Copy): { text: string; 'data-i18n'?: MessageKey } {
+    if (typeof value === 'string') return { text: value }
+    return { text: t(value.key), 'data-i18n': value.key }
+}
+
+function label(key: MessageKey): { text: string; 'data-i18n'?: MessageKey } {
+    return copy({ key })
+}
+
 /** The chrome is scenery: divs rather than controls, so nothing in it takes the tab order. */
-function fakeBtn(label: string, path: string | null, extra = ''): HTMLElement {
+function fakeBtn(key: MessageKey | null, path: string | null, extra = ''): HTMLElement {
     return el('div', { class: `btn${extra ? ` ${extra}` : ''}` }, [
         path ? icon(path) : null,
-        label ? el('span', { text: label }) : null
+        key ? el('span', label(key)) : null
     ])
 }
 
@@ -90,23 +104,23 @@ function appbar(): HTMLElement {
         el('div', { class: 'appbar-actions' }, [
             el('div', { class: 'appbar-group' }, [
                 el('div', { class: 'btn-pair' }, [
-                    fakeBtn('', BAR.undo, 'icon-only'),
-                    fakeBtn('', BAR.redo, 'icon-only')
+                    fakeBtn(null, BAR.undo, 'icon-only'),
+                    fakeBtn(null, BAR.redo, 'icon-only')
                 ]),
-                fakeBtn('Drafts', BAR.library, 'ghost'),
+                fakeBtn('landing.mock.drafts', BAR.library, 'ghost'),
                 el('div', { class: 'btn ghost' }, [
                     icon(IC.plus, 'plus'),
-                    el('span', { text: 'New' }),
+                    el('span', label('landing.mock.new')),
                     icon(IC.chev, 'chev')
                 ])
             ]),
             el('span', { class: 'appbar-sep' }),
             el('div', { class: 'appbar-group' }, [
-                fakeBtn('', BAR.theme, 'ghost icon-only'),
-                fakeBtn('', IC.printer, 'ghost icon-only'),
-                fakeBtn('Customize', IC.sliders, 'ghost')
+                fakeBtn(null, BAR.theme, 'ghost icon-only'),
+                fakeBtn(null, IC.printer, 'ghost icon-only'),
+                fakeBtn('landing.mock.customize', IC.sliders, 'ghost')
             ]),
-            fakeBtn('Download PDF', BAR.download, 'primary')
+            fakeBtn('landing.mock.downloadPdf', BAR.download, 'primary')
         ]),
         el('div', { class: 'account' }, [el('span', { class: 'avatar', text: 'SV' })])
     ])
@@ -116,7 +130,7 @@ function navRow(row: NavRow): HTMLElement {
     return el('div', { class: `nav-item${row.active ? ' active' : ''}` }, [
         el('div', { class: 'nav-link' }, [
             el('span', { class: 'nav-icon' }, [icon(IC[row.glyph], row.glyph)]),
-            el('span', { class: 'nav-label', text: row.label }),
+            el('span', { class: 'nav-label', ...label(row.label) }),
             row.count ? el('span', { class: 'nav-count', text: row.count }) : null
         ]),
         el('div', { class: 'icon-btn' }, [icon(IC.eye, 'eye')])
@@ -126,39 +140,39 @@ function navRow(row: NavRow): HTMLElement {
 function sectionNav(): HTMLElement {
     return el('div', { class: 'section-nav', 'aria-hidden': 'true' }, [
         el('div', { class: 'nav-head' }, [
-            el('span', { text: 'Sections' }),
-            el('span', { class: 'nav-toggle', text: 'Collapse all' })
+            el('span', label('landing.mock.sections')),
+            el('span', { class: 'nav-toggle', ...label('landing.mock.collapseAll') })
         ]),
         el('div', { class: 'nav-list' }, NAV_ROWS.map(navRow)),
         el('div', { class: 'nav-foot' }, [
             el('div', { class: 'nav-add' }, [
                 icon(IC.plus, 'plus'),
-                el('span', { text: 'Add a section' })
+                el('span', label('landing.mock.addSection'))
             ])
         ])
     ])
 }
 
-function field(label: string, value: string): HTMLElement {
+function field(key: MessageKey, value: Copy): HTMLElement {
     return el('div', { class: 'field' }, [
-        el('span', { class: 'field-label', text: label }),
-        el('div', { class: 'am-input', text: value })
+        el('span', { class: 'field-label', ...label(key) }),
+        el('div', { class: 'am-input', ...copy(value) })
     ])
 }
 
-function contactRow(label: string, value: string): HTMLElement {
+function contactRow(key: MessageKey, value: string): HTMLElement {
     return el('div', { class: 'contact-row' }, [
-        el('div', { class: 'am-input row-label', text: label }),
+        el('div', { class: 'am-input row-label', ...label(key) }),
         el('div', { class: 'am-input', text: value }),
         el('div', { class: 'row-actions' }, [fakeIconBtn('grip'), fakeIconBtn('trash')])
     ])
 }
 
-function cardHead(title: string): HTMLElement {
+function cardHead(title: MessageKey): HTMLElement {
     return el('div', { class: 'card-head' }, [
         el('div', { class: 'drag-grip' }, [icon(IC.grip, 'grip')]),
         fakeIconBtn('chev'),
-        el('div', { class: 'am-input card-title-input', text: title }),
+        el('div', { class: 'am-input card-title-input', ...label(title) }),
         fakeIconBtn('up'),
         fakeIconBtn('down'),
         fakeIconBtn('copy'),
@@ -167,9 +181,9 @@ function cardHead(title: string): HTMLElement {
     ])
 }
 
-function richField(text: string): HTMLElement {
+function richField(text: MessageKey): HTMLElement {
     return el('div', { class: 'field' }, [
-        el('span', { class: 'field-label', text: 'Text' }),
+        el('span', { class: 'field-label', ...label('landing.mock.text') }),
         el('div', { class: 'rich-toolbar' }, [
             el('span', { html: '<b>B</b>' }),
             el('span', { html: '<i>I</i>' }),
@@ -177,7 +191,7 @@ function richField(text: string): HTMLElement {
             el('span', { text: '•' }),
             el('span', { text: '1.' })
         ]),
-        el('div', { class: 'rich-box', text })
+        el('div', { class: 'rich-box', ...label(text) })
     ])
 }
 
@@ -185,29 +199,25 @@ function editorPane(): HTMLElement {
     return el('div', { class: 'editor', 'aria-hidden': 'true' }, [
         el('div', { class: 'card' }, [
             el('div', { class: 'card-head' }, [
-                el('div', { class: 'card-title-static', text: 'Personal details' })
+                el('div', { class: 'card-title-static', ...label('landing.mock.personal') })
             ]),
             el('div', { class: 'card-body' }, [
-                field('Full name', 'Sam de Vries'),
-                field('Job title', 'Frontend Developer'),
+                field('landing.mock.fullName', 'Sam de Vries'),
+                field('landing.mock.jobTitle', { key: 'landing.demo.role' }),
                 el('div', { class: 'field' }, [
-                    el('span', { class: 'field-label', text: 'Contact & detail fields' })
+                    el('span', { class: 'field-label', ...label('landing.mock.contactFields') })
                 ]),
-                contactRow('Email', 'sam@example.com'),
-                contactRow('Phone', '+31 6 1234 5678'),
-                contactRow('Location', 'Amsterdam, NL')
+                contactRow('landing.mock.email', 'sam@example.com'),
+                contactRow('landing.mock.phone', '+31 6 1234 5678'),
+                contactRow('landing.mock.location', 'Amsterdam, NL')
             ])
         ]),
         el('div', { class: 'card' }, [
-            cardHead('Profile'),
-            el('div', { class: 'card-body' }, [
-                richField(
-                    'Frontend developer with 6 years of experience building fast, accessible web applications. Comfortable owning features end to end.'
-                )
-            ])
+            cardHead('landing.demo.profileHeading'),
+            el('div', { class: 'card-body' }, [richField('landing.demo.profile')])
         ]),
         el('div', { class: 'card' }, [
-            cardHead('Experience'),
+            cardHead('landing.demo.experienceHeading'),
             el('div', { class: 'card-body' }, [
                 el('div', { class: 'entry' }, [
                     el('div', { class: 'entry-toolbar' }, [
@@ -217,8 +227,8 @@ function editorPane(): HTMLElement {
                         fakeIconBtn('copy'),
                         fakeIconBtn('trash')
                     ]),
-                    field('Role', 'Senior Frontend Developer'),
-                    field('Employer', 'Nova Labs')
+                    field('landing.mock.role', { key: 'landing.demo.seniorRole' }),
+                    field('landing.mock.employer', 'Nova Labs')
                 ])
             ])
         ])
@@ -230,11 +240,14 @@ function choose(group: HTMLElement[], picked: HTMLElement): void {
     group.forEach(button => button.setAttribute('aria-pressed', String(button === picked)))
 }
 
-function pop(label: string, body: HTMLElement): HTMLElement {
-    return el('div', { class: 'tool-pop', role: 'dialog', 'aria-label': label }, [
-        el('div', { class: 'tool-pop-title', text: label }),
-        body
-    ])
+function pop(key: MessageKey, body: HTMLElement): HTMLElement {
+    const attrs = {
+        class: 'tool-pop',
+        role: 'dialog',
+        'aria-label': t(key),
+        'data-i18n-attr': `aria-label:${key}`
+    }
+    return el('div', attrs, [el('div', { class: 'tool-pop-title', ...label(key) }), body])
 }
 
 function templatePop(actions: MockActions): HTMLElement {
@@ -247,7 +260,7 @@ function templatePop(actions: MockActions): HTMLElement {
         option.setAttribute('aria-pressed', String(template.key === 'classic'))
         options.push(option)
     })
-    return pop('Template', el('div', { class: 'tpl-grid' }, options))
+    return pop('landing.mock.template', el('div', { class: 'tpl-grid' }, options))
 }
 
 function accentPop(actions: MockActions): HTMLElement {
@@ -260,7 +273,7 @@ function accentPop(actions: MockActions): HTMLElement {
         swatch.setAttribute('aria-pressed', String(i === 0))
         swatches.push(swatch)
     })
-    return pop('Accent color', el('div', { class: 'swatches' }, swatches))
+    return pop('landing.mock.accent', el('div', { class: 'swatches' }, swatches))
 }
 
 function fontPop(actions: MockActions): HTMLElement {
@@ -275,13 +288,13 @@ function fontPop(actions: MockActions): HTMLElement {
             actions.font(option.value as FontKey)
         })
     })
-    return pop('Typeface', seg)
+    return pop('landing.mock.typeface', seg)
 }
 
 function toolButton(tool: Tool, index: number, onClick?: () => void): HTMLElement {
     const inner = [
         icon(IC[tool.glyph], tool.glyph),
-        el('span', { class: 'tool-label' }, [el('span', { text: tool.label })]),
+        el('span', { class: 'tool-label' }, [el('span', label(tool.label))]),
         tool.key === 'accent' ? el('span', { class: 'tool-dot' }) : null
     ]
     const button = onClick
@@ -292,7 +305,8 @@ function toolButton(tool: Tool, index: number, onClick?: () => void): HTMLElemen
                   class: 'tool-btn',
                   'aria-haspopup': 'dialog',
                   'aria-expanded': 'false',
-                  'aria-label': tool.label,
+                  'aria-label': t(tool.label),
+                  'data-i18n-attr': `aria-label:${tool.label}`,
                   onclick: onClick
               },
               inner
@@ -335,7 +349,7 @@ function toolRail(actions: MockActions): HTMLElement {
         el('div', { class: 'tool tool-spacer', 'aria-hidden': 'true' }, [
             el('div', { class: 'tool-btn' }, [
                 icon(IC.sliders, 'sliders'),
-                el('span', { class: 'tool-label' }, [el('span', { text: 'All settings' })])
+                el('span', { class: 'tool-label' }, [el('span', label('landing.mock.allSettings'))])
             ])
         ])
     )

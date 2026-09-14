@@ -4,7 +4,7 @@
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="robots" content="noindex, nofollow" />
-        <title>Shared resume — Papertrail</title>
+        <title data-i18n="share.pageTitle">Shared resume — Papertrail</title>
         <link rel="icon" type="image/png" href="/src/assets/brand/favicon.png" />
         <link rel="apple-touch-icon" href="/src/assets/brand/apple-touch-icon.png" />
         <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)" />
@@ -27,6 +27,7 @@
                 <span class="draft-name" id="shareName"></span>
             </div>
             <span class="save-state" id="shareState" role="status" aria-live="polite"></span>
+            <span data-locale-toggle></span>
             <button class="btn" id="copyBtn" hidden>
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                     <path
@@ -36,7 +37,7 @@
                         fill="currentColor"
                     />
                 </svg>
-                Open a copy in Papertrail
+                <span data-i18n="share.openCopy">Open a copy in Papertrail</span>
             </button>
             <button class="btn primary btn-status" id="pdfBtn" data-status="idle" hidden>
                 <span class="btn-face" data-face="idle">
@@ -48,7 +49,7 @@
                             fill="currentColor"
                         />
                     </svg>
-                    <span>Download PDF</span>
+                    <span data-i18n="share.downloadPdf">Download PDF</span>
                 </span>
                 <span class="btn-face" data-face="busy">
                     <svg
@@ -74,7 +75,7 @@
                             stroke-linecap="round"
                         />
                     </svg>
-                    <span>Generating…</span>
+                    <span data-i18n="share.generating">Generating…</span>
                 </span>
                 <span class="btn-face" data-face="done">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -85,10 +86,10 @@
                             fill="currentColor"
                         />
                     </svg>
-                    <span>Downloaded</span>
+                    <span data-i18n="share.downloaded">Downloaded</span>
                 </span>
                 <span class="btn-face" data-face="error">
-                    <span>Failed</span>
+                    <span data-i18n="share.failed">Failed</span>
                 </span>
             </button>
         </header>
@@ -98,11 +99,20 @@
             id="shareTools"
             role="toolbar"
             aria-label="Viewing controls"
+            data-i18n-attr="aria-label:share.viewingControls"
             hidden
         ></div>
 
         <main class="share-stage">
-            <p class="share-message" id="shareMessage" role="status" aria-live="polite">Loading…</p>
+            <p
+                class="share-message"
+                id="shareMessage"
+                role="status"
+                aria-live="polite"
+                data-i18n="share.loading"
+            >
+                Loading…
+            </p>
             <header class="share-heading" id="shareHeading" hidden></header>
             <div class="sheet-wrap" id="shareSheetWrap" hidden>
                 <div class="fit-badge" id="fitBadge" role="status" hidden>

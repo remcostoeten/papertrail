@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /api/
 
-Sitemap: https://resume-creator.remcostoeten.nl/sitemap.xml
+Sitemap: https://papertrail.cv/sitemap.xml

@@ -1,6 +1,7 @@
 import { track } from '@/analytics/track'
 import { byId, clear, el } from '@/ui/dom/el'
 import { showNotice } from '@/ui/dom/notice'
+import { onLocaleChange, t } from '@/i18n/locale'
 import { ACCOUNT_KEY } from '@/core/constants'
 import { noop } from '@/shared/noop'
 import { apiRequest, apiUrl } from '@/storage/api'
@@ -85,11 +86,15 @@ function emailSignInForm(): HTMLElement {
         name: 'email',
         required: true,
         autocomplete: 'email',
-        placeholder: 'you@example.com',
-        'aria-label': 'Email address'
+        placeholder: t('app.emailPlaceholder'),
+        'aria-label': t('app.emailAddress')
     })
 
-    const submit = el('button', { class: 'btn primary', type: 'submit', text: 'Email me a link' })
+    const submit = el('button', {
+        class: 'btn primary',
+        type: 'submit',
+        text: t('app.emailMeLink')
+    })
 
     const form = el(
         'form',
@@ -107,7 +112,7 @@ function emailSignInForm(): HTMLElement {
                 }).then(() => {
                     input.value = ''
                     submit.disabled = false
-                    showNotice('Check your inbox for a sign-in link')
+                    showNotice(t('app.checkInbox'))
                 })
             }
         },
@@ -126,7 +131,7 @@ function renderSignInMenu(): void {
                 class: 'account-menu-item',
                 type: 'button',
                 role: 'menuitem',
-                text: `Continue with ${providerNames[provider]}`,
+                text: t('app.continueWith', { provider: providerNames[provider] }),
                 onclick: () => beginSignIn(provider)
             })
         )
@@ -156,7 +161,7 @@ function renderAccount(): void {
 
     if (!account) return
     trigger.dataset.tip = account.name || account.email
-    trigger.setAttribute('aria-label', `Account: ${account.name || account.email}`)
+    trigger.setAttribute('aria-label', t('app.accountFor', { name: account.name || account.email }))
     byId('accountName').textContent = account.name || account.email
     byId('accountEmail').textContent = account.email
     renderAvatar(account)
@@ -195,7 +200,7 @@ async function syncLibrary(library: Library): Promise<void> {
         body: JSON.stringify({ library })
     })
 
-    if (!result) showNotice('Saved locally')
+    if (!result) showNotice(t('app.savedLocally'))
 }
 
 export function beginSignIn(provider: OAuthProvider): void {
@@ -224,6 +229,10 @@ export function wireAccount(): void {
     account = readCachedAccount()
     state = 'pending'
     renderAccount()
+    onLocaleChange(() => {
+        renderSignInMenu()
+        renderAccount()
+    })
 }
 
 function knownProviders(value: unknown): Provider[] {

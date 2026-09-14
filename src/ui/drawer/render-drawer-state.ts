@@ -1,10 +1,12 @@
 import { track } from '@/analytics/track'
 import { getState, persist } from '@/app/store'
 import { ACCENTS, SPACING_RANGE, TEMPLATES, spacingScale } from '@/core/constants'
+import { t } from '@/i18n/locale'
+import { type MessageKey } from '@/i18n/messages'
 import { byId, el } from '@/ui/dom/el'
-import { SEGMENTS, type SettingsKey } from '@/ui/dom/segment'
-import { swatchButton } from '@/ui/dom/swatch'
-import { templateOption } from '@/ui/dom/template-option'
+import { SEGMENTS, segmentOptionLabel, type SettingsKey } from '@/ui/dom/segment'
+import { swatchButton, swatchLabel } from '@/ui/dom/swatch'
+import { templateLabel, templateOption } from '@/ui/dom/template-option'
 import { refreshPreview } from '@/app/refresh'
 import { MARGIN_MM_RANGE, marginFromMm, marginMm } from '@/pdf/page'
 import type {
@@ -52,17 +54,14 @@ function assignSetting(settings: Settings, key: SettingsKey, value: string): voi
 /** The human label for a setting's current value, for tooltips and summaries. */
 export function settingLabel(settings: Settings, key: SettingsKey | 'template' | 'accent'): string {
     if (key === 'template') {
-        return (
-            TEMPLATES.find(tpl => tpl.key === (settings.template || 'classic'))?.label ?? 'Classic'
-        )
+        return templateLabel(settings.template || 'classic')
     }
     if (key === 'accent') return settings.accent.toUpperCase()
     if (key === 'margin') return `${marginMm(settings.margin)} mm`
     if (key === 'spacing' && typeof settings.spacing === 'number') {
         return SLIDERS.spacing.format(spacingScale(settings.spacing))
     }
-    const current = String(settings[key])
-    return SEGMENTS[key].options.find(option => option.value === current)?.label ?? current
+    return segmentOptionLabel(key, String(settings[key]))
 }
 
 export function mountTemplateGrid(grid: HTMLElement): void {
@@ -90,7 +89,8 @@ export function mountSwatches(wrap: HTMLElement): void {
     const custom = el('input', {
         type: 'color',
         class: 'swatch',
-        'aria-label': 'Custom accent color',
+        'aria-label': t('app.customAccent'),
+        'data-i18n-attr': 'aria-label:app.customAccent',
         'aria-pressed': 'false',
         oninput: (e: Event) => {
             getState().settings.accent = (e.target as HTMLInputElement).value
@@ -115,7 +115,7 @@ export function wireSegment(seg: HTMLElement): void {
 }
 
 type Slider = {
-    label: string
+    fineKey: MessageKey
     min: number
     max: number
     step: number
@@ -127,7 +127,7 @@ type Slider = {
 /** The free-form counterparts to the density and margin presets. */
 export const SLIDERS: Record<SliderKey, Slider> = {
     spacing: {
-        label: 'Density',
+        fineKey: 'app.densityFine',
         min: SPACING_RANGE.min,
         max: SPACING_RANGE.max,
         step: SPACING_RANGE.step,
@@ -138,7 +138,7 @@ export const SLIDERS: Record<SliderKey, Slider> = {
         format: value => `${Math.round(value * 100)}%`
     },
     margin: {
-        label: 'Margins',
+        fineKey: 'app.marginsFine',
         min: MARGIN_MM_RANGE.min,
         max: MARGIN_MM_RANGE.max,
         step: 1,
@@ -160,7 +160,8 @@ export function buildSlider(key: SliderKey): HTMLElement {
         min: String(spec.min),
         max: String(spec.max),
         step: String(spec.step),
-        'aria-label': `${spec.label}, fine adjustment`
+        'aria-label': t(spec.fineKey),
+        'data-i18n-attr': `aria-label:${spec.fineKey}`
     })
     const row = el('div', { class: 'range-row' }, [input, el('output', { class: 'range-value' })])
     row.dataset.slider = key
@@ -216,6 +217,7 @@ export function renderDrawerState(state: Resume): void {
     const accentLower = state.settings.accent.toLowerCase()
     const isPreset = ACCENTS.some(c => c.toLowerCase() === accentLower)
     all('button.swatch').forEach(button => {
+        button.setAttribute('aria-label', swatchLabel(button.dataset.color ?? ''))
         button.setAttribute(
             'aria-pressed',
             String((button.dataset.color ?? '').toLowerCase() === accentLower)

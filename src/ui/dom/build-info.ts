@@ -1,9 +1,15 @@
+import { t } from '@/i18n/locale'
 import { byId, el, frag } from './el'
 
 const REPO = 'https://github.com/remcostoeten/papertrail'
 
 function commitLine(): HTMLElement {
-    if (!__APP_COMMIT__) return el('span', { class: 'build-commit', text: 'unversioned build' })
+    if (!__APP_COMMIT__)
+        return el('span', {
+            class: 'build-commit',
+            'data-i18n': 'app.unversionedBuild',
+            text: t('app.unversionedBuild')
+        })
     const link = el('a', {
         class: 'build-commit',
         href: `${REPO}/commit/${__APP_COMMIT__}`,
@@ -31,7 +37,7 @@ export function wireBuildInfo(hostId: string): void {
             el('span', { class: 'build-version', text: `Papertrail v${__APP_VERSION__}` }),
             commitLine(),
             el('span', { class: 'build-author' }, [
-                document.createTextNode('by '),
+                el('span', { 'data-i18n': 'app.buildBy', text: t('app.buildBy') }),
                 el('a', {
                     href: 'https://github.com/remcostoeten',
                     target: '_blank',

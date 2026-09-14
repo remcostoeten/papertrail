@@ -4,6 +4,7 @@ import { missingCharacters } from '@/pdf/coverage'
 import { fetchFontBytes } from '@/pdf/font-assets'
 import { PDF_FAMS, createFontSet, familiesFor, loadFamilies } from '@/pdf/fonts'
 import { geometryOf } from '@/pdf/page'
+import { t } from '@/i18n/locale'
 import { noop } from '@/shared/noop'
 import { renderTightenOffer } from '@/ui/preview/tighten'
 import type { Resume } from '@/core/types'
@@ -28,7 +29,9 @@ function drawGuides(pages: number, pageHeight: number): void {
     const guides = byId('pageGuides')
     guides.innerHTML = ''
     for (let i = 1; i < pages; i++) {
-        const guide = el('div', { class: 'page-guide' }, [el('span', { text: `Page ${i + 1}` })])
+        const guide = el('div', { class: 'page-guide' }, [
+            el('span', { text: t('editor.fit.pageGuide', { number: i + 1 }) })
+        ])
         guide.style.top = `${i * pageHeight}px`
         guides.appendChild(guide)
     }
@@ -39,8 +42,10 @@ function setBadge(pages: number, exact: boolean): void {
     const text = byId('fitBadgeText')
     badge.setAttribute('data-fit', pages <= 1 ? 'ok' : 'warn')
     badge.setAttribute('data-exact', String(exact))
-    const suffix = exact ? '' : '~'
-    text.textContent = pages <= 1 ? 'Fits on one page' : `${suffix}${pages} pages`
+    text.textContent =
+        pages <= 1
+            ? t('editor.fit.onePage')
+            : t('editor.fit.pages', { approx: exact ? '' : '~', count: pages })
     badge.hidden = false
 }
 
@@ -57,9 +62,9 @@ function reportMissingGlyphs(state: Resume): void {
     }
     const shown = missing.slice(0, 12).join(' ')
     warning.textContent =
-        `The embedded fonts have no glyph for ${shown}` +
-        (missing.length > 12 ? ` and ${missing.length - 12} more` : '') +
-        '. Those characters will be blank in the PDF.'
+        t('editor.fit.glyphs', { chars: shown }) +
+        (missing.length > 12 ? t('editor.fit.glyphsMore', { count: missing.length - 12 }) : '') +
+        t('editor.fit.glyphsBlank')
     warning.hidden = false
 }
 

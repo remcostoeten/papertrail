@@ -1,3 +1,5 @@
+@import './locale-toggle.css';
+
 @font-face {
     font-family: 'Source Serif 4';
     font-style: normal;
@@ -103,6 +105,8 @@
     --glow: rgba(0, 0, 0, 0.06);
     --shot-shadow: 0 1px 2px rgba(0, 0, 0, 0.05), 0 24px 64px -24px rgba(0, 0, 0, 0.22);
     --shell: 1400px;
+    --static-shell: 880px;
+    --static-measure: 680px;
     --sans:
         'Inter Tight', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Inter, Roboto,
         Helvetica, Arial, sans-serif;
@@ -132,6 +136,10 @@
 *::before,
 *::after {
     box-sizing: border-box;
+}
+
+html {
+    scrollbar-gutter: stable;
 }
 
 body {
@@ -1663,10 +1671,6 @@ a {
 .foot-row a:hover {
     color: var(--ink);
 }
-.foot-icon {
-    display: inline-flex;
-    color: var(--ink-faint);
-}
 .foot-left {
     display: flex;
     align-items: baseline;
@@ -1709,10 +1713,16 @@ a {
 
 /* Legal pages (/privacy) */
 
-.legal {
-    max-width: 720px;
+.legal,
+.changelog {
+    max-width: var(--static-shell);
     flex: 1;
-    padding-block: 48px 80px;
+    padding-block: 56px 96px;
+}
+.legal > h1,
+.legal-lede,
+.legal section > * {
+    max-width: var(--static-measure);
 }
 .legal h1 {
     margin: 0 0 12px;
@@ -1765,13 +1775,8 @@ a {
 
 /* Changelog */
 
-.changelog {
-    max-width: 880px;
-    flex: 1;
-    padding-block: 56px 96px;
-}
 .changelog-intro {
-    max-width: 620px;
+    max-width: var(--static-measure);
     margin-bottom: 64px;
 }
 .eyebrow {
@@ -1833,6 +1838,7 @@ a {
     margin-top: 8px;
 }
 @media (max-width: 640px) {
+    .legal,
     .changelog {
         padding-block: 40px 72px;
     }
@@ -1900,4 +1906,8 @@ a {
         outline: 2px solid Highlight;
         outline-offset: 2px;
     }
+}
+
+.legal > [data-locale] > h1 {
+    max-width: var(--static-measure);
 }

@@ -2,6 +2,7 @@ import { persist } from '@/app/store'
 import { el } from '@/ui/dom/el'
 import { IC, icon } from '@/ui/dom/icons'
 import { refreshAll } from '@/app/refresh'
+import { t } from '@/i18n/locale'
 
 type DragState = {
     kind: string
@@ -109,7 +110,11 @@ export function dragGrip(
 ): HTMLSpanElement {
     const grip = el(
         'span',
-        { class: 'drag-grip', 'data-tip': 'Drag to reorder', 'aria-hidden': 'true' },
+        {
+            class: 'drag-grip',
+            'data-tip': t('editor.section.dragToReorder'),
+            'aria-hidden': 'true'
+        },
         [icon(IC.grip, 'grip')]
     )
     dragSource(grip, kind, owner, index, target)

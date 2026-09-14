@@ -1,3 +1,5 @@
+import { isHtmlPage, localizeHtml, pickLocale, withoutValidators } from './locale'
+
 export type Env = {
     APP_ORIGIN: string
     ASSETS: Fetcher
@@ -1318,7 +1320,9 @@ async function handleSharePage(
 ): Promise<Response> {
     const url = new URL(request.url)
     // Extensionless: the assets binding redirects /share.html to /share rather than serving it.
-    const page = await env.ASSETS.fetch(new Request(new URL('/share', url), request))
+    const page = await env.ASSETS.fetch(
+        withoutValidators(new Request(new URL('/share', url), request))
+    )
     const headers = new Headers(page.headers)
     headers.set('cache-control', 'private, no-store')
     headers.set('x-robots-tag', 'noindex, nofollow')
@@ -1329,7 +1333,8 @@ async function handleSharePage(
     })
 
     const share = token ? await publicShare(token, env) : null
-    return share ? shareDocument(rebuilt, share, url) : rebuilt
+    const document = share ? shareDocument(rebuilt, share, url) : rebuilt
+    return isHtmlPage(request, page) ? localizeHtml(document, pickLocale(request)) : document
 }
 
 function canonicalRedirect(url: URL, env: Env): Response | null {
@@ -1346,6 +1351,10 @@ export default {
         if (url.pathname.startsWith('/api/')) return handleApi(request, env, ctx)
         const sharePath = /^\/s\/([^/]*)\/?$/.exec(url.pathname)
         if (sharePath) return handleSharePage(request, env, sharePath[1])
-        return env.ASSETS.fetch(request)
+        const navigation = (request.headers.get('accept') ?? '').includes('text/html')
+        const response = await env.ASSETS.fetch(navigation ? withoutValidators(request) : request)
+        return isHtmlPage(request, response)
+            ? localizeHtml(response, pickLocale(request))
+            : response
     }
 } satisfies ExportedHandler<Env>

@@ -25,22 +25,22 @@ function hasVisibleText(node: HTMLElement): boolean {
     return node.textContent.trim().length > 0
 }
 
-/** Native `title` and icon-only `aria-label` both become poppy tooltips. */
+/**
+ * Native `title` and icon-only `aria-label` both become poppy tooltips. A fresh `title` wins
+ * over the cached tip, and the `aria-label` is read live rather than cached, so a label
+ * rewritten on a locale switch never leaves the tooltip in the old language.
+ */
 function tipText(node: HTMLElement): string {
-    const own = node.dataset.tip
-    if (own) return own
     const title = node.getAttribute('title')
     if (title) {
         node.dataset.tip = title
         node.removeAttribute('title')
         return title
     }
+    const own = node.dataset.tip
+    if (own) return own
     const label = node.getAttribute('aria-label')
-    if (label && !hasVisibleText(node)) {
-        node.dataset.tip = label
-        return label
-    }
-    return ''
+    return label && !hasVisibleText(node) ? label : ''
 }
 
 function host(target: EventTarget | null): HTMLElement | null {
@@ -117,7 +117,7 @@ function place(node: HTMLElement, tip: HTMLElement): Side {
 
 function show(node: HTMLElement): void {
     const tip = ensureTip()
-    const { label, key } = parts(node.dataset.tip ?? '')
+    const { label, key } = parts(tipText(node))
     labelEl!.textContent = label
     keyEl!.textContent = key
     keyEl!.hidden = !key

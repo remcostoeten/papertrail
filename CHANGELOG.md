@@ -3,6 +3,18 @@
 Papertrail is still moving quickly. This log is reconstructed from the repository history and
 keeps the useful product changes together, rather than listing every maintenance commit.
 
+## 14 September 2026
+
+### Added
+
+- The whole interface (editor, share viewer, landing, changelog and legal pages) in English and Dutch, with an EN/NL switch in the top bar.
+- Server-side language selection: the Worker renders each page in the reader's language (cookie, then `Accept-Language`), so there is no flash of English.
+
+### Changed
+
+- `papertrail.cv` is the canonical origin in canonical links, social previews, structured data, `robots.txt` and the sitemap.
+- The privacy page documents the `papertrail_locale` cookie.
+
 ## 24 August 2026
 
 ### Added

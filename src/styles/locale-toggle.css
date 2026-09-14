@@ -1,0 +1,35 @@
+.locale-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 2px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+}
+
+.locale-option {
+    min-width: 28px;
+    height: 24px;
+    padding-inline: 6px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--ink-soft);
+    font: inherit;
+    cursor: pointer;
+    transition:
+        background-color var(--focus-t, 0.15s) ease,
+        color var(--focus-t, 0.15s) ease;
+}
+
+.locale-option:hover {
+    color: var(--ink);
+}
+
+.locale-option[aria-pressed='true'] {
+    background: var(--ink);
+    color: var(--panel);
+}

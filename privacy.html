@@ -3,15 +3,16 @@
     <head>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <title>Privacy — Papertrail</title>
+        <title data-i18n="legal.privacy.title">Privacy — Papertrail</title>
         <meta
             name="description"
             content="What Papertrail stores, where it lives, and the control you keep over it. Local-first by default: your résumé stays on your device unless you sync or share it."
+            data-i18n-attr="content:legal.privacy.description"
         />
         <meta name="application-name" content="Papertrail" />
         <meta name="robots" content="index, follow" />
         <meta name="color-scheme" content="light dark" />
-        <link rel="canonical" href="https://resume-creator.remcostoeten.nl/privacy" />
+        <link rel="canonical" href="https://papertrail.cv/privacy" />
         <link rel="icon" href="/favicon.ico" sizes="16x16 32x32" />
         <link rel="icon" type="image/png" href="/src/assets/brand/favicon.png" sizes="64x64" />
         <link
@@ -24,91 +25,195 @@
         <link rel="stylesheet" href="/src/styles/landing.css" />
     </head>
     <body>
-        <a class="skip" href="#main">Skip to content</a>
+        <a class="skip" href="#main" data-i18n="common.skipToContent">Skip to content</a>
 
         <div class="page">
             <header class="site-head">
                 <div class="shell head-row">
-                    <a class="brand" href="/" aria-label="Papertrail home">
+                    <a
+                        class="brand"
+                        href="/"
+                        aria-label="Papertrail home"
+                        data-i18n-attr="aria-label:common.homeLabel"
+                    >
                         <img src="/src/assets/brand/mark.png" alt="" width="36" height="36" />
                         <span>Papertrail</span>
                     </a>
-                    <nav class="head-nav" aria-label="Primary">
-                        <a class="pill pill-solid" href="/app">Open app</a>
+                    <nav
+                        class="head-nav"
+                        aria-label="Primary"
+                        data-i18n-attr="aria-label:common.primaryNav"
+                    >
+                        <span data-locale-toggle></span>
+                        <a class="pill pill-solid" href="/app" data-i18n="common.openApp"
+                            >Open app</a
+                        >
                     </nav>
                 </div>
             </header>
 
             <main id="main" class="legal shell">
-                <h1>Privacy</h1>
-                <p class="legal-lede">
-                    Papertrail is local-first. The default is that your résumé never leaves your
-                    device — everything below only applies once you choose to sign in or share.
-                </p>
+                <div data-locale="en">
+                    <h1>Privacy</h1>
+                    <p class="legal-lede">
+                        Papertrail is local-first. The default is that your résumé never leaves your
+                        device — everything below only applies once you choose to sign in or share.
+                    </p>
+
+                    <section>
+                        <h2>Drafts stay local by default</h2>
+                        <p>
+                            Papertrail saves drafts in this browser. They leave this device only
+                            when you sign in to sync them or create a share link. There is no
+                            account requirement. The analytics described below counts pages and
+                            actions; it never reads, sends, or stores anything you type into a
+                            résumé.
+                        </p>
+                    </section>
+
+                    <section>
+                        <h2>Signing in</h2>
+                        <p>
+                            Signing in is optional; it exists so your résumé library follows you
+                            between devices. Your library is synced to Papertrail’s Cloudflare
+                            database. Google or GitHub provides your name, verified email address,
+                            and optional profile picture — Papertrail never receives your provider
+                            password. If you sign in by email instead, your address is used only to
+                            send you a one-time sign-in link, and the link’s token is stored as a
+                            hash.
+                        </p>
+                    </section>
+
+                    <section>
+                        <h2>Cookies</h2>
+                        <p>
+                            Two cookies, both functional. <code>papertrail_session</code> keeps you
+                            signed in for up to thirty days; it is set only after you sign in, and
+                            signing out removes it. <code>papertrail_locale</code> remembers whether
+                            you picked English or Dutch, so pages arrive in that language; it is set
+                            only when you use the language switch and holds nothing else. There are
+                            no advertising, analytics, or third-party cookies — the analytics below
+                            is cookie-free and uses browser storage instead.
+                        </p>
+                    </section>
+                </div>
+
+                <div data-locale="nl" hidden>
+                    <h1>Privacy</h1>
+                    <p class="legal-lede">
+                        Papertrail is local-first. Standaard verlaat je cv je apparaat nooit — alles
+                        hieronder geldt pas zodra je ervoor kiest om in te loggen of iets te delen.
+                    </p>
+
+                    <section>
+                        <h2>Concepten blijven standaard lokaal</h2>
+                        <p>
+                            Papertrail slaat concepten op in deze browser. Ze verlaten dit apparaat
+                            alleen als je inlogt om ze te synchroniseren of een deellink maakt. Je
+                            hebt geen account nodig. De analytics die hieronder wordt beschreven
+                            telt pagina’s en acties; die leest, verstuurt of bewaart nooit iets van
+                            wat je in een cv typt.
+                        </p>
+                    </section>
+
+                    <section>
+                        <h2>Inloggen</h2>
+                        <p>
+                            Inloggen is optioneel; het is er zodat je cv-bibliotheek je volgt op al
+                            je apparaten. Je bibliotheek wordt gesynchroniseerd met de
+                            Cloudflare-database van Papertrail. Google of GitHub geeft je naam, je
+                            geverifieerde e-mailadres en eventueel je profielfoto door — Papertrail
+                            krijgt nooit het wachtwoord van die dienst te zien. Log je in plaats
+                            daarvan in via e-mail, dan wordt je adres alleen gebruikt om je een
+                            eenmalige inloglink te sturen, en wordt het token van die link als hash
+                            opgeslagen.
+                        </p>
+                    </section>
+
+                    <section>
+                        <h2>Cookies</h2>
+                        <p>
+                            Twee cookies, allebei functioneel. <code>papertrail_session</code> houdt
+                            je maximaal dertig dagen ingelogd; die wordt pas geplaatst nadat je
+                            inlogt, en uitloggen verwijdert hem. <code>papertrail_locale</code>
+                            onthoudt of je voor Engels of Nederlands hebt gekozen, zodat pagina's
+                            meteen in die taal binnenkomen; die wordt alleen geplaatst als je de
+                            taalschakelaar gebruikt en bevat verder niets. Er zijn geen
+                            advertentie-, analytics- of third-partycookies — de analytics hieronder
+                            werkt zonder cookies en gebruikt in plaats daarvan de opslag van je
+                            browser.
+                        </p>
+                    </section>
+                </div>
 
                 <section>
-                    <h2>Drafts stay local by default</h2>
-                    <p>
-                        Papertrail saves drafts in this browser. They leave this device only when
-                        you sign in to sync them or create a share link. There is no account
-                        requirement. The analytics described below counts pages and actions; it
-                        never reads, sends, or stores anything you type into a résumé.
-                    </p>
-                </section>
-
-                <section>
-                    <h2>Signing in</h2>
-                    <p>
-                        Signing in is optional; it exists so your résumé library follows you between
-                        devices. Your library is synced to Papertrail’s Cloudflare database. Google
-                        or GitHub provides your name, verified email address, and optional profile
-                        picture — Papertrail never receives your provider password. If you sign in
-                        by email instead, your address is used only to send you a one-time sign-in
-                        link, and the link’s token is stored as a hash.
-                    </p>
-                </section>
-
-                <section>
-                    <h2>Cookies</h2>
-                    <p>
-                        One cookie, <code>papertrail_session</code>, keeps you signed in for up to
-                        thirty days. It is set only after you sign in, and signing out removes it.
-                        There are no advertising, analytics, or third-party cookies — the analytics
-                        below is cookie-free and uses browser storage instead.
-                    </p>
-                </section>
-
-                <section>
-                    <h2>Analytics</h2>
-                    <p>
-                        Every page runs
-                        <a
-                            class="legal-link"
-                            href="https://www.npmjs.com/package/@remcostoeten/analytics"
-                            rel="noopener"
-                            >@remcostoeten/analytics</a
-                        >, a self-hosted, cookie-free tracker. It records which page you opened and
-                        which actions you took — exporting a PDF, importing a file, changing
-                        template, starting the tour — alongside your referrer, page load timings,
-                        scroll depth, time on page, browser user agent and language, screen and
-                        window size, time zone, connection type, and any <code>utm_</code> campaign
-                        parameters in the URL. Uncaught JavaScript errors are reported so bugs get
-                        fixed.
-                    </p>
-                    <p>
-                        It never sends the contents of a résumé, a file name, an email address, or a
-                        share link’s token — a shared résumé is counted against
-                        <code>/s</code>, never its full address. Events carry a random visitor ID in
-                        <code>localStorage</code> and a session ID in
-                        <code>sessionStorage</code> that expires after thirty minutes; neither is
-                        tied to your account. Data goes to Papertrail’s own ingestion service, is
-                        never sold or shared, and IP addresses are hashed rather than stored.
-                    </p>
-                    <p>
-                        If your browser sends <em>Do Not Track</em>, nothing is collected at all.
-                        Otherwise you can switch it off here — this deletes the stored identifiers
-                        and remembers the choice in this browser.
-                    </p>
+                    <div data-locale="en">
+                        <h2>Analytics</h2>
+                        <p>
+                            Every page runs
+                            <a
+                                class="legal-link"
+                                href="https://www.npmjs.com/package/@remcostoeten/analytics"
+                                rel="noopener"
+                                >@remcostoeten/analytics</a
+                            >, a self-hosted, cookie-free tracker. It records which page you opened
+                            and which actions you took — exporting a PDF, importing a file, changing
+                            template, starting the tour — alongside your referrer, page load
+                            timings, scroll depth, time on page, browser user agent and language,
+                            screen and window size, time zone, connection type, and any
+                            <code>utm_</code> campaign parameters in the URL. Uncaught JavaScript
+                            errors are reported so bugs get fixed.
+                        </p>
+                        <p>
+                            It never sends the contents of a résumé, a file name, an email address,
+                            or a share link’s token — a shared résumé is counted against
+                            <code>/s</code>, never its full address. Events carry a random visitor
+                            ID in <code>localStorage</code> and a session ID in
+                            <code>sessionStorage</code> that expires after thirty minutes; neither
+                            is tied to your account. Data goes to Papertrail’s own ingestion
+                            service, is never sold or shared, and IP addresses are hashed rather
+                            than stored.
+                        </p>
+                        <p>
+                            If your browser sends Do Not Track, nothing is collected at all.
+                            Otherwise you can switch it off here — this deletes the stored
+                            identifiers and remembers the choice in this browser.
+                        </p>
+                    </div>
+                    <div data-locale="nl" hidden>
+                        <h2>Analytics</h2>
+                        <p>
+                            Elke pagina draait
+                            <a
+                                class="legal-link"
+                                href="https://www.npmjs.com/package/@remcostoeten/analytics"
+                                rel="noopener"
+                                >@remcostoeten/analytics</a
+                            >, een zelf gehoste tracker zonder cookies. Die legt vast welke pagina
+                            je opende en welke acties je uitvoerde — een pdf exporteren, een bestand
+                            importeren, van sjabloon wisselen, de rondleiding starten — samen met je
+                            verwijzende site, laadtijden van de pagina, scrolldiepte, tijd op de
+                            pagina, de user agent en taal van je browser, scherm- en vensterformaat,
+                            tijdzone, verbindingstype en eventuele
+                            <code>utm_</code>-campagneparameters in de URL. Onafgevangen
+                            JavaScript-fouten worden gemeld, zodat bugs worden opgelost.
+                        </p>
+                        <p>
+                            Er wordt nooit de inhoud van een cv, een bestandsnaam, een e-mailadres
+                            of het token van een deellink verstuurd — een gedeeld cv wordt geteld
+                            onder <code>/s</code>, nooit onder het volledige adres. Gebeurtenissen
+                            bevatten een willekeurige bezoekers-ID in <code>localStorage</code> en
+                            een sessie-ID in <code>sessionStorage</code> die na dertig minuten
+                            verloopt; geen van beide is gekoppeld aan je account. Gegevens gaan naar
+                            de eigen verwerkingsdienst van Papertrail, worden nooit verkocht of
+                            gedeeld, en IP-adressen worden gehasht in plaats van opgeslagen.
+                        </p>
+                        <p>
+                            Stuurt je browser een Do Not Track-signaal, dan wordt er helemaal niets
+                            verzameld. Anders kun je het hier uitzetten — dat verwijdert de
+                            opgeslagen identificatiegegevens en onthoudt je keuze in deze browser.
+                        </p>
+                    </div>
                     <p class="legal-action">
                         <button
                             class="pill pill-quiet"
@@ -123,63 +228,88 @@
                     </p>
                 </section>
 
-                <section>
-                    <h2>Share links</h2>
-                    <p>
-                        A link contains a frozen résumé snapshot and works for anyone who has its
-                        unguessable URL. Activity stores the time, action, country, and referring
-                        site — not IP addresses, user agents, or fingerprints. You can turn each
-                        link off from Drafts at any time.
-                    </p>
-                </section>
+                <div data-locale="en">
+                    <section>
+                        <h2>Share links</h2>
+                        <p>
+                            A link contains a frozen résumé snapshot and works for anyone who has
+                            its unguessable URL. Activity stores the time, action, country, and
+                            referring site — not IP addresses, user agents, or fingerprints. You can
+                            turn each link off from Drafts at any time.
+                        </p>
+                    </section>
 
-                <section>
-                    <h2>Your control</h2>
-                    <p>
-                        You can delete drafts, turn off share links, and sign out at any point from
-                        inside the app. Anything stored only on this device is yours to clear
-                        through your browser’s site data settings.
-                    </p>
-                </section>
+                    <section>
+                        <h2>Your control</h2>
+                        <p>
+                            You can delete drafts, turn off share links, and sign out at any point
+                            from inside the app. Anything stored only on this device is yours to
+                            clear through your browser’s site data settings.
+                        </p>
+                    </section>
 
-                <section>
-                    <h2>Questions</h2>
-                    <p>
-                        Papertrail is open source, so the claims above are checkable. Ask anything
-                        or report a concern on
-                        <a
-                            class="legal-link"
-                            href="https://github.com/remcostoeten/papertrail"
-                            rel="noopener"
-                            >GitHub</a
-                        >.
-                    </p>
-                </section>
+                    <section>
+                        <h2>Questions</h2>
+                        <p>
+                            Papertrail is open source, so the claims above are checkable. Ask
+                            anything or report a concern on
+                            <a
+                                class="legal-link"
+                                href="https://github.com/remcostoeten/papertrail"
+                                rel="noopener"
+                                >GitHub</a
+                            >.
+                        </p>
+                    </section>
+                </div>
+
+                <div data-locale="nl" hidden>
+                    <section>
+                        <h2>Deellinks</h2>
+                        <p>
+                            Een link bevat een bevroren momentopname van je cv en werkt voor
+                            iedereen die de onraadbare URL heeft. Bij activiteit worden het
+                            tijdstip, de actie, het land en de verwijzende site opgeslagen — geen
+                            IP-adressen, user agents of fingerprints. Je kunt elke link op elk
+                            moment uitzetten via Concepten.
+                        </p>
+                    </section>
+
+                    <section>
+                        <h2>Jouw controle</h2>
+                        <p>
+                            Je kunt op elk moment in de app concepten verwijderen, deellinks
+                            uitzetten en uitloggen. Alles wat alleen op dit apparaat staat, wis je
+                            zelf via de instellingen voor sitegegevens van je browser.
+                        </p>
+                    </section>
+
+                    <section>
+                        <h2>Vragen</h2>
+                        <p>
+                            Papertrail is open source, dus de beweringen hierboven zijn te
+                            controleren. Stel je vraag of meld een zorg op
+                            <a
+                                class="legal-link"
+                                href="https://github.com/remcostoeten/papertrail"
+                                rel="noopener"
+                                >GitHub</a
+                            >.
+                        </p>
+                    </section>
+                </div>
             </main>
 
             <footer class="site-foot">
                 <div class="shell foot-row">
                     <p>© 2026 Papertrail</p>
-                    <nav aria-label="Footer">
-                        <a href="/app">Open app</a>
-                        <a href="/">Home</a>
-                        <a href="/privacy">Privacy</a>
-                        <a href="/changelog">Changelog</a>
-                        <a href="/terms">Terms</a>
+                    <nav aria-label="Footer" data-i18n-attr="aria-label:common.footerNav">
+                        <a href="/app" data-i18n="common.openApp">Open app</a>
+                        <a href="/" data-i18n="common.home">Home</a>
+                        <a href="/changelog" data-i18n="common.changelog">Changelog</a>
+                        <a href="/privacy" data-i18n="common.privacy">Privacy</a>
+                        <a href="/terms" data-i18n="common.terms">Terms</a>
                     </nav>
-                    <a
-                        class="foot-icon"
-                        href="https://github.com/remcostoeten"
-                        rel="noopener"
-                        aria-label="Remco Stoeten on GitHub"
-                    >
-                        <svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true">
-                            <path
-                                fill="currentColor"
-                                d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.4 7.4 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"
-                            />
-                        </svg>
-                    </a>
                 </div>
             </footer>
         </div>

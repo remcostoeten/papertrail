@@ -3,6 +3,7 @@
 @import './appbar.css';
 @import './sheet.css';
 @import './templates.css';
+@import './locale-toggle.css';
 /* Last: its rules tie with each component's own :hover on specificity and must win the tie. */
 @import './focus.css';
 @import './print.css';

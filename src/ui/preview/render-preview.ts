@@ -18,6 +18,7 @@ import type {
 } from '@/core/types'
 import { type EditTarget, editSpan, editable } from './editable'
 import { measureFit } from './measure-fit'
+import { t } from '@/i18n/locale'
 
 const STANDARD_LABELS = new Set([
     'email',
@@ -132,7 +133,7 @@ function entryNode(entry: DetailEntry, style: Style): HTMLElement {
 
     function roleNode(tag: 'strong' | 'em' | 'span'): HTMLElement {
         return editable(el(tag, { html: toInlineHtml(entry.role || 'Untitled') }), {
-            label: 'the role',
+            label: t('editor.target.role'),
             get: () => entry.role,
             set: value => {
                 entry.role = value
@@ -140,13 +141,19 @@ function entryNode(entry: DetailEntry, style: Style): HTMLElement {
         })
     }
 
-    const dates = joinNodes(' — ', [part('the start date', 'start'), part('the end date', 'end')])
-    const sub = joinNodes(' · ', [part('the organisation', 'org'), part('the location', 'loc')])
+    const dates = joinNodes(' — ', [
+        part(t('editor.target.start'), 'start'),
+        part(t('editor.target.end'), 'end')
+    ])
+    const sub = joinNodes(' · ', [
+        part(t('editor.target.org'), 'org'),
+        part(t('editor.target.location'), 'loc')
+    ])
 
     const link = href
         ? el('div', { class: 'r-link' }, [
               editable(el('a', { href, text: (entry.link ?? '').replace(/^https?:\/\//, '') }), {
-                  label: 'the link',
+                  label: t('editor.target.link'),
                   reflow: true,
                   get: () => entry.link ?? '',
                   set: value => {
@@ -158,7 +165,7 @@ function entryNode(entry: DetailEntry, style: Style): HTMLElement {
 
     const desc = entry.desc
         ? editable(el('div', { class: 'r-desc', html: toRichHtml(entry.desc) }), {
-              label: 'the description',
+              label: t('editor.target.description'),
               rich: true,
               get: () => entry.desc,
               set: value => {
@@ -218,7 +225,7 @@ function entryNode(entry: DetailEntry, style: Style): HTMLElement {
 /** A single comma-separated item, edited by position in the raw list. */
 function tagTarget(sec: TagSection, index: number): EditTarget {
     return {
-        label: 'this item',
+        label: t('editor.target.item'),
         get: () => splitList(sec.skills, ',')[index] ?? '',
         set: value => {
             const items = splitList(sec.skills, ',')
@@ -236,7 +243,7 @@ function alignClass(base: string, align: CellAlign): string {
 
 function cellTarget(row: MatrixRow, index: number): EditTarget {
     return {
-        label: 'the cell',
+        label: t('editor.target.cell'),
         get: () => row.cells[index] ?? '',
         set: value => {
             row.cells[index] = value
@@ -246,7 +253,7 @@ function cellTarget(row: MatrixRow, index: number): EditTarget {
 
 function labelTarget(row: MatrixRow): EditTarget {
     return {
-        label: 'the row label',
+        label: t('editor.target.rowLabel'),
         get: () => row.cells[0] ?? '',
         set: value => {
             row.cells[0] = value
@@ -256,7 +263,7 @@ function labelTarget(row: MatrixRow): EditTarget {
 
 function valuesTarget(row: MatrixRow): EditTarget {
     return {
-        label: 'the row values',
+        label: t('editor.target.rowValues'),
         get: () => listValueText(row.cells[1] ?? ''),
         set: value => {
             row.cells[1] = splitList(value, /[,·]/).join(', ')
@@ -266,7 +273,7 @@ function valuesTarget(row: MatrixRow): EditTarget {
 
 function subheadTarget(row: MatrixRow): EditTarget {
     return {
-        label: 'the subheading',
+        label: t('editor.target.subheading'),
         get: () => row.cells[0] ?? '',
         set: value => {
             row.cells[0] = value
@@ -291,7 +298,8 @@ function flatValueNodes(sec: MatrixSection, row: MatrixRow): Node[] {
 function matrixNode(sec: MatrixSection, flatten: boolean): HTMLElement {
     const layout = tableLayout(sec, { flatten })
     const flattened = flatten && tableMode(sec) === 'table'
-    if (!layout.lines.length) return el('p', { class: 'r-empty', text: 'Add a row in the editor' })
+    if (!layout.lines.length)
+        return el('p', { class: 'r-empty', text: t('editor.preview.emptyRow') })
 
     const tracks = layout.weights.map(weight => `minmax(0, ${weight}fr)`).join(' ')
     const grid =
@@ -379,7 +387,7 @@ function matrixNode(sec: MatrixSection, flatten: boolean): HTMLElement {
 function langParts(entry: LanguageEntry): Node[] {
     return joinNodes(' — ', [
         editSpan(entry.lang, {
-            label: 'the language',
+            label: t('editor.target.language'),
             get: () => entry.lang,
             set: value => {
                 entry.lang = value
@@ -387,7 +395,7 @@ function langParts(entry: LanguageEntry): Node[] {
         }),
         entry.level
             ? editSpan(entry.level, {
-                  label: 'the level',
+                  label: t('editor.target.level'),
                   get: () => entry.level,
                   set: value => {
                       entry.level = value
@@ -404,7 +412,7 @@ function sectionNode(sec: Section, state: Resume): HTMLElement {
     if (sec.type === 'summary') {
         body.appendChild(
             editable(el('div', { class: 'r-summary', html: toRichHtml(sec.text) }), {
-                label: 'the summary',
+                label: t('editor.target.summary'),
                 rich: true,
                 get: () => sec.text,
                 set: value => {
@@ -438,7 +446,7 @@ function sectionNode(sec: Section, state: Resume): HTMLElement {
                 )
             }
         } else {
-            body.appendChild(el('p', { class: 'r-empty', text: 'Add skills in the editor' }))
+            body.appendChild(el('p', { class: 'r-empty', text: t('editor.preview.emptySkills') }))
         }
     } else if (sec.type === 'interests') {
         const bits = splitList(sec.skills, ',')
@@ -452,14 +460,14 @@ function sectionNode(sec: Section, state: Resume): HTMLElement {
                           bits.map((bit, i) => editSpan(bit, tagTarget(sec, i)))
                       )
                   )
-                : el('p', { class: 'r-empty', text: 'Add items in the editor' })
+                : el('p', { class: 'r-empty', text: t('editor.preview.emptyItems') })
         )
     } else if (sec.type === 'matrix') {
         body.appendChild(matrixNode(sec, style.flattenTables))
     } else if (sec.type === 'languages') {
         const langs = sec.entries.filter(x => x.lang)
         if (!langs.length) {
-            body.appendChild(el('p', { class: 'r-empty', text: 'Add a language in the editor' }))
+            body.appendChild(el('p', { class: 'r-empty', text: t('editor.preview.emptyLanguage') }))
         }
         langs.forEach(entry => {
             if (style.typesetTags) {
@@ -469,7 +477,7 @@ function sectionNode(sec: Section, state: Resume): HTMLElement {
             body.appendChild(
                 el('div', { class: 'r-lang' }, [
                     editable(el('strong', { html: toInlineHtml(entry.lang) }), {
-                        label: 'the language',
+                        label: t('editor.target.language'),
                         get: () => entry.lang,
                         set: value => {
                             entry.lang = value
@@ -477,7 +485,7 @@ function sectionNode(sec: Section, state: Resume): HTMLElement {
                     }),
                     entry.level
                         ? editable(el('em', { html: toInlineHtml(entry.level) }), {
-                              label: 'the level',
+                              label: t('editor.target.level'),
                               get: () => entry.level,
                               set: value => {
                                   entry.level = value
@@ -490,13 +498,13 @@ function sectionNode(sec: Section, state: Resume): HTMLElement {
     } else {
         const entries = sec.entries.filter(entry => !entry.hidden)
         if (!entries.length) {
-            body.appendChild(el('p', { class: 'r-empty', text: 'Add an entry in the editor' }))
+            body.appendChild(el('p', { class: 'r-empty', text: t('editor.preview.emptyEntry') }))
         }
         entries.forEach(entry => body.appendChild(entryNode(entry, style)))
     }
 
     const heading = editable(el('h3', { html: toInlineHtml(sec.title) || ' ' }), {
-        label: 'the section title',
+        label: t('editor.target.sectionTitle'),
         get: () => sec.title,
         set: value => {
             sec.title = value
@@ -506,7 +514,7 @@ function sectionNode(sec: Section, state: Resume): HTMLElement {
     const flow = [sec.pageBreak ? 'r-break-before' : '', sec.keepTogether ? 'r-keep' : '']
     const marker = sec.pageBreak
         ? el('div', { class: 'r-break-marker', 'aria-hidden': 'true' }, [
-              el('span', { text: 'New page' })
+              el('span', { text: t('editor.preview.newPage') })
           ])
         : null
     return el('section', { class: ['r-section', ...flow].filter(Boolean).join(' ') }, [
@@ -544,7 +552,7 @@ export function renderSheet(sheet: HTMLElement, state: Resume): void {
     const headText = el('div', { class: 'r-head-text' })
     headText.appendChild(
         editable(el('h1', { class: 'r-name', html: toInlineHtml(p.name || 'Your Name') }), {
-            label: 'your name',
+            label: t('editor.target.name'),
             get: () => p.name,
             set: value => {
                 p.name = value
@@ -554,7 +562,7 @@ export function renderSheet(sheet: HTMLElement, state: Resume): void {
     if (p.title) {
         headText.appendChild(
             editable(el('p', { class: 'r-title', html: toInlineHtml(p.title) }), {
-                label: 'your job title',
+                label: t('editor.target.jobTitle'),
                 get: () => p.title,
                 set: value => {
                     p.title = value
@@ -572,7 +580,7 @@ export function renderSheet(sheet: HTMLElement, state: Resume): void {
               contactBits.map(c => {
                   const label = c.label.trim()
                   const value = editSpan(c.value, {
-                      label: label.toLowerCase() || 'this field',
+                      label: label.toLowerCase() || t('editor.target.field'),
                       get: () => c.value,
                       set: next => {
                           c.value = next
@@ -597,7 +605,7 @@ export function renderSheet(sheet: HTMLElement, state: Resume): void {
                 el('img', {
                     class: 'r-photo',
                     src: p.photo,
-                    alt: `Photograph of ${p.name || 'you'}`
+                    alt: t('editor.preview.photoOf', { name: p.name || t('editor.preview.you') })
                 })
             )
         }
@@ -629,7 +637,7 @@ export function renderSheet(sheet: HTMLElement, state: Resume): void {
                 el('img', {
                     class: 'r-photo',
                     src: p.photo,
-                    alt: `Photograph of ${p.name || 'you'}`
+                    alt: t('editor.preview.photoOf', { name: p.name || t('editor.preview.you') })
                 })
             )
         }

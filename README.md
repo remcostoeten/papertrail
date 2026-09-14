@@ -40,6 +40,7 @@ of its own way. Try it without installing anything at
 - Six templates, switched instantly and losslessly; nothing about the content changes
 - Sign in with Google, GitHub or a mailed link (there is no password) and your drafts follow you
 - Every keystroke saved, up to 30 checkpoints per draft, deletes recoverable
+- The interface in English and Dutch, rendered in your language on the server with no flash of English
 
 Everything the app does is in [FEATURES.md](docs/FEATURES.md). How it is built, from the PDF
 writer to the font subsetter, is in [ARCHITECTURE.md](docs/ARCHITECTURE.md), and running your

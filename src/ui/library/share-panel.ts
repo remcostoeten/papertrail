@@ -1,4 +1,5 @@
 import { track } from '@/analytics/track'
+import { localeTag, t } from '@/i18n/locale'
 import { el } from '@/ui/dom/el'
 import { enterTransient } from '@/ui/dom/motion'
 import { showNotice } from '@/ui/dom/notice'
@@ -68,19 +69,25 @@ async function run(draftId: Uid, work: () => Promise<void>): Promise<void> {
 function copyLink(input: HTMLInputElement, status: HTMLElement): void {
     if (navigator.clipboard?.writeText) {
         void navigator.clipboard.writeText(input.value).then(() => {
-            status.textContent = 'Copied'
+            status.textContent = t('library.copied')
         })
         return
     }
     input.select()
     document.execCommand('copy')
-    status.textContent = 'Copied'
+    status.textContent = t('library.copied')
 }
 
 function viewsLine(share: Share): string {
-    const opened = share.views === 1 ? 'Opened once' : `Opened ${share.views} times`
-    if (!share.lastViewed) return 'Not opened yet'
-    return `${opened}, last on ${new Date(share.lastViewed).toLocaleDateString()}`
+    if (!share.lastViewed) return t('library.share.notOpened')
+    const opened =
+        share.views === 1
+            ? t('library.share.openedOnce')
+            : t('library.share.openedTimes', { count: share.views })
+    return t('library.share.lastOpened', {
+        opened,
+        date: new Date(share.lastViewed).toLocaleDateString(localeTag())
+    })
 }
 
 function stale(share: Share, draftUpdated: number): boolean {
@@ -97,16 +104,16 @@ function noteField(share: Share, draftId: Uid): HTMLElement {
         type: 'text',
         value: share.note,
         maxlength: 200,
-        placeholder: 'Label, e.g. Bol.com, 3 Sept',
-        'aria-label': 'Label for this link',
+        placeholder: t('library.share.labelPlaceholder'),
+        'aria-label': t('library.share.labelAria'),
         onchange: (e: Event) => {
             const note = (e.target as HTMLInputElement).value.trim()
             if (note === share.note) return
             void run(draftId, async () => {
                 if (await relabelShare(share.token, note)) {
                     replaceShare({ ...share, note })
-                    showNotice('Share label saved.')
-                } else failed('That label could not be saved. Check your connection and try again.')
+                    showNotice(t('library.share.labelSaved'))
+                } else failed(t('library.share.labelFailed'))
             })
         }
     })
@@ -118,7 +125,7 @@ function linkRow(share: Share): HTMLElement {
         class: 'share-link',
         readonly: 'readonly',
         value: shareUrl(share.token),
-        'aria-label': 'Shareable link',
+        'aria-label': t('library.share.linkAria'),
         onfocus: (e: FocusEvent) => (e.target as HTMLInputElement).select()
     })
 
@@ -127,7 +134,7 @@ function linkRow(share: Share): HTMLElement {
         el('div', { class: 'share-row' }, [
             el('button', {
                 class: 'btn small',
-                text: 'Copy link',
+                text: t('library.share.copyLink'),
                 onclick: () => copyLink(input, status)
             }),
             status
@@ -142,16 +149,16 @@ export function shareAction(draftId: Uid): HTMLElement | null {
 
     return iconBtn(
         IC.share,
-        busy ? 'Making a link…' : 'Share a link',
+        busy ? t('library.share.making') : t('library.share.start'),
         () =>
             void run(draftId, async () => {
                 const created = await createShare(draftId)
                 if (created) {
                     enteringDraftId = draftId
                     replaceShare(created)
-                    showNotice('Share link created.')
+                    showNotice(t('library.share.created'))
                     track('share.create')
-                } else failed('That link could not be made. Check your connection and try again.')
+                } else failed(t('library.share.createFailed'))
             }),
         { disabled: busy, name: 'share' }
     )
@@ -170,20 +177,19 @@ export function sharePanel(draftId: Uid, draftUpdated: number): HTMLElement | nu
     panel.appendChild(noteField(share, draftId))
     const update = el('button', {
         class: 'btn small',
-        text: busy ? 'Working…' : 'Update to current version',
+        text: busy ? t('library.share.working') : t('library.share.update'),
         // Only `busy` disables it. Staleness is a hint, not a gate: the drawer can be looking at an
         // `updated` from before the last edit, and re-snapshotting an unchanged draft costs nothing.
         disabled: busy,
         'data-tip': stale(share, draftUpdated)
-            ? 'The draft changed since this link was made'
-            : 'This link already shows the current version',
+            ? t('library.share.staleTip')
+            : t('library.share.currentTip'),
         onclick: () =>
             void run(draftId, async () => {
                 if (await refreshShare(share.token)) {
                     replaceShare({ ...share, updated: Date.now() })
-                    showNotice('Shared résumé updated.')
-                } else
-                    failed('That link could not be updated. Check your connection and try again.')
+                    showNotice(t('library.share.updated'))
+                } else failed(t('library.share.updateFailed'))
             })
     })
 
@@ -191,7 +197,9 @@ export function sharePanel(draftId: Uid, draftUpdated: number): HTMLElement | nu
         update,
         iconBtn(
             IC.chart,
-            isActivityOpen(share.token) ? 'Hide activity' : 'Show activity',
+            isActivityOpen(share.token)
+                ? t('library.share.hideActivity')
+                : t('library.share.showActivity'),
             () => {
                 toggleActivity(share.token)
                 redraw()
@@ -200,7 +208,10 @@ export function sharePanel(draftId: Uid, draftUpdated: number): HTMLElement | nu
         ),
         el('button', {
             class: 'btn small ghost danger-text',
-            text: revokingToken === share.token ? 'Really turn off?' : 'Turn off',
+            text:
+                revokingToken === share.token
+                    ? t('library.share.confirmOff')
+                    : t('library.share.turnOff'),
             onclick: () => {
                 if (revokingToken !== share.token) {
                     revokingToken = share.token
@@ -218,7 +229,7 @@ export function sharePanel(draftId: Uid, draftUpdated: number): HTMLElement | nu
                     await revokeShare(share.token)
                     forgetActivity(share.token)
                     shares = shares.filter(entry => entry.token !== share.token)
-                    showNotice('Share link turned off.')
+                    showNotice(t('library.share.turnedOff'))
                 })
             }
         })
@@ -228,7 +239,9 @@ export function sharePanel(draftId: Uid, draftUpdated: number): HTMLElement | nu
     panel.appendChild(
         el('span', {
             class: 'share-meta',
-            text: `${viewsLine(share)}${stale(share, draftUpdated) ? ' · draft has newer edits' : ''}`
+            text: stale(share, draftUpdated)
+                ? `${viewsLine(share)} · ${t('library.share.newerEdits')}`
+                : viewsLine(share)
         })
     )
     const activity = activityPanel(share.token, redraw)
