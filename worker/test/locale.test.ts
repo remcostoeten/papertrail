@@ -74,6 +74,21 @@ describe('localizeHtml', () => {
         expect(html).toContain('<div data-locale="nl" hidden>Nederlandse tekst</div>')
     })
 
+    it('drops the other language from a page that has a URL per locale', async () => {
+        const english = await localizeHtml(page(), 'en', { locale: 'en', page: '/' }).text()
+        expect(english).toContain('<div data-locale="en">English prose</div>')
+        expect(english).not.toContain('Nederlandse tekst')
+
+        const dutch = await localizeHtml(
+            page(),
+            'nl',
+            { locale: 'nl', page: '/' },
+            'https://papertrail.test'
+        ).text()
+        expect(dutch).toContain('<div data-locale="nl">Nederlandse tekst</div>')
+        expect(dutch).not.toContain('English prose')
+    })
+
     it('varies on the inputs and drops the English validators', () => {
         const response = localizeHtml(page(), 'nl')
         expect(response.headers.get('vary')).toContain('Accept-Language')

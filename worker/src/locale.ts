@@ -121,6 +121,14 @@ export function localizeHtml(
             element.setAttribute('data-server-locale', locale)
         }
     })
+    /* A routed page switches language by navigating, so the other locale's prose is dead
+       weight that crawlers would index as hidden duplicate content. */
+    if (route?.locale === locale)
+        rewriter.on('[data-locale]', {
+            element(element) {
+                if (element.getAttribute('data-locale') !== locale) element.remove()
+            }
+        })
     if (locale === 'en') return rewriter.transform(rebuilt)
 
     if (route) {
