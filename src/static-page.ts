@@ -1,19 +1,19 @@
-import { startAnalytics } from '@/analytics/track'
+import { privacyControls, startAnalytics, type PrivacyControls } from '@/analytics/track'
 import { onLocaleChange, t } from '@/i18n/locale'
 import { startI18n } from '@/i18n/start'
-import type * as AnalyticsSdk from '@remcostoeten/analytics/browser'
-
-type Privacy = Pick<typeof AnalyticsSdk, 'isOptedOut' | 'optIn' | 'optOut'>
-
 startAnalytics('legal')
 startI18n()
 
 /**
  * The privacy page promises a working switch, not a description of one. It ships disabled
- * and is only enabled once the SDK that backs it is in hand, so the control is never a
+ * and is only enabled once the client that backs it is in hand, so the control is never a
  * button that does nothing.
  */
-function wireOptOut(privacy: Privacy, button: HTMLButtonElement, status: HTMLElement): void {
+function wireOptOut(
+    privacy: PrivacyControls,
+    button: HTMLButtonElement,
+    status: HTMLElement
+): void {
     function paint(): void {
         const off = privacy.isOptedOut()
         button.textContent = t(off ? 'legal.optOut.turnOn' : 'legal.optOut.turnOff')
@@ -45,7 +45,8 @@ const status = document.getElementById('analyticsOptOutState')
 
 if (toggle instanceof HTMLButtonElement && status) {
     const stopPending = wirePending(toggle)
-    void import('@remcostoeten/analytics/browser').then(privacy => {
+    void privacyControls().then(privacy => {
+        if (!privacy) return
         stopPending()
         wireOptOut(privacy, toggle, status)
     })

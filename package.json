@@ -43,6 +43,6 @@
         "wrangler": "^4.124.0"
     },
     "dependencies": {
-        "@remcostoeten/analytics": "^1.7.1"
+        "@spoar/sdk": "2.1.0"
     }
 }

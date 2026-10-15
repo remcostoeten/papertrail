@@ -1,16 +1,24 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-type Payload = {
-    type: string
-    projectId: string
-    path: string
-    meta?: Record<string, unknown>
+type Sent = {
+    name: string
+    page: { path: string; title?: string }
+    props: Record<string, unknown>
 }
+
+type Envelope = { events: Sent[] }
 
 const TOKEN = 'ZmFrZS1zaGFyZS10b2tlbg'
 
-let sent: Payload[] = []
+const CONFIG = JSON.stringify({
+    project: 'papertrail.cv',
+    key: 'pk_test',
+    endpoint: 'https://ingest.test/_ra'
+})
+
+let sent: Sent[] = []
+let urls: string[] = []
 
 async function loadAnalytics() {
     vi.resetModules()
@@ -18,8 +26,8 @@ async function loadAnalytics() {
 }
 
 /**
- * The SDK reaches for `sendBeacon` first and falls back to `fetch`. Refusing the beacon
- * forces the fetch path, whose body is a string this can read without another await.
+ * The SDK reaches for `sendBeacon` while unloading and `fetch` otherwise. Refusing the beacon
+ * keeps everything on the fetch path, whose body is a string this can read without another await.
  */
 function captureRequests(): void {
     Object.defineProperty(navigator, 'sendBeacon', {
@@ -28,9 +36,10 @@ function captureRequests(): void {
         value: () => false
     })
 
-    vi.stubGlobal('fetch', (_url: string, init?: { body?: string }) => {
-        if (init?.body) sent.push(JSON.parse(init.body) as Payload)
-        return Promise.resolve(new Response('{}', { status: 200 }))
+    vi.stubGlobal('fetch', (url: string | URL, init?: { body?: string }) => {
+        urls.push(String(url))
+        if (init?.body) sent.push(...(JSON.parse(init.body) as Envelope).events)
+        return Promise.resolve(new Response('{"accepted":1,"rejected":[]}', { status: 202 }))
     })
 }
 
@@ -38,26 +47,22 @@ function tick(ms: number): Promise<void> {
     return new Promise(resolve => setTimeout(resolve, ms))
 }
 
-/**
- * The SDK arrives on a dynamic import, so a fixed number of ticks is a race: under load the
- * events land in the *next* test's capture. Wait for the events themselves instead.
- */
-async function received(count: number): Promise<void> {
-    for (let i = 0; i < 400 && sent.length < count; i++) await tick(5)
-}
-
 /** For the cases that assert silence, where there is no arrival to wait on. */
 async function quiet(): Promise<void> {
     await tick(50)
 }
 
+function names(): string[] {
+    return sent.map(event => event.name)
+}
+
 beforeEach(() => {
     sent = []
+    urls = []
     localStorage.clear()
     sessionStorage.clear()
     captureRequests()
-    vi.stubEnv('VITE_ANALYTICS_DEBUG', '1')
-    vi.stubEnv('VITE_ANALYTICS_URL', 'https://ingest.test')
+    vi.stubEnv('VITE_RA_CONFIG', CONFIG)
 })
 
 afterEach(() => {
@@ -65,31 +70,38 @@ afterEach(() => {
     vi.unstubAllGlobals()
 })
 
-describe('analytics never carries a share token', () => {
+describe('analytics never carries resume content', () => {
     it('reports the share viewer as /s, not the tokenised path', async () => {
         window.history.replaceState({}, '', `/s/${TOKEN}`)
+        document.title = 'Jane Doe — Papertrail'
         const analytics = await loadAnalytics()
 
         analytics.startAnalytics('share')
         analytics.track('share.download')
-        await received(2)
+        await analytics.flushAnalytics()
 
-        expect(sent.length).toBeGreaterThanOrEqual(2)
+        expect(names()).toContain('pageview')
+        expect(names()).toContain('share.download')
         for (const event of sent) {
-            expect(event.path).toBe('/s')
+            expect(event.page.path).toBe('/s')
+            expect(event.page.title).toBeUndefined()
             expect(JSON.stringify(event)).not.toContain(TOKEN)
+            expect(JSON.stringify(event)).not.toContain('Jane')
         }
     })
 
-    it('leaves the editor path alone', async () => {
+    it('leaves the editor path alone but still drops the title', async () => {
         window.history.replaceState({}, '', '/app')
+        document.title = 'Jane Doe — Papertrail'
         const analytics = await loadAnalytics()
 
         analytics.startAnalytics('editor')
-        await received(1)
+        await analytics.flushAnalytics()
 
-        expect(sent[0]?.path).toBe('/app')
-        expect(sent[0]?.projectId).toBe('papertrail')
+        const pageview = sent.find(event => event.name === 'pageview')
+        expect(pageview?.page.path).toBe('/app')
+        expect(pageview?.page.title).toBeUndefined()
+        expect(urls[0]).toContain('https://ingest.test/_ra')
     })
 })
 
@@ -98,6 +110,7 @@ describe('analytics stays quiet until it is started', () => {
         const analytics = await loadAnalytics()
 
         analytics.track('export.pdf')
+        await analytics.flushAnalytics()
         await quiet()
 
         expect(sent).toHaveLength(0)
@@ -109,20 +122,42 @@ describe('analytics stays quiet until it is started', () => {
 
         analytics.startAnalytics('editor')
         analytics.track('export.pdf', { template: 'classic' })
-        await received(2)
+        await analytics.flushAnalytics()
 
-        const exported = sent.find(event => event.meta?.eventName === 'export.pdf')
-        expect(exported?.meta?.template).toBe('classic')
+        const exported = sent.find(event => event.name === 'export.pdf')
+        expect(exported?.props.template).toBe('classic')
     })
 
-    it('sends nothing at all when no ingest URL is configured', async () => {
-        vi.stubEnv('VITE_ANALYTICS_URL', 'not-a-url')
+    it('sends nothing at all when no config is set', async () => {
+        vi.stubEnv('VITE_RA_CONFIG', '')
         const analytics = await loadAnalytics()
 
         analytics.startAnalytics('landing')
         analytics.track('draft.new')
+        await analytics.flushAnalytics()
         await quiet()
 
         expect(sent).toHaveLength(0)
+    })
+})
+
+describe('the privacy switch', () => {
+    it('opts this browser out and back in', async () => {
+        window.history.replaceState({}, '', '/privacy')
+        const analytics = await loadAnalytics()
+
+        analytics.startAnalytics('legal')
+        const privacy = await analytics.privacyControls()
+        expect(privacy).not.toBeNull()
+        expect(privacy?.isOptedOut()).toBe(false)
+
+        privacy?.optOut()
+        analytics.track('draft.new')
+        await analytics.flushAnalytics()
+        expect(names()).not.toContain('draft.new')
+        expect(privacy?.isOptedOut()).toBe(true)
+
+        privacy?.optIn()
+        expect(privacy?.isOptedOut()).toBe(false)
     })
 })

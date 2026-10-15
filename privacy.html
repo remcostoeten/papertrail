@@ -153,31 +153,32 @@
                             Every page runs
                             <a
                                 class="legal-link"
-                                href="https://www.npmjs.com/package/@remcostoeten/analytics"
+                                href="https://www.npmjs.com/package/@spoar/sdk"
                                 rel="noopener"
-                                >@remcostoeten/analytics</a
-                            >, a self-hosted, cookie-free tracker. It records which page you opened
-                            and which actions you took — exporting a PDF, importing a file, changing
-                            template, starting the tour — alongside your referrer, page load
-                            timings, scroll depth, time on page, browser user agent and language,
-                            screen and window size, time zone, connection type, and any
-                            <code>utm_</code> campaign parameters in the URL. Uncaught JavaScript
-                            errors are reported so bugs get fixed.
+                                >@spoar/sdk</a
+                            >, the client of Spoar, a self-hosted, cookie-free analytics service. It
+                            records which page you opened and which actions you took — exporting a
+                            PDF, importing a file, changing template, starting the tour — alongside
+                            your referrer, page load timings, scroll depth, time on page, browser
+                            user agent and language, screen and window size, time zone, connection
+                            type, any <code>utm_</code> campaign parameters in the URL, and a few
+                            browser signals that tell visitors from bots. Uncaught JavaScript errors
+                            are reported so bugs get fixed.
                         </p>
                         <p>
-                            It never sends the contents of a résumé, a file name, an email address,
-                            or a share link’s token — a shared résumé is counted against
-                            <code>/s</code>, never its full address. Events carry a random visitor
-                            ID in <code>localStorage</code> and a session ID in
+                            It never sends the contents of a résumé, a page title, a file name, an
+                            email address, or a share link’s token — a shared résumé is counted
+                            against <code>/s</code>, never its full address. Events carry a random
+                            visitor ID in <code>localStorage</code> and a session ID in
                             <code>sessionStorage</code> that expires after thirty minutes; neither
-                            is tied to your account. Data goes to Papertrail’s own ingestion
-                            service, is never sold or shared, and IP addresses are hashed rather
-                            than stored.
+                            is tied to your account. Events go through Papertrail’s own server to
+                            Spoar, run by Papertrail’s author; they are never sold or shared, and IP
+                            addresses are hashed rather than stored.
                         </p>
                         <p>
-                            If your browser sends Do Not Track, nothing is collected at all.
-                            Otherwise you can switch it off here — this deletes the stored
-                            identifiers and remembers the choice in this browser.
+                            If your browser sends Do Not Track or Global Privacy Control, nothing is
+                            collected at all. Otherwise you can switch it off here — this deletes
+                            the stored identifiers and remembers the choice in this browser.
                         </p>
                     </div>
                     <div data-locale="nl" hidden>
@@ -186,32 +187,36 @@
                             Elke pagina draait
                             <a
                                 class="legal-link"
-                                href="https://www.npmjs.com/package/@remcostoeten/analytics"
+                                href="https://www.npmjs.com/package/@spoar/sdk"
                                 rel="noopener"
-                                >@remcostoeten/analytics</a
-                            >, een zelf gehoste tracker zonder cookies. Die legt vast welke pagina
-                            je opende en welke acties je uitvoerde — een pdf exporteren, een bestand
-                            importeren, van sjabloon wisselen, de rondleiding starten — samen met je
-                            verwijzende site, laadtijden van de pagina, scrolldiepte, tijd op de
-                            pagina, de user agent en taal van je browser, scherm- en vensterformaat,
-                            tijdzone, verbindingstype en eventuele
-                            <code>utm_</code>-campagneparameters in de URL. Onafgevangen
+                                >@spoar/sdk</a
+                            >, de client van Spoar, een zelf gehoste analyticsdienst zonder cookies.
+                            Die legt vast welke pagina je opende en welke acties je uitvoerde — een
+                            pdf exporteren, een bestand importeren, van sjabloon wisselen, de
+                            rondleiding starten — samen met je verwijzende site, laadtijden van de
+                            pagina, scrolldiepte, tijd op de pagina, de user agent en taal van je
+                            browser, scherm- en vensterformaat, tijdzone, verbindingstype, eventuele
+                            <code>utm_</code>-campagneparameters in de URL en een paar
+                            browsersignalen die bezoekers van bots onderscheiden. Onafgevangen
                             JavaScript-fouten worden gemeld, zodat bugs worden opgelost.
                         </p>
                         <p>
-                            Er wordt nooit de inhoud van een cv, een bestandsnaam, een e-mailadres
-                            of het token van een deellink verstuurd — een gedeeld cv wordt geteld
-                            onder <code>/s</code>, nooit onder het volledige adres. Gebeurtenissen
-                            bevatten een willekeurige bezoekers-ID in <code>localStorage</code> en
-                            een sessie-ID in <code>sessionStorage</code> die na dertig minuten
-                            verloopt; geen van beide is gekoppeld aan je account. Gegevens gaan naar
-                            de eigen verwerkingsdienst van Papertrail, worden nooit verkocht of
-                            gedeeld, en IP-adressen worden gehasht in plaats van opgeslagen.
+                            Er wordt nooit de inhoud van een cv, een paginatitel, een bestandsnaam,
+                            een e-mailadres of het token van een deellink verstuurd — een gedeeld cv
+                            wordt geteld onder <code>/s</code>, nooit onder het volledige adres.
+                            Gebeurtenissen bevatten een willekeurige bezoekers-ID in
+                            <code>localStorage</code> en een sessie-ID in
+                            <code>sessionStorage</code> die na dertig minuten verloopt; geen van
+                            beide is gekoppeld aan je account. Gebeurtenissen gaan via de eigen
+                            server van Papertrail naar Spoar, beheerd door de maker van Papertrail;
+                            ze worden nooit verkocht of gedeeld, en IP-adressen worden gehasht in
+                            plaats van opgeslagen.
                         </p>
                         <p>
-                            Stuurt je browser een Do Not Track-signaal, dan wordt er helemaal niets
-                            verzameld. Anders kun je het hier uitzetten — dat verwijdert de
-                            opgeslagen identificatiegegevens en onthoudt je keuze in deze browser.
+                            Stuurt je browser een Do Not Track- of Global Privacy Control-signaal,
+                            dan wordt er helemaal niets verzameld. Anders kun je het hier uitzetten
+                            — dat verwijdert de opgeslagen identificatiegegevens en onthoudt je
+                            keuze in deze browser.
                         </p>
                     </div>
                     <p class="legal-action">

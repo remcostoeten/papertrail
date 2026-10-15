@@ -1,4 +1,7 @@
+import { createProxy } from '@spoar/sdk/proxy'
 import { isHtmlPage, localizeHtml, pickLocale, withoutValidators } from './locale'
+
+const ANALYTICS_API = 'https://api.analytics.remcostoeten.nl'
 
 export type Env = {
     APP_ORIGIN: string
@@ -9,6 +12,8 @@ export type Env = {
     GITHUB_CLIENT_SECRET?: string
     GOOGLE_CLIENT_ID?: string
     GOOGLE_CLIENT_SECRET?: string
+    /** The analytics project's secret key; `/_ra` forwards browser events with it. */
+    RA_SECRET?: string
     /**
      * A hostname the Worker answers on but does not serve: every request to it is 301'd to
      * `APP_ORIGIN`, path and query intact. Deliberately direction-neutral — it holds whichever of
@@ -1349,6 +1354,9 @@ export default {
         const canonical = canonicalRedirect(url, env)
         if (canonical) return canonical
         if (url.pathname.startsWith('/api/')) return handleApi(request, env, ctx)
+        if (url.pathname === '/_ra') {
+            return createProxy({ secret: env.RA_SECRET, endpoint: ANALYTICS_API })(request)
+        }
         const sharePath = /^\/s\/([^/]*)\/?$/.exec(url.pathname)
         if (sharePath) return handleSharePage(request, env, sharePath[1])
         const navigation = (request.headers.get('accept') ?? '').includes('text/html')

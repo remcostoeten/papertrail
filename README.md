@@ -53,11 +53,13 @@ Drafts live in `localStorage` behind a storage seam; signing in syncs them to Cl
 by timestamp so a guest draft is never lost by signing in. The PDF is written in the page, so your
 resume is never uploaded to export it.
 
-The one runtime dependency is a cookie-free analytics tracker, loaded lazily and absent from the
-portable build entirely. It reports pageviews, web vitals and named product events. **No resume
-content is ever sent**, and the share viewer reports its path as `/s` rather than `/s/<token>`, so
-a share token never reaches the analytics database. [Privacy](https://papertrail.cv/privacy) lists
-what is collected and carries a switch to turn it off; `Do Not Track` turns it off with no action.
+The one runtime dependency is [`@spoar/sdk`](https://www.npmjs.com/package/@spoar/sdk), a
+cookie-free analytics client, loaded lazily and absent from the portable build entirely. It reports
+pageviews, web vitals and named product events through the Worker to a self-hosted Spoar API.
+**No resume content is ever sent**: no page sends its title, and the share viewer reports its path
+as `/s` rather than `/s/<token>`, so a share token never reaches the analytics database.
+[Privacy](https://papertrail.cv/privacy) lists what is collected and carries a switch to turn it
+off; `Do Not Track` and Global Privacy Control turn it off with no action.
 
 ## Development
 

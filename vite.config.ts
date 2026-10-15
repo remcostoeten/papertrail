@@ -131,7 +131,8 @@ export default defineConfig(({ mode }) => ({
         port: 5173,
         strictPort: true,
         proxy: {
-            '/api': 'http://localhost:8787'
+            '/api': 'http://localhost:8787',
+            '/_ra': 'http://localhost:8787'
         }
     },
     define: buildInfo(),
