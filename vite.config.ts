@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process'
-import { readFileSync } from 'node:fs'
+import { readFileSync, writeFileSync } from 'node:fs'
 import { fileURLToPath, URL } from 'node:url'
 import { defineConfig, type Plugin } from 'vite'
 import { viteSingleFile } from 'vite-plugin-singlefile'
@@ -96,6 +96,34 @@ function inlineHeadIcons(): Plugin {
     }
 }
 
+/**
+ * Stamps each sitemap URL with the date its page last changed in git, so the date moves only
+ * when the page does rather than on every deploy. A build without `.git` ships no dates.
+ */
+function sitemapLastmod(): Plugin {
+    let outDir = 'dist'
+    return {
+        name: 'papertrail-sitemap-lastmod',
+        apply: 'build',
+        configResolved(config) {
+            outDir = config.build.outDir
+        },
+        writeBundle() {
+            const path = fileURLToPath(new URL(`./${outDir}/sitemap.xml`, import.meta.url))
+            const xml = readFileSync(path, 'utf8')
+            const stamped = xml.replace(
+                /<loc>https?:\/\/[^/<]+(\/[^<]*)<\/loc>/g,
+                (match, pathname: string) => {
+                    const name = pathname.replace(/^\/nl/, '').replace(/^\/|\/$/g, '') || 'index'
+                    const date = git(['log', '-1', '--format=%cs', '--', `${name}.html`])
+                    return date ? `${match}\n    <lastmod>${date}</lastmod>` : match
+                }
+            )
+            writeFileSync(path, stamped)
+        }
+    }
+}
+
 function page(name: string): string {
     return fileURLToPath(new URL(`./${name}.html`, import.meta.url))
 }
@@ -127,7 +155,7 @@ export default defineConfig(({ mode }) => ({
     plugins:
         mode === 'singlefile'
             ? [inlineHeadIcons(), viteSingleFile(), portableIndex()]
-            : [pageRoutes()],
+            : [pageRoutes(), sitemapLastmod()],
     // `public/` holds the share-link preview card, which only a server can be scraped from.
     publicDir: mode === 'singlefile' ? false : 'public',
     server: {
