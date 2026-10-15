@@ -30,6 +30,7 @@ jobs:
 
             - run: pnpm test
 
-            - run: pnpm test:worker
-
+            # The Worker's page tests read the built pages through the assets binding.
             - run: pnpm build
+
+            - run: pnpm test:worker
