@@ -13,8 +13,8 @@
 </p>
 
 <p align="center">
-  <img src="https://shieldcn.dev/github/remcostoeten/Papertrail-online-resume-editor/ci.svg?font=jetbrains-mono" alt="CI" />
-  <img src="https://shieldcn.dev/github/remcostoeten/Papertrail-online-resume-editor/license.svg?font=jetbrains-mono" alt="license" />
+  <img src="https://shieldcn.dev/github/remcostoeten/papertrail/ci.svg?font=jetbrains-mono" alt="CI" />
+  <img src="https://shieldcn.dev/github/remcostoeten/papertrail/license.svg?font=jetbrains-mono" alt="license" />
   <img src="https://shieldcn.dev/badge/storage-local--first-black.svg?font=jetbrains-mono" alt="storage local-first" />
   <img src="https://shieldcn.dev/badge/UI-no%20framework-black.svg?font=jetbrains-mono&logo=typescript" alt="UI no framework" />
   <img src="https://shieldcn.dev/badge/PDF-hand--written-black.svg?font=jetbrains-mono" alt="PDF hand-written" />

@@ -4,6 +4,21 @@ Running your own Papertrail. The app itself is a static build; everything below 
 Cloudflare Worker in `worker/`, which serves it, runs the OAuth callbacks, stores server-side
 sessions in D1, and exposes the authenticated draft and share APIs.
 
+## Your own copy
+
+`worker/wrangler.jsonc` is checked in with the values papertrail.cv deploys with. None of them are
+secrets, but a fork has to replace them before its first deploy:
+
+| Key                                        | Replace with                                                       |
+| ------------------------------------------ | ------------------------------------------------------------------ |
+| `d1_databases[].database_id` (both blocks) | The ID `wrangler d1 create papertrail` prints                      |
+| `env.production.routes`                    | Your own custom domains, or remove them to deploy to `workers.dev` |
+| `env.production.vars.APP_ORIGIN`           | Your canonical origin                                              |
+| `env.production.vars.REDIRECT_HOST`        | Your secondary hosts, or remove it                                 |
+| `env.production.vars.GOOGLE_CLIENT_ID`     | Your Google client ID, or remove it and set it as a secret below   |
+
+Analytics is off unless `VITE_RA_CONFIG` is set at build time; see [Analytics](#analytics).
+
 ## OAuth clients
 
 Create the OAuth clients with these redirect URIs. Google's predates the second provider, which
