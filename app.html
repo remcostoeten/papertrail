@@ -90,7 +90,7 @@
                 >
                     <img
                         class="brand-mark"
-                        src="/src/assets/brand/mark.png"
+                        src="/src/assets/brand/mark-72.png"
                         alt=""
                         width="26"
                         height="26"
@@ -770,13 +770,14 @@
                 aria-label="Resume preview"
                 data-i18n-attr="aria-label:app.resumePreview"
             >
+                <h1 class="sr-only" data-i18n="app.heading">Papertrail résumé editor</h1>
                 <div class="stage-inner">
                     <div class="sheet-wrap">
                         <div class="sheet-meta">
                             <p class="edit-hint" data-i18n-html="app.editHint">
-                                <span class="pointer-fine">Double-click</span
-                                ><span class="pointer-coarse">Double-tap</span> any value on the
-                                page to edit it here.
+                                <span class="pointer-fine">Click</span
+                                ><span class="pointer-coarse">Tap</span> any value on the page to
+                                edit it here.
                             </p>
                             <div class="tighten-offer" id="tightenOffer" hidden></div>
                             <div class="fit-badge" id="fitBadge" role="status" hidden>
@@ -1046,27 +1047,23 @@
                             Choose .json file…
                         </button>
                     </div>
-                    <div class="hint" data-i18n="app.importHint">
-                        Imports the text of a .docx or .pdf into a new draft, or a .json file —
-                        either a Papertrail export or a JSON Resume (jsonresume.org) document. Check
-                        the result — layout and styling do not survive a Word or PDF import, and a
-                        PDF that holds only scanned images has no text to read.
-                    </div>
-                    <label for="importText" style="margin-top: 14px" data-i18n="app.pasteLabel"
-                        >Paste an exported draft or JSON Resume</label
-                    >
-                    <textarea
-                        class="backup-box"
-                        id="importText"
-                        style="margin-top: 0"
-                        placeholder="Paste a Papertrail export or a JSON Resume document here"
-                        data-i18n-attr="placeholder:app.pastePlaceholder"
-                    ></textarea>
-                    <div class="backup-row">
-                        <button class="btn small" id="importBtn" data-i18n="app.importAsNew">
-                            Import as new draft
-                        </button>
-                    </div>
+                    <details class="library-more">
+                        <summary data-i18n="app.moreImportOptions">More import options</summary>
+                        <label for="importText" data-i18n="app.pasteLabel"
+                            >Paste an exported draft or JSON Resume</label
+                        >
+                        <textarea
+                            class="backup-box"
+                            id="importText"
+                            placeholder="Paste a Papertrail export or a JSON Resume document here"
+                            data-i18n-attr="placeholder:app.pastePlaceholder"
+                        ></textarea>
+                        <div class="backup-row">
+                            <button class="btn small" id="importBtn" data-i18n="app.importAsNew">
+                                Import as new draft
+                            </button>
+                        </div>
+                    </details>
                     <div class="backup-error" id="importError" role="alert"></div>
                     <div class="hint" id="importNote" role="status"></div>
                 </div>
@@ -1090,24 +1087,31 @@
                             <span class="backup-ok" id="copyState" role="status"></span>
                         </div>
                     </div>
-                    <div class="backup-row" style="margin-top: 14px">
-                        <button class="btn small" id="downloadLibraryBackupBtn">
-                            <span data-i18n="app.downloadAllDrafts">Download all drafts</span>
-                        </button>
-                        <button class="btn small" id="downloadJsonBtn" data-i18n="app.downloadJson">
-                            Download .json
-                        </button>
-                        <button class="btn small" id="downloadJsonResumeBtn">
-                            <span data-i18n="app.downloadJsonResume">Download JSON Resume</span>
-                        </button>
-                        <button class="btn small" id="downloadDocxBtn" data-i18n="app.downloadDocx">
-                            Download .docx
-                        </button>
-                    </div>
-                    <div class="hint" style="margin-top: 14px" data-i18n="app.exportHint">
-                        Download all drafts for a complete backup. The other formats export only the
-                        current draft.
-                    </div>
+                    <details class="library-more">
+                        <summary data-i18n="app.moreExportOptions">More download options</summary>
+                        <div class="backup-row">
+                            <button class="btn small" id="downloadLibraryBackupBtn">
+                                <span data-i18n="app.downloadAllDrafts">Download all drafts</span>
+                            </button>
+                            <button
+                                class="btn small"
+                                id="downloadJsonBtn"
+                                data-i18n="app.downloadJson"
+                            >
+                                Download .json
+                            </button>
+                            <button class="btn small" id="downloadJsonResumeBtn">
+                                <span data-i18n="app.downloadJsonResume">Download JSON Resume</span>
+                            </button>
+                            <button
+                                class="btn small"
+                                id="downloadDocxBtn"
+                                data-i18n="app.downloadDocx"
+                            >
+                                Download .docx
+                            </button>
+                        </div>
+                    </details>
                 </div>
             </div>
 

@@ -148,15 +148,10 @@ function closeLibrary(): void {
     byId('libraryBtn').setAttribute('aria-expanded', 'false')
 }
 
-function templateThumbnail(template: (typeof TEMPLATES)[number]): HTMLElement {
-    const thumbnail = el('div', { class: 'template-card-thumb', 'aria-hidden': 'true' })
-    template.thumb.forEach(spec => {
-        const accent = spec.startsWith('acc ')
-        const line = el('i', { class: accent ? 'accent' : '' })
-        line.style.cssText = accent ? spec.slice(4) : spec
-        thumbnail.appendChild(line)
-    })
-    return thumbnail
+function templatePreview(template: (typeof TEMPLATES)[number]): Resume {
+    const resume = defaultResume()
+    resume.settings.template = template.key
+    return resume
 }
 
 function createTemplateDraft(template: (typeof TEMPLATES)[number]): void {
@@ -176,26 +171,31 @@ function createTemplateDraft(template: (typeof TEMPLATES)[number]): void {
 
 function renderTemplateGallery(): void {
     const gallery = byId('templateGallery')
+    releaseThumbnails(gallery)
     gallery.replaceChildren(
         ...TEMPLATES.map(template => {
             const overview = TEMPLATE_OVERVIEWS[template.key]
-            return el('article', { class: 'template-card' }, [
-                templateThumbnail(template),
-                el('div', { class: 'template-card-body' }, [
-                    el('span', {
-                        class: 'template-card-use',
-                        text: overview ? t(overview.use) : ''
-                    }),
-                    el('h4', { text: overview ? t(overview.title) : template.label }),
-                    el('p', { text: overview ? t(overview.description) : '' }),
-                    el('button', {
-                        class: 'btn small template-card-action',
-                        type: 'button',
-                        text: t('library.useTemplate'),
-                        onclick: () => createTemplateDraft(template)
-                    })
-                ])
-            ])
+            const title = overview ? t(overview.title) : template.label
+            return el(
+                'button',
+                {
+                    class: 'template-card',
+                    type: 'button',
+                    title: overview ? t(overview.description) : '',
+                    'aria-label': t('library.useTemplateNamed', { name: title }),
+                    onclick: () => createTemplateDraft(template)
+                },
+                [
+                    draftThumbnail(templatePreview(template)),
+                    el('span', { class: 'template-card-body' }, [
+                        el('span', { class: 'template-card-title', text: title }),
+                        el('span', {
+                            class: 'template-card-use',
+                            text: overview ? t(overview.use) : ''
+                        })
+                    ])
+                ]
+            )
         })
     )
 }
@@ -677,13 +677,22 @@ function showImportWarnings(warnings: string[]): void {
         importNote.replaceChildren()
         return
     }
+    const list = el(
+        'ul',
+        null,
+        warnings.map(warning => el('li', { text: translateImportMessage(warning) }))
+    )
+    if (warnings.length <= 3) {
+        importNote.replaceChildren(el('div', { text: t('library.importedCheck') }), list)
+        return
+    }
     importNote.replaceChildren(
-        el('div', { text: t('library.importedCheck') }),
-        el(
-            'ul',
-            null,
-            warnings.map(warning => el('li', { text: translateImportMessage(warning) }))
-        )
+        el('details', { class: 'import-warnings' }, [
+            el('summary', {
+                text: t('library.importedCheckCount', { count: warnings.length })
+            }),
+            list
+        ])
     )
 }
 
@@ -801,7 +810,23 @@ async function handleFileImport(
     }
 }
 
+const PANELS = [
+    { panel: 'templatePanel', toggle: 'templateToggle' },
+    { panel: 'recoveryPanel', toggle: 'recoveryToggle' }
+] as const
+
+/** One panel at a time: stacked open they push the drafts themselves off the screen. */
+function closePanelsExcept(keep: string): void {
+    PANELS.forEach(({ panel, toggle }) => {
+        if (panel === keep) return
+        byId(panel).hidden = true
+        byId(toggle).setAttribute('aria-expanded', 'false')
+    })
+    if (keep !== 'importPanel' && !isTransientHidden(byId('importPanel'))) closeImportPanel()
+}
+
 function openImportPanel(): void {
+    closePanelsExcept('importPanel')
     showTransient(byId('importPanel'))
     byId('importToggle').setAttribute('aria-expanded', 'true')
 }
@@ -833,6 +858,16 @@ export function newDraft(): void {
 export function loadNextExample(): void {
     closeLibrary()
     cycleSample()
+}
+
+/** `/app?example`, the landing page's "See an example": opens a sample draft, then drops the flag. */
+export function claimExampleRequest(): boolean {
+    const url = new URL(window.location.href)
+    if (!url.searchParams.has('example')) return false
+    url.searchParams.delete('example')
+    window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`)
+    cycleSample()
+    return true
 }
 
 export type ImportKind = 'pdf' | 'docx' | 'json' | 'paste'
@@ -892,12 +927,14 @@ function wireViewControls(): void {
 
     byId('templateToggle').addEventListener('click', () => {
         const panel = byId('templatePanel')
+        if (panel.hidden) closePanelsExcept('templatePanel')
         panel.hidden = !panel.hidden
         byId('templateToggle').setAttribute('aria-expanded', String(!panel.hidden))
         if (!panel.hidden) panel.querySelector<HTMLButtonElement>('button')?.focus()
     })
     byId('recoveryToggle').addEventListener('click', () => {
         const panel = byId('recoveryPanel')
+        if (panel.hidden) closePanelsExcept('recoveryPanel')
         panel.hidden = !panel.hidden
         byId('recoveryToggle').setAttribute('aria-expanded', String(!panel.hidden))
         if (!panel.hidden) renderRecovery()

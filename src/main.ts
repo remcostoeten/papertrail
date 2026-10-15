@@ -5,7 +5,7 @@ import { wireChrome } from '@/app/chrome'
 import { wireMetrics } from '@/app/metrics'
 import { wireDrawerControls } from '@/ui/drawer/render-drawer-state'
 import { primeHistory } from '@/core/history'
-import { wireLibrary } from '@/ui/library/render-library'
+import { claimExampleRequest, wireLibrary } from '@/ui/library/render-library'
 import { wireSectionNav } from '@/ui/editor/render-nav'
 import { wireToolbar } from '@/ui/toolbar/render-toolbar'
 import { wireInlineEdit } from '@/ui/preview/inline-edit'
@@ -41,6 +41,7 @@ wireLibrary()
 wireSectionNav()
 wireInlineEdit()
 wireBuildInfo('buildInfo')
+const showingExample = claimExampleRequest()
 
 const accountReady = initializeAccount(library)
 
@@ -57,4 +58,4 @@ void accountReady
     })
     .then(settleCopyRequest)
 
-maybeStartTour()
+if (!showingExample) maybeStartTour()

@@ -37,6 +37,10 @@
                 {
                     "pattern": "resume-creator.remcostoeten.nl",
                     "custom_domain": true
+                },
+                {
+                    "pattern": "www.papertrail.cv",
+                    "custom_domain": true
                 }
             ],
             "assets": {
@@ -63,7 +67,7 @@
             ],
             "vars": {
                 "APP_ORIGIN": "https://papertrail.cv",
-                "REDIRECT_HOST": "resume-creator.remcostoeten.nl",
+                "REDIRECT_HOST": "resume-creator.remcostoeten.nl,www.papertrail.cv",
                 "GOOGLE_CLIENT_ID": "674464382428-o6eh7btla9juifvmg5p8kvr962e54dcr.apps.googleusercontent.com"
             }
         }

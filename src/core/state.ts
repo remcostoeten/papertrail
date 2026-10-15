@@ -103,7 +103,7 @@ export function defaultResume(): Resume {
             }
         ],
         settings: {
-            accent: ACCENTS[0],
+            accent: ACCENTS[4],
             font: 'serif',
             size: 'm',
             spacing: 'normal',

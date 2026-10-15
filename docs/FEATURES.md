@@ -129,9 +129,13 @@ switch sits in the top bar of the editor, the share viewer, the landing page and
 pages. The first visit follows the browser's language preference; a choice made with the switch
 is kept in `localStorage` and in the `papertrail_locale` cookie.
 
-On the hosted site the Worker renders every page in the chosen language before sending it
-(cookie first, then `Accept-Language`), so a Dutch reader never sees the English markup first.
-The Vite dev server and the portable build have no Worker and translate in the browser instead.
+On the hosted site the landing and the static pages have a Dutch URL under `/nl` (`/nl`,
+`/nl/features`, `/nl/guide`, and so on) and declare each other with `hreflang`, so both languages
+are indexed. The Worker renders each URL in its language before sending it, and sends a Dutch
+reader (cookie first, then `Accept-Language`) who opens an English URL to the Dutch one; a Dutch
+URL is never redirected away from. The editor and share viewer keep one URL and are rendered in
+the negotiated language. The Vite dev server and the portable build have no Worker and translate
+in the browser instead.
 
 ## Templates and appearance
 
@@ -166,7 +170,7 @@ column of the two-column template. Entries carry an optional link and can be hid
 individually, which is useful for keeping one draft per application without losing the
 material. Undo and redo cover the whole resume and coalesce rapid typing into single steps.
 
-The preview is a second editing surface: double-click any value on the sheet to edit it in place,
+The preview is a second editing surface: click any value on the sheet to edit it in place,
 `Tab` / `⇧ Tab` to move to the next one, `Enter` to commit, `Esc` to abandon. Selecting text floats
 a format bar with bold, italic, underline and link (`Ctrl`/`Cmd` + `K`) over it, and that works on
 every field (a role, a date, a skill, a heading, your name), not only on the summary and

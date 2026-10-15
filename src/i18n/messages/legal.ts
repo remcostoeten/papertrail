@@ -10,6 +10,12 @@ export const en = {
     'legal.changelog.title': 'Changelog — Papertrail',
     'legal.changelog.description':
         'The Papertrail changelog: a running record of new features, improvements, and fixes.',
+    'legal.features.title': 'Features of the Papertrail résumé builder',
+    'legal.features.description':
+        'Everything Papertrail does: import, on-page editing, six templates, real PDF and Word export, versions and share links.',
+    'legal.guide.title': 'What recruiters actually read in a résumé — Papertrail',
+    'legal.guide.description':
+        'A bad résumé and a good one side by side, with six sourced rules for what recruiters and applicant tracking systems actually read.',
     'legal.optOut.turnOff': 'Turn analytics off',
     'legal.optOut.turnOn': 'Turn analytics back on',
     'legal.optOut.isOff':
@@ -27,6 +33,12 @@ export const nl: Translation<typeof en> = {
     'legal.changelog.title': 'Wijzigingen — Papertrail',
     'legal.changelog.description':
         'Het wijzigingslogboek van Papertrail: een doorlopend overzicht van nieuwe functies, verbeteringen en oplossingen.',
+    'legal.features.title': 'Functies van de Papertrail cv-maker',
+    'legal.features.description':
+        'Alles wat Papertrail doet: importeren, bewerken op de pagina, zes sjablonen, echte pdf- en Word-export, versies en deellinks.',
+    'legal.guide.title': 'Wat recruiters echt lezen in een cv — Papertrail',
+    'legal.guide.description':
+        'Een slecht en een goed cv naast elkaar, met zes onderbouwde regels voor wat recruiters en sollicitatiesystemen echt lezen.',
     'legal.optOut.turnOff': 'Analytics uitzetten',
     'legal.optOut.turnOn': 'Analytics weer aanzetten',
     'legal.optOut.isOff':

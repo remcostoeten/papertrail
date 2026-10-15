@@ -98,8 +98,9 @@ describe('static page markup', () => {
         setLocale('nl')
         translateDom()
 
-        expect(document.querySelector('h1')?.textContent).toBe(MESSAGES.nl['landing.heroTitle'])
-        expect(document.querySelector('.lede br.wide-only')).not.toBeNull()
+        const title = document.createElement('h1')
+        title.innerHTML = MESSAGES.nl['landing.heroTitle']
+        expect(document.querySelector('h1')?.innerHTML).toBe(title.innerHTML)
         expect(document.getElementById('demo-profile')?.textContent).toBe(
             MESSAGES.nl['landing.demo.profile']
         )

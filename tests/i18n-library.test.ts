@@ -35,13 +35,13 @@ describe('the library drawer in Dutch', () => {
         expect(byId('exampleBtn').textContent).toBe('Voorbeeld')
         expect(byId('libList').textContent).toContain('Bezig')
         expect(byId('libList').textContent).toContain('Zojuist bijgewerkt')
-        expect(byId('templateGallery').textContent).toContain('Deze template gebruiken')
+        expect(byId('templateGallery').textContent).toContain('Klassiek')
 
         locale.setLocale('en')
 
         expect(byId('libCount').textContent).toBe('1 draft')
         expect(byId('libList').textContent).toContain('Updated just now')
-        expect(byId('templateGallery').textContent).toContain('Use this template')
+        expect(byId('templateGallery').textContent).toContain('Classic')
     })
 
     it('rewords an import error that is already on screen', async () => {

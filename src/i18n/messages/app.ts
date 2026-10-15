@@ -2,6 +2,7 @@ import type { Dictionary, Translation } from './types'
 
 export const en = {
     'app.title': 'Papertrail — Local-first résumé builder',
+    'app.heading': 'Papertrail résumé editor',
     'app.metaDescription':
         'Import, edit, and export polished résumés in your browser. Papertrail keeps drafts local and creates real PDFs with the exact fonts you chose.',
     'app.skipToEditor': 'Skip to resume editor',
@@ -47,7 +48,7 @@ export const en = {
     'app.resumeEditor': 'Resume editor',
     'app.resumePreview': 'Resume preview',
     'app.editHint':
-        '<span class="pointer-fine">Double-click</span><span class="pointer-coarse">Double-tap</span> any value on the page to edit it here.',
+        '<span class="pointer-fine">Click</span><span class="pointer-coarse">Tap</span> any value on the page to edit it here.',
     'app.appearance': 'Appearance',
     'app.shortcutThisList': 'This list',
     'app.shortcutClosePanels': 'Close panels',
@@ -58,6 +59,8 @@ export const en = {
     'app.startWithTemplate': 'Start with a template',
     'app.historyRecovery': 'History & recovery',
     'app.import': 'Import',
+    'app.moreImportOptions': 'Paste JSON instead',
+    'app.moreExportOptions': 'Other download formats',
     'app.newDraft': 'New draft',
     'app.backToEditor': 'Back to the editor',
     'app.chooseLayout': 'Choose a starting layout',
@@ -74,8 +77,7 @@ export const en = {
     'app.importPdf': 'Import a PDF',
     'app.importJsonFile': 'Import a JSON file',
     'app.chooseJson': 'Choose .json file…',
-    'app.importHint':
-        'Imports the text of a .docx or .pdf into a new draft, or a .json file — either a Papertrail export or a JSON Resume (jsonresume.org) document. Check the result — layout and styling do not survive a Word or PDF import, and a PDF that holds only scanned images has no text to read.',
+    'app.importHint': 'Import a Word file, PDF, or JSON file as a new draft.',
     'app.pasteLabel': 'Paste an exported draft or JSON Resume',
     'app.pastePlaceholder': 'Paste a Papertrail export or a JSON Resume document here',
     'app.importAsNew': 'Import as new draft',
@@ -157,6 +159,7 @@ export const en = {
 
 export const nl: Translation<typeof en> = {
     'app.title': 'Papertrail — Cv-maker die lokaal werkt',
+    'app.heading': 'Papertrail cv-editor',
     'app.metaDescription':
         'Importeer, bewerk en exporteer verzorgde cv’s in je browser. Papertrail houdt je concepten lokaal en maakt echte PDF’s met precies de lettertypen die je kiest.',
     'app.skipToEditor': 'Naar de cv-editor',
@@ -202,7 +205,7 @@ export const nl: Translation<typeof en> = {
     'app.resumeEditor': 'Cv-editor',
     'app.resumePreview': 'Cv-voorbeeld',
     'app.editHint':
-        '<span class="pointer-fine">Dubbelklik</span><span class="pointer-coarse">Dubbeltik</span> op een waarde op de pagina om die hier te bewerken.',
+        '<span class="pointer-fine">Klik</span><span class="pointer-coarse">Tik</span> op een waarde op de pagina om die hier te bewerken.',
     'app.appearance': 'Weergave',
     'app.shortcutThisList': 'Deze lijst',
     'app.shortcutClosePanels': 'Panelen sluiten',
@@ -213,6 +216,8 @@ export const nl: Translation<typeof en> = {
     'app.startWithTemplate': 'Begin met een template',
     'app.historyRecovery': 'Geschiedenis & herstel',
     'app.import': 'Importeren',
+    'app.moreImportOptions': 'JSON plakken in plaats daarvan',
+    'app.moreExportOptions': 'Andere downloadformaten',
     'app.newDraft': 'Nieuw concept',
     'app.backToEditor': 'Terug naar de editor',
     'app.chooseLayout': 'Kies een startopmaak',
@@ -231,8 +236,7 @@ export const nl: Translation<typeof en> = {
     'app.importPdf': 'PDF importeren',
     'app.importJsonFile': 'JSON-bestand importeren',
     'app.chooseJson': '.json-bestand kiezen…',
-    'app.importHint':
-        'Zet de tekst van een .docx of .pdf in een nieuw concept, of importeer een .json-bestand — een Papertrail-export of een JSON Resume-document (jsonresume.org). Controleer het resultaat: opmaak en stijl gaan verloren bij een Word- of PDF-import, en een PDF met alleen gescande afbeeldingen bevat geen leesbare tekst.',
+    'app.importHint': 'Importeer een Word-bestand, PDF of JSON-bestand als nieuw concept.',
     'app.pasteLabel': 'Plak een geëxporteerd concept of JSON Resume',
     'app.pastePlaceholder': 'Plak hier een Papertrail-export of een JSON Resume-document',
     'app.importAsNew': 'Importeren als nieuw concept',

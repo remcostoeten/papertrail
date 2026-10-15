@@ -25,7 +25,7 @@ export const en = {
     'library.template.plain.use': 'Application portals · ATS-friendly',
     'library.template.plain.description':
         'A parser-first layout without a photo, columns, chips or colour dependence.',
-    'library.useTemplate': 'Use this template',
+    'library.useTemplateNamed': 'Start a new draft with the {name} layout',
 
     'library.updatedJustNow': 'Updated just now',
     'library.updatedMinutes': 'Updated {count} min ago',
@@ -70,6 +70,7 @@ export const en = {
     'library.copied': 'Copied',
 
     'library.importedCheck': 'Imported. Check these:',
+    'library.importedCheckCount': 'Imported. {count} things to check',
     'library.notDraftJson':
         'This JSON is not a Papertrail draft or a JSON Resume document: it needs either "personal" and "sections", or "basics".',
     'library.pasteInvalid':
@@ -203,7 +204,7 @@ export const nl: Translation<typeof en> = {
     'library.template.plain.use': 'Sollicitatieportalen · ATS-vriendelijk',
     'library.template.plain.description':
         'Een indeling die eerst aan parsers denkt: geen foto, kolommen, labels of afhankelijkheid van kleur.',
-    'library.useTemplate': 'Deze template gebruiken',
+    'library.useTemplateNamed': 'Begin een nieuw concept met de opmaak {name}',
 
     'library.updatedJustNow': 'Zojuist bijgewerkt',
     'library.updatedMinutes': '{count} min geleden bijgewerkt',
@@ -248,6 +249,7 @@ export const nl: Translation<typeof en> = {
     'library.copied': 'Gekopieerd',
 
     'library.importedCheck': 'Geïmporteerd. Controleer dit:',
+    'library.importedCheckCount': 'Geïmporteerd. {count} punten om te controleren',
     'library.notDraftJson':
         'Deze JSON is geen Papertrail-concept of JSON Resume-document: er is "personal" en "sections" nodig, of "basics".',
     'library.pasteInvalid':

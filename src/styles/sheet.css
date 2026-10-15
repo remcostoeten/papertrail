@@ -169,7 +169,7 @@
     object-fit: cover;
     border-radius: 0.4em;
 }
-/* A double tap opens a value for editing, so the browser must not spend it on zooming. */
+/* A tap opens a value for editing, so the browser must not hold it back waiting for a double-tap zoom. */
 .sheet-live {
     touch-action: manipulation;
 }

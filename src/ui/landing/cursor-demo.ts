@@ -144,7 +144,7 @@ const SCRIPT: Array<{ tool: string; picks: Array<[string, number]> }> = [
         tool: 'accent',
         picks: [
             ['.swatch:nth-child(3)', 650],
-            ['.swatch:nth-child(1)', 420]
+            ['.swatch:nth-child(5)', 420]
         ]
     },
     {

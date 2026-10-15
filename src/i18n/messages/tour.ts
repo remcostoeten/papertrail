@@ -12,7 +12,7 @@ export const en = {
         'Plain fields, no formatting to fight. Everything you type is saved to this browser as you go — there is no save button to forget.',
     'tour.preview.title': 'Edit the finished page',
     'tour.preview.body':
-        'This is the real page at real size, updating as you type. Double-click any value to edit it in place, then select text to add bold, italic, underline or a link. The page badge warns you when the content spills over.',
+        'This is the real page at real size, updating as you type. Click any value to edit it in place, then select text to add bold, italic, underline or a link. The page badge warns you when the content spills over.',
     'tour.customize.title': 'Make it yours',
     'tour.customize.body':
         'Choose from six purpose-led templates, including an ATS-friendly Simple layout for application portals, then tune the accent, typeface, density, page size and margins. Every change re-typesets the page.',
@@ -62,7 +62,7 @@ export const nl: Translation<typeof en> = {
         'Gewone velden, geen opmaak om mee te worstelen. Alles wat je typt wordt meteen in deze browser bewaard, dus er is geen opslaanknop om te vergeten.',
     'tour.preview.title': 'Bewerk de echte pagina',
     'tour.preview.body':
-        'Dit is de echte pagina op ware grootte, die meebeweegt terwijl je typt. Dubbelklik op een waarde om die ter plekke te bewerken en selecteer tekst voor vet, cursief, onderstrepen of een link. Het paginalabel waarschuwt je als de inhoud niet meer past.',
+        'Dit is de echte pagina op ware grootte, die meebeweegt terwijl je typt. Klik op een waarde om die ter plekke te bewerken en selecteer tekst voor vet, cursief, onderstrepen of een link. Het paginalabel waarschuwt je als de inhoud niet meer past.',
     'tour.customize.title': 'Maak het van jou',
     'tour.customize.body':
         'Kies uit zes doelgerichte templates, waaronder een ATS-vriendelijke Simple-layout voor sollicitatieportalen, en stem daarna accentkleur, lettertype, dichtheid, paginaformaat en marges af. Elke wijziging zet de pagina opnieuw.',

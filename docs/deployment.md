@@ -61,13 +61,14 @@ silently.
 
 ## Domains
 
-Two custom domains are attached, and exactly one is canonical. `APP_ORIGIN` names the canonical
-one; `REDIRECT_HOST` names the other, and every request to it is 301'd to `APP_ORIGIN` with path
-and query intact. That redirect needs `assets.run_worker_first: true` — without it the assets
+Three custom domains are attached, and exactly one is canonical. `APP_ORIGIN` names the
+canonical one; `REDIRECT_HOST` lists the others, comma-separated, and every request to one of them
+is 301'd to `APP_ORIGIN` with path and query intact. Plain `http://` on the canonical host is
+301'd to `https://` and every response carries HSTS once `APP_ORIGIN` is an `https:` origin. That redirect needs `assets.run_worker_first: true` — without it the assets
 binding answers static paths on the redirected host directly and the Worker is never invoked.
 
 Today `APP_ORIGIN` is `https://papertrail.cv` and `REDIRECT_HOST` is
-`resume-creator.remcostoeten.nl`.
+`resume-creator.remcostoeten.nl,www.papertrail.cv`.
 
 **Changing which one is canonical is swapping those two values — but not before the new one's
 callback URL is registered.** `redirect_uri` is derived from `APP_ORIGIN`, so the moment it flips,

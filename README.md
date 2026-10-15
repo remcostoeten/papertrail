@@ -25,7 +25,7 @@
   <img src="docs/media/inline-edit.gif" width="100%" alt="Double-clicking a job title on the resume sheet and typing a new one, with the page reflowing live" />
 </p>
 <p align="center">
-  <sub>The editor at <a href="https://papertrail.cv/app">papertrail.cv/app</a>, captured in real time and uncut. The sheet is the document, not a preview of it: double-click any value and you are typing into the resume.</sub>
+  <sub>The editor at <a href="https://papertrail.cv/app">papertrail.cv/app</a>, captured in real time and uncut. The sheet is the document, not a preview of it: click any value and you are typing into the resume.</sub>
 </p>
 
 Most resume editors get this backwards. They hand you sidebars, colour blocks and decorative
@@ -34,7 +34,7 @@ of its own way. Try it without installing anything at
 [papertrail.cv](https://papertrail.cv).
 
 - Import the resume you already have (PDF, `.docx` or JSON Resume) and edit it immediately
-- Double-click any value **on the sheet** to type into the resume, with a live page count
+- Click any value **on the sheet** to type into the resume, with a live page count
 - **Download PDF** writes a real vector PDF: tagged for screen readers, fonts embedded, no print dialog
 - Read-only share links at `/s/<token>`, snapshot not live view, with an anonymous open log
 - Six templates, switched instantly and losslessly; nothing about the content changes

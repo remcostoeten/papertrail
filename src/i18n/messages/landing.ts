@@ -1,20 +1,23 @@
 import type { Dictionary, Translation } from './types'
 
 export const en = {
-    'landing.title': 'Papertrail — Build your résumé at the speed of thought',
+    'landing.title': 'Papertrail — Free résumé builder with real PDF export',
     'landing.description':
         'Free, local-first résumé builder. Import the résumé you already have, edit it on the page itself, and export a real vector PDF with your fonts embedded. No account, no watermark, no export limit.',
     'landing.ogLocale': 'en_US',
     'landing.ogDescription':
         'Free, local-first résumé builder with precise typography and real PDF export.',
     'landing.ogImageAlt': 'Papertrail beside a crisply typeset résumé on a dark background',
-    'landing.heroTitle': 'Your résumé should be clear. Making it should be simple.',
+    'landing.heroTitle':
+        'Your résumé should be clear. <br class="wide-only" />Making it should be <em>simple</em>.',
     'landing.lede':
-        'Start from scratch, import what you already have, or choose a template. <br class="wide-only" /> No decorative clutter, hidden paywalls, or watermarks. Just a polished PDF you can download for free.',
-    'landing.startWriting': 'Start writing',
+        'Papertrail is a free résumé builder that runs in your browser. Online résumé tools are frustrating. They turn your CV into a school art project full of bells and whistles, then make you sign up, pay or accept a watermark before you can download it.',
+    'landing.ledeDetail':
+        'Rating yourself in stars and skill bars at&nbsp;<span class="dotted quip" tabindex="0">80%<span class="quip-tip" role="tooltip">Rate yourself 100% at anything and you are doing it wrong.</span></span> says nothing: recruiters skim for <strong>what you did</strong>. Import the CV you have, keep a version for every application, then download a clean PDF or share a link. Free, <span class="dotted quip" tabindex="0">no sign-up<span class="quip-tip" role="tooltip">Your versions are saved in this browser. Sign in to sync them across devices and share them as a link.</span></span>, no watermark.',
+    'landing.startBuilding': 'Build your résumé',
     'landing.seeExample': 'See an example',
     'landing.openEditor': 'Open the editor',
-    'landing.editHint': 'Double-click any value on the page to edit it here.',
+    'landing.editHint': 'Click any value on the page to edit it here.',
     'landing.fitsOnePage': 'Fits on 1 page',
     'landing.demoLabel': 'Editable example résumé',
     'landing.demo.role': 'Frontend Developer',
@@ -61,20 +64,23 @@ export const en = {
 } as const satisfies Dictionary
 
 export const nl: Translation<typeof en> = {
-    'landing.title': 'Papertrail — Bouw je cv zo snel als je denkt',
+    'landing.title': 'Papertrail — Gratis cv maken met echte pdf-export',
     'landing.description':
         'Gratis cv-maker die lokaal werkt. Importeer het cv dat je al hebt, bewerk het direct op de pagina en exporteer een echte vector-pdf met je lettertypes erin. Geen account, geen watermerk, geen exportlimiet.',
     'landing.ogLocale': 'nl_NL',
     'landing.ogDescription':
         'Gratis cv-maker die lokaal werkt, met strakke typografie en echte pdf-export.',
     'landing.ogImageAlt': 'Papertrail naast een strak gezet cv op een donkere achtergrond',
-    'landing.heroTitle': 'Je cv moet helder zijn. Het maken ervan simpel.',
+    'landing.heroTitle':
+        'Je cv moet helder zijn. <br class="wide-only" />En het maken <em>simpel</em>.',
     'landing.lede':
-        'Begin blanco, importeer wat je al hebt of kies een sjabloon. <br class="wide-only" /> Geen overbodige franje, verborgen betaalmuren of watermerken. Gewoon een strakke pdf die je gratis downloadt.',
-    'landing.startWriting': 'Begin met schrijven',
+        'Papertrail is een gratis cv-maker die in je browser draait. Online cv-tools zijn frustrerend. Ze maken van je cv een knutselwerkje uit groep 6 vol toeters en bellen, en laten je daarna nog betalen, een account maken of een watermerk accepteren voordat je mag downloaden.',
+    'landing.ledeDetail':
+        'Jezelf uitdrukken in sterren en balkjes van&nbsp;<span class="dotted quip" tabindex="0">80%<span class="quip-tip" role="tooltip">Wie zichzelf ergens 100% geeft, doet iets fout.</span></span> zegt niks: een recruiter kijkt naar <strong>wat je hebt bereikt</strong>. Importeer je oude cv, maak een versie per vacature en download een nette pdf of deel een link. Gratis, <span class="dotted quip" tabindex="0">zonder account<span class="quip-tip" role="tooltip">Je versies worden in deze browser bewaard. Log in als je ze op al je apparaten wilt hebben of als link wilt delen.</span></span> en zonder watermerk.',
+    'landing.startBuilding': 'Maak je cv',
     'landing.seeExample': 'Bekijk een voorbeeld',
     'landing.openEditor': 'Open de editor',
-    'landing.editHint': 'Dubbelklik op een waarde op de pagina om die hier te bewerken.',
+    'landing.editHint': 'Klik op een waarde op de pagina om die hier te bewerken.',
     'landing.fitsOnePage': 'Past op 1 pagina',
     'landing.demoLabel': 'Bewerkbaar voorbeeld-cv',
     'landing.demo.role': 'Frontend-developer',

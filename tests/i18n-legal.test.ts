@@ -6,7 +6,7 @@ import { resetLocale, setLocale } from '@/i18n/locale'
 import { isMessageKey } from '@/i18n/messages'
 import { translateDom } from '@/i18n/translate-dom'
 
-const PAGES = ['privacy.html', 'terms.html', 'changelog.html']
+const PAGES = ['privacy.html', 'terms.html', 'changelog.html', 'features.html', 'guide.html']
 
 function load(page: string): Document {
     const html = readFileSync(resolve(__dirname, '..', page), 'utf8')

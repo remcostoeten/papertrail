@@ -34,14 +34,17 @@ function buildInfo(): Record<string, string> {
  * plugin stands in for all of them.
  */
 function pageRoutes(): Plugin {
-    const extensionless = ['app', 'privacy', 'terms', 'changelog']
+    const extensionless = ['app', 'privacy', 'terms', 'changelog', 'features', 'guide']
     return {
         name: 'papertrail-page-routes',
         configureServer(server) {
             server.middlewares.use((req, _res, next) => {
                 if (!req.url) return next()
                 if (/^\/s\/[^/?]*\/?(\?.*)?$/.test(req.url)) req.url = '/share.html'
+                else if (/^\/nl\/?(\?.*)?$/.test(req.url))
+                    req.url = req.url.replace(/^\/nl\/?/, '/')
                 else {
+                    req.url = req.url.replace(/^\/nl\//, '/')
                     for (const name of extensionless) {
                         const route = new RegExp(`^/${name}/?(\\?.*)?$`)
                         if (!route.test(req.url)) continue
@@ -111,7 +114,9 @@ function pageInputs(mode: string): Record<string, string> {
               share: page('share'),
               privacy: page('privacy'),
               terms: page('terms'),
-              changelog: page('changelog')
+              changelog: page('changelog'),
+              features: page('features'),
+              guide: page('guide')
           }
 }
 

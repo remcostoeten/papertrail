@@ -56,11 +56,11 @@ describe('locale detection', () => {
         expect(getLocale()).toBe('nl')
     })
 
-    it('rewrites a missing cookie when the stored choice differs from what was served', () => {
+    it('keeps the served language on the page but rewrites the cookie from the stored choice', () => {
         preferLanguages(['en-US'])
         localStorage.setItem('papertrail:locale', 'nl')
         document.documentElement.dataset.serverLocale = 'en'
-        expect(getLocale()).toBe('nl')
+        expect(getLocale()).toBe('en')
         expect(document.cookie).toContain('papertrail_locale=nl')
     })
 
@@ -190,7 +190,7 @@ describe('locale toggle', () => {
         const toggle = buildLocaleToggle()
         const [en, nl] = toggle.querySelectorAll('button')
         expect(en?.getAttribute('lang')).toBe('en')
-        expect(en?.getAttribute('aria-label')).toBe('English')
-        expect(nl?.getAttribute('aria-label')).toBe('Nederlands')
+        expect(en?.getAttribute('aria-label')).toBe('EN, English')
+        expect(nl?.getAttribute('aria-label')).toBe('NL, Nederlands')
     })
 })

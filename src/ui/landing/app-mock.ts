@@ -1,3 +1,4 @@
+import markUrl from '@/assets/brand/mark-72.png'
 import { ACCENTS, TEMPLATES } from '@/core/constants'
 import { el } from '@/ui/dom/el'
 import { t } from '@/i18n/locale'
@@ -89,7 +90,7 @@ function appbar(): HTMLElement {
         el('div', { class: 'am-brand' }, [
             el('img', {
                 class: 'brand-mark',
-                src: '/src/assets/brand/mark.png',
+                src: markUrl,
                 alt: '',
                 width: '26',
                 height: '26'
@@ -263,6 +264,8 @@ function templatePop(actions: MockActions): HTMLElement {
     return pop('landing.mock.template', el('div', { class: 'tpl-grid' }, options))
 }
 
+const DEMO_ACCENT = 4
+
 function accentPop(actions: MockActions): HTMLElement {
     const swatches: HTMLElement[] = []
     ACCENTS.forEach((color, i) => {
@@ -270,7 +273,7 @@ function accentPop(actions: MockActions): HTMLElement {
             choose(swatches, swatch)
             actions.accent(color)
         })
-        swatch.setAttribute('aria-pressed', String(i === 0))
+        swatch.setAttribute('aria-pressed', String(i === DEMO_ACCENT))
         swatches.push(swatch)
     })
     return pop('landing.mock.accent', el('div', { class: 'swatches' }, swatches))

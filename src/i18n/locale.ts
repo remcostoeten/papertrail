@@ -49,16 +49,17 @@ function browserLocale(): Locale {
 }
 
 /**
- * The active locale: a stored choice wins, then the language the server rendered the page in,
- * then the browser's first English or Dutch preference. A stored choice the server did not
- * honour means its cookie went missing, so it is written back for the next load.
+ * The active locale: the language the server rendered the page in wins, since the URL chose
+ * it, then a stored choice, then the browser's first English or Dutch preference. A stored
+ * choice the server did not honour means its cookie went missing, so it is written back for
+ * the next load.
  */
 export function getLocale(): Locale {
     if (current) return current
     const stored = storedLocale()
     const served = servedLocale()
     if (stored && served && stored !== served) writeCookie(stored)
-    current = stored ?? served ?? browserLocale()
+    current = served ?? stored ?? browserLocale()
     return current
 }
 

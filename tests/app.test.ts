@@ -223,7 +223,7 @@ describe('undo and redo', () => {
         if (!name) throw new Error('missing name on the sheet')
         const previous = app.getState().personal.name
 
-        name.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }))
+        name.dispatchEvent(new MouseEvent('click', { bubbles: true }))
         name.textContent = 'Nina Kowalski'
         name.dispatchEvent(new KeyboardEvent('keydown', { key: 'z', ctrlKey: true, bubbles: true }))
 
@@ -259,9 +259,9 @@ describe('appearance controls', () => {
 })
 
 describe('inline editing on the preview', () => {
-    /** Double-clicks a node, retypes it, and commits the way a blur would. */
+    /** Clicks a node, retypes it, and commits the way a blur would. */
     function retype(node: HTMLElement, text: string): void {
-        node.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }))
+        node.dispatchEvent(new MouseEvent('click', { bubbles: true }))
         node.textContent = text
         node.dispatchEvent(new FocusEvent('focusout', { bubbles: true }))
     }
@@ -274,49 +274,28 @@ describe('inline editing on the preview', () => {
         await boot()
         const name = document.querySelector<HTMLElement>('.r-name')
         expect(name?.classList.contains('r-edit')).toBe(true)
-        expect(name?.getAttribute('title')).toBe(
-            'Double-click, press Enter, or type to edit your name'
-        )
+        expect(name?.getAttribute('title')).toBe('Click, press Enter, or type to edit your name')
     })
 
-    it('opens a value for editing on double-click only', async () => {
+    it('opens a value for editing on a click', async () => {
         await boot()
         const name = document.querySelector<HTMLElement>('.r-name')
         expect(name?.getAttribute('contenteditable')).toBeNull()
 
-        name?.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }))
+        name?.dispatchEvent(new MouseEvent('click', { bubbles: true }))
         expect(name?.getAttribute('contenteditable')).toBe('true')
         expect(name?.classList.contains('is-editing')).toBe(true)
     })
 
-    it('opens a value for editing on a touch double-tap, which iOS never reports as dblclick', async () => {
+    it('leaves a value alone when the click ends a text selection', async () => {
         await boot()
         const name = document.querySelector<HTMLElement>('.r-name')
         if (!name) throw new Error('no name on the sheet')
 
-        function tap(x: number, y: number, pointerType = 'touch'): void {
-            name?.dispatchEvent(
-                new PointerEvent('pointerup', {
-                    pointerType,
-                    clientX: x,
-                    clientY: y,
-                    bubbles: true
-                })
-            )
-        }
-
-        tap(40, 40, 'mouse')
-        tap(40, 40, 'mouse')
+        window.getSelection()?.selectAllChildren(name)
+        name.dispatchEvent(new MouseEvent('click', { bubbles: true }))
         expect(name.getAttribute('contenteditable')).toBeNull()
-
-        tap(40, 40)
-        expect(name.getAttribute('contenteditable')).toBeNull()
-        tap(400, 40)
-        expect(name.getAttribute('contenteditable')).toBeNull()
-
-        tap(404, 42)
-        expect(name.getAttribute('contenteditable')).toBe('true')
-        expect(name.classList.contains('is-editing')).toBe(true)
+        window.getSelection()?.removeAllRanges()
     })
 
     it('opens a focused value for editing with Enter or typing', async () => {
@@ -396,13 +375,13 @@ describe('inline editing on the preview', () => {
         const before = app.getState().personal.title
 
         const title = document.querySelector<HTMLElement>('.r-title')
-        title?.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }))
+        title?.dispatchEvent(new MouseEvent('click', { bubbles: true }))
         if (title) title.textContent = 'Design Engineer'
         if (title) press(title, 'Enter')
         expect(app.getState().personal.title).toBe('Design Engineer')
 
         const name = document.querySelector<HTMLElement>('.r-name')
-        name?.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }))
+        name?.dispatchEvent(new MouseEvent('click', { bubbles: true }))
         if (name) name.textContent = 'Discarded'
         if (name) press(name, 'Escape')
         expect(app.getState().personal.name).not.toBe('Discarded')
@@ -417,7 +396,7 @@ describe('inline editing on the preview', () => {
         const title = document.querySelector<HTMLElement>('.r-title')
         if (!name || !title) throw new Error('missing personal fields on the sheet')
 
-        name.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }))
+        name.dispatchEvent(new MouseEvent('click', { bubbles: true }))
         name.textContent = 'Nina Kowalski'
         press(name, 'Tab')
 
@@ -438,7 +417,7 @@ describe('inline editing on the preview', () => {
         const summary = document.querySelector<HTMLElement>('.r-summary')
         if (!summary) throw new Error('no summary on the sheet')
 
-        summary.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }))
+        summary.dispatchEvent(new MouseEvent('click', { bubbles: true }))
         const bar = document.querySelector<HTMLElement>('.format-bar')
         expect(bar?.hidden).toBe(true)
 
@@ -484,7 +463,7 @@ describe('inline editing on the preview', () => {
         const summary = document.querySelector<HTMLElement>('.r-summary')
         if (!summary) throw new Error('no summary on the sheet')
 
-        summary.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }))
+        summary.dispatchEvent(new MouseEvent('click', { bubbles: true }))
         const bar = document.querySelector<HTMLElement>('.format-bar')
         Range.prototype.getBoundingClientRect = () => new DOMRect(100, 200, 80, 16)
         const range = document.createRange()
@@ -516,7 +495,7 @@ describe('inline editing on the preview', () => {
         const summary = document.querySelector<HTMLElement>('.r-summary')
         if (!summary) throw new Error('no summary on the sheet')
 
-        summary.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }))
+        summary.dispatchEvent(new MouseEvent('click', { bubbles: true }))
         const bar = document.querySelector<HTMLElement>('.format-bar')
         Range.prototype.getBoundingClientRect = () => new DOMRect(100, 200, 80, 16)
         const caret = document.createRange()
@@ -547,7 +526,7 @@ describe('inline editing on the preview', () => {
         const name = document.querySelector<HTMLElement>('.r-name')
         if (!name) throw new Error('no name on the sheet')
 
-        name.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }))
+        name.dispatchEvent(new MouseEvent('click', { bubbles: true }))
         const bar = document.querySelector<HTMLElement>('.format-bar')
         Range.prototype.getBoundingClientRect = () => new DOMRect(100, 200, 80, 16)
         const range = document.createRange()

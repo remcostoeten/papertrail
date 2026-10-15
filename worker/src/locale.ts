@@ -2,6 +2,21 @@ import { isMessageKey, MESSAGES } from '../../src/i18n/messages'
 
 export type Locale = 'en' | 'nl'
 
+/** A page that exists in both languages: English at the root, Dutch under `/nl`. */
+export type PageRoute = {
+    locale: Locale
+    page: string
+}
+
+const LOCALIZED_PAGES: ReadonlySet<string> = new Set([
+    '',
+    'features',
+    'guide',
+    'changelog',
+    'privacy',
+    'terms'
+])
+
 /** Written by the client's `setLocale`; read here so the first byte is already in that language. */
 export const LOCALE_COOKIE = 'papertrail_locale'
 
@@ -38,6 +53,39 @@ export function pickLocale(request: Request): Locale {
     )
 }
 
+/** `/nl/features` is the Dutch `/features`; `/features` is English; anything else is not a page. */
+export function pageRoute(pathname: string): PageRoute | null {
+    const dutch = pathname === '/nl' || pathname.startsWith('/nl/')
+    const page = (dutch ? pathname.slice(3) : pathname).replace(/^\/|\/$/g, '')
+    if (!LOCALIZED_PAGES.has(page)) return null
+    return { locale: dutch ? 'nl' : 'en', page: page ? `/${page}` : '/' }
+}
+
+/** The URL a page lives at in a locale, the inverse of `pageRoute`. */
+export function pagePath(route: PageRoute): string {
+    if (route.locale === 'en') return route.page
+    return route.page === '/' ? '/nl' : `/nl${route.page}`
+}
+
+/**
+ * English pages send a Dutch reader to the Dutch URL: the cookie first, then `Accept-Language`.
+ * Crawlers send neither and stay on English, where hreflang points them at `/nl`. A Dutch URL
+ * is never redirected away from, so a shared link opens in the language it was shared in.
+ */
+export function localeRedirect(request: Request, url: URL): Response | null {
+    const route = pageRoute(url.pathname)
+    if (!route || route.locale === 'nl' || pickLocale(request) !== 'nl') return null
+    const target = new URL(pagePath({ locale: 'nl', page: route.page }) + url.search, url)
+    return new Response(null, {
+        status: 302,
+        headers: {
+            location: target.toString(),
+            vary: 'Cookie, Accept-Language',
+            'cache-control': 'private, no-store'
+        }
+    })
+}
+
 function message(locale: Locale, key: string): string | null {
     return isMessageKey(key) ? MESSAGES[locale][key] : null
 }
@@ -47,9 +95,15 @@ function message(locale: Locale, key: string): string | null {
  * while streaming, so a Dutch reader never sees the English markup the build ships.
  * `data-server-locale` tells the client which language it was handed.
  */
-export function localizeHtml(response: Response, locale: Locale): Response {
+export function localizeHtml(
+    response: Response,
+    locale: Locale,
+    route: PageRoute | null = null,
+    origin = ''
+): Response {
     const headers = new Headers(response.headers)
-    headers.append('vary', 'Cookie, Accept-Language')
+    /* A Dutch URL reads the same for everyone; every other page depends on the reader. */
+    if (route?.locale !== 'nl') headers.append('vary', 'Cookie, Accept-Language')
     /* The assets binding's ETag names the English file; a 304 against it could hand a
        browser the other language's cached copy. */
     headers.delete('etag')
@@ -68,6 +122,40 @@ export function localizeHtml(response: Response, locale: Locale): Response {
         }
     })
     if (locale === 'en') return rewriter.transform(rebuilt)
+
+    if (route) {
+        const dutchUrl = new URL(pagePath(route), origin).toString()
+        rewriter
+            .on('link[rel="canonical"]', {
+                element(element) {
+                    element.setAttribute('href', dutchUrl)
+                }
+            })
+            .on('meta[property="og:url"]', {
+                element(element) {
+                    element.setAttribute('content', dutchUrl)
+                }
+            })
+            .on('meta[property="og:locale:alternate"]', {
+                element(element) {
+                    element.setAttribute('content', 'en_US')
+                }
+            })
+            .on('a[href]', {
+                element(element) {
+                    const href = element.getAttribute('href') ?? ''
+                    const linked = href.startsWith('/')
+                        ? pageRoute(href.split(/[?#]/)[0] ?? '')
+                        : null
+                    if (linked?.locale === 'en')
+                        element.setAttribute(
+                            'href',
+                            pagePath({ locale: 'nl', page: linked.page }) +
+                                href.slice(linked.page.length)
+                        )
+                }
+            })
+    }
 
     return rewriter
         .on('[data-i18n]', {

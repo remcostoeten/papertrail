@@ -1,5 +1,12 @@
 import { createProxy } from '@spoar/sdk/proxy'
-import { isHtmlPage, localizeHtml, pickLocale, withoutValidators } from './locale'
+import {
+    isHtmlPage,
+    localeRedirect,
+    localizeHtml,
+    pageRoute,
+    pickLocale,
+    withoutValidators
+} from './locale'
 
 const ANALYTICS_API = 'https://api.analytics.remcostoeten.nl'
 
@@ -15,12 +22,12 @@ export type Env = {
     /** The analytics project's secret key; `/_ra` forwards browser events with it. */
     RA_SECRET?: string
     /**
-     * A hostname the Worker answers on but does not serve: every request to it is 301'd to
-     * `APP_ORIGIN`, path and query intact. Deliberately direction-neutral — it holds whichever of
-     * the attached domains is not canonical, so changing which domain is primary is a swap of this
-     * and `APP_ORIGIN` rather than a code change. Production needs `run_worker_first` for the
-     * redirect to fire on static paths, which the assets binding would otherwise answer without
-     * ever invoking the Worker.
+     * Hostnames the Worker answers on but does not serve, comma-separated: every request to one
+     * is 301'd to `APP_ORIGIN`, path and query intact. Deliberately direction-neutral — it holds
+     * whichever of the attached domains are not canonical, so changing which domain is primary is
+     * a swap of this and `APP_ORIGIN` rather than a code change. Production needs
+     * `run_worker_first` for the redirect to fire on static paths, which the assets binding would
+     * otherwise answer without ever invoking the Worker.
      */
     REDIRECT_HOST?: string
     RESEND_API_KEY?: string
@@ -1342,27 +1349,65 @@ async function handleSharePage(
     return isHtmlPage(request, page) ? localizeHtml(document, pickLocale(request)) : document
 }
 
+function redirectHosts(env: Env): string[] {
+    return (env.REDIRECT_HOST ?? '')
+        .split(',')
+        .map(host => host.trim())
+        .filter(Boolean)
+}
+
 function canonicalRedirect(url: URL, env: Env): Response | null {
-    if (!env.REDIRECT_HOST || url.host !== env.REDIRECT_HOST) return null
-    const target = new URL(url.pathname + url.search, env.APP_ORIGIN)
-    return Response.redirect(target.toString(), 301)
+    const secure = env.APP_ORIGIN.startsWith('https:')
+    if (redirectHosts(env).includes(url.host)) {
+        const target = new URL(url.pathname + url.search, env.APP_ORIGIN)
+        return Response.redirect(target.toString(), 301)
+    }
+    if (secure && url.protocol === 'http:') {
+        const target = new URL(url)
+        target.protocol = 'https:'
+        return Response.redirect(target.toString(), 301)
+    }
+    return null
+}
+
+/** Pins browsers to HTTPS once the canonical origin is on it; local and test origins stay plain. */
+function withTransportSecurity(response: Response, env: Env): Response {
+    if (!env.APP_ORIGIN.startsWith('https:')) return response
+    const secured = new Response(response.body, response)
+    secured.headers.set('strict-transport-security', 'max-age=31536000; includeSubDomains')
+    return secured
+}
+
+async function handlePage(request: Request, env: Env): Promise<Response> {
+    const url = new URL(request.url)
+    const route = pageRoute(url.pathname)
+    if (route?.locale === 'nl') {
+        const english = new Request(new URL(route.page, url), request)
+        const page = await env.ASSETS.fetch(withoutValidators(english))
+        return isHtmlPage(request, page) ? localizeHtml(page, 'nl', route, url.origin) : page
+    }
+    const navigation = (request.headers.get('accept') ?? '').includes('text/html')
+    const response = await env.ASSETS.fetch(navigation ? withoutValidators(request) : request)
+    return isHtmlPage(request, response)
+        ? localizeHtml(response, pickLocale(request), route, url.origin)
+        : response
+}
+
+async function route(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+    const url = new URL(request.url)
+    const canonical = canonicalRedirect(url, env)
+    if (canonical) return canonical
+    if (url.pathname.startsWith('/api/')) return handleApi(request, env, ctx)
+    if (url.pathname === '/_ra') {
+        return createProxy({ secret: env.RA_SECRET, endpoint: ANALYTICS_API })(request)
+    }
+    const sharePath = /^\/s\/([^/]*)\/?$/.exec(url.pathname)
+    if (sharePath) return handleSharePage(request, env, sharePath[1])
+    return localeRedirect(request, url) ?? handlePage(request, env)
 }
 
 export default {
     async fetch(request, env, ctx): Promise<Response> {
-        const url = new URL(request.url)
-        const canonical = canonicalRedirect(url, env)
-        if (canonical) return canonical
-        if (url.pathname.startsWith('/api/')) return handleApi(request, env, ctx)
-        if (url.pathname === '/_ra') {
-            return createProxy({ secret: env.RA_SECRET, endpoint: ANALYTICS_API })(request)
-        }
-        const sharePath = /^\/s\/([^/]*)\/?$/.exec(url.pathname)
-        if (sharePath) return handleSharePage(request, env, sharePath[1])
-        const navigation = (request.headers.get('accept') ?? '').includes('text/html')
-        const response = await env.ASSETS.fetch(navigation ? withoutValidators(request) : request)
-        return isHtmlPage(request, response)
-            ? localizeHtml(response, pickLocale(request))
-            : response
+        return withTransportSecurity(await route(request, env, ctx), env)
     }
 } satisfies ExportedHandler<Env>

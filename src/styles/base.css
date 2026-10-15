@@ -223,7 +223,7 @@ select:focus-visible {
         font-size: max(16px, 1em);
     }
 }
-/* Copy that names the gesture ("double-click" / "double-tap") swaps on the pointer type. */
+/* Copy that names the gesture ("click" / "tap") swaps on the pointer type. */
 .pointer-coarse {
     display: none;
 }

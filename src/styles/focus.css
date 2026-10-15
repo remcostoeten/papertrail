@@ -13,14 +13,16 @@
    import list silently hands those ties back to :hover. */
 
 /* The floor. Zero-specificity, so every rule below overrides it, and it only claims elements
-   that are interactive by contract — a focusable container keeps the UA outline instead. */
+   that are interactive by contract — a focusable container keeps the UA outline instead.
+   Sheet fields are left out: the paper stays white in dark mode, so the app's ink is
+   unreadable there, and `.r-edit` spells out its own ladder in sheet.css. */
 :where(
     button,
     summary,
     [role='button'],
     [role='menuitem'],
     [role='tab'],
-    [tabindex]:not([tabindex='-1'])
+    [tabindex]:not([tabindex='-1'], .r-edit)
 ):focus-visible {
     outline: none;
     background-color: var(--focus-surface);
@@ -57,8 +59,7 @@
 .seg button:focus-visible,
 .view-seg button:focus-visible,
 .mobile-tabs button:focus-visible,
-.tpl-option:focus-visible,
-.template-card-action:focus-visible {
+.tpl-option:focus-visible {
     outline: none;
     background-color: var(--focus-surface);
     color: var(--ink);
@@ -151,7 +152,11 @@
     background: var(--panel-2);
     box-shadow: none;
 }
-.draft-open:focus-visible .draft-thumb::before {
+.template-card:focus-visible {
+    outline: none;
+}
+.draft-open:focus-visible .draft-thumb::before,
+.template-card:focus-visible .draft-thumb::before {
     content: '';
     position: absolute;
     z-index: 1;

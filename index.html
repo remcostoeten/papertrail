@@ -4,7 +4,7 @@
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <title data-i18n="landing.title">
-            Papertrail — Build your résumé at the speed of thought
+            Papertrail — Free résumé builder with real PDF export
         </title>
         <meta
             name="description"
@@ -15,6 +15,9 @@
         <meta name="robots" content="index, follow" />
         <meta name="color-scheme" content="light dark" />
         <link rel="canonical" href="https://papertrail.cv/" />
+        <link rel="alternate" hreflang="en" href="https://papertrail.cv/" />
+        <link rel="alternate" hreflang="nl" href="https://papertrail.cv/nl" />
+        <link rel="alternate" hreflang="x-default" href="https://papertrail.cv/" />
         <link rel="icon" href="/favicon.ico" sizes="16x16 32x32" />
         <link rel="icon" type="image/png" href="/src/assets/brand/favicon.png" sizes="64x64" />
         <link
@@ -32,7 +35,7 @@
         <meta
             property="og:title"
             data-i18n-attr="content:landing.title"
-            content="Papertrail — Build your résumé at the speed of thought"
+            content="Papertrail — Free résumé builder with real PDF export"
         />
         <meta
             property="og:description"
@@ -54,7 +57,7 @@
         <meta
             name="twitter:title"
             data-i18n-attr="content:landing.title"
-            content="Papertrail — Build your résumé at the speed of thought"
+            content="Papertrail — Free résumé builder with real PDF export"
         />
         <meta
             name="twitter:description"
@@ -158,7 +161,7 @@
                         aria-label="Papertrail home"
                         data-i18n-attr="aria-label:common.homeLabel"
                     >
-                        <img src="/src/assets/brand/mark.png" alt="" width="36" height="36" />
+                        <img src="/src/assets/brand/mark-72.png" alt="" width="36" height="36" />
                         <span>Papertrail</span>
                     </a>
                     <nav
@@ -190,27 +193,49 @@
 
             <main id="main">
                 <section class="hero shell">
-                    <h1 data-i18n="landing.heroTitle">
-                        Your résumé should be clear. Making it should be simple.
+                    <h1 data-i18n-html="landing.heroTitle">
+                        Your résumé should be clear. <br class="wide-only" />Making it should be
+                        <em>simple</em>.
                     </h1>
-                    <p class="lede" data-i18n-html="landing.lede">
-                        Start from scratch, import what you already have, or choose a template.
-                        <br class="wide-only" />
-                        No decorative clutter, hidden paywalls, or watermarks. Just a polished PDF
-                        you can download for free.
+                    <p class="lede" data-i18n="landing.lede">
+                        Papertrail is a free résumé builder that runs in your browser. Online résumé
+                        tools are frustrating. They turn your CV into a school art project full of
+                        bells and whistles, then make you sign up, pay or accept a watermark before
+                        you can download it.
+                    </p>
+                    <p class="lede lede-detail" data-i18n-html="landing.ledeDetail">
+                        Rating yourself in stars and skill bars at&nbsp;<span
+                            class="dotted quip"
+                            tabindex="0"
+                            >80%<span class="quip-tip" role="tooltip"
+                                >Rate yourself 100% at anything and you are doing it wrong.</span
+                            ></span
+                        >
+                        says nothing: recruiters skim for
+                        <strong>what you did</strong>. Import the CV you have, keep a version for
+                        every application, then download a clean PDF or share a link. Free,
+                        <span class="dotted quip" tabindex="0"
+                            >no sign-up<span class="quip-tip" role="tooltip"
+                                >Your versions are saved in this browser. Sign in to sync them
+                                across devices and share them as a link.</span
+                            ></span
+                        >, no watermark.
                     </p>
                     <div class="cta-row">
                         <a
                             class="pill pill-solid pill-lg"
                             href="/app"
-                            data-i18n="landing.startWriting"
-                            >Start writing</a
+                            data-i18n="landing.startBuilding"
+                            >Build your résumé</a
                         >
                         <a
                             class="pill pill-quiet pill-lg"
-                            href="#editor"
+                            href="/app?example"
                             data-i18n="landing.seeExample"
                             >See an example</a
+                        >
+                        <a class="pill pill-quiet pill-lg" href="/guide" data-i18n="common.guide"
+                            >Résumé guide</a
                         >
                     </div>
 
@@ -223,8 +248,7 @@
                                         <div class="sheet-wrap">
                                             <div class="sheet-meta">
                                                 <p class="edit-hint" data-i18n="landing.editHint">
-                                                    Double-click any value on the page to edit it
-                                                    here.
+                                                    Click any value on the page to edit it here.
                                                 </p>
                                                 <div class="fit-badge" data-fit="ok">
                                                     <span data-i18n="landing.fitsOnePage"
@@ -416,7 +440,15 @@
             <footer class="site-foot">
                 <div class="shell foot-row">
                     <div class="foot-left">
-                        <p>© 2026 Papertrail</p>
+                        <p>
+                            © 2026 Papertrail ·
+                            <span class="foot-credit" data-i18n-html="common.madeBy"
+                                >made by
+                                <a href="https://www.remcostoeten.nl" rel="noopener"
+                                    >Remco Stoeten</a
+                                ></span
+                            >
+                        </p>
                         <p class="foot-build" id="buildInfo"></p>
                     </div>
                     <nav aria-label="Footer" data-i18n-attr="aria-label:common.footerNav">
@@ -427,6 +459,8 @@
                             data-i18n="common.source"
                             >Source</a
                         >
+                        <a href="/features" data-i18n="common.features">Features</a>
+                        <a href="/guide" data-i18n="common.guide">Résumé guide</a>
                         <a href="/changelog" data-i18n="common.changelog">Changelog</a>
                         <a href="/privacy" data-i18n="common.privacy">Privacy</a>
                         <a href="/terms" data-i18n="common.terms">Terms</a>

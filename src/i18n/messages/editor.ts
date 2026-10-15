@@ -150,7 +150,7 @@ export const en = {
     'editor.rich.formatting': 'Text formatting',
 
     'editor.preview.edit': 'Edit {target}',
-    'editor.preview.editHint': 'Double-click, press Enter, or type to edit {target}',
+    'editor.preview.editHint': 'Click, press Enter, or type to edit {target}',
     'editor.preview.replacePhoto': 'Replace photo',
     'editor.preview.photoOf': 'Photograph of {name}',
     'editor.preview.you': 'you',
@@ -352,8 +352,7 @@ export const nl: Translation<typeof en> = {
     'editor.rich.formatting': 'Tekstopmaak',
 
     'editor.preview.edit': 'Bewerk {target}',
-    'editor.preview.editHint':
-        'Dubbelklik, druk op Enter of begin te typen om {target} te bewerken',
+    'editor.preview.editHint': 'Klik, druk op Enter of begin te typen om {target} te bewerken',
     'editor.preview.replacePhoto': 'Foto vervangen',
     'editor.preview.photoOf': 'Foto van {name}',
     'editor.preview.you': 'jou',
