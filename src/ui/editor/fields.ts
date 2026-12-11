@@ -198,3 +198,8 @@ export function richField(
         opts.hint ? el('div', { class: 'hint', text: opts.hint }) : null
     ])
 }
+
+export function applyAndRefresh(): void {
+    refreshAll()
+    persist()
+}

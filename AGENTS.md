@@ -116,7 +116,7 @@ missing glyphs before export.
 `local-draft-store.ts`; `account-sync.ts` layers cloud sync on top. Deletion writes a tombstone
 (`core/merge.ts`, `Library.deleted`) rather than dropping the draft, and the server never treats a
 draft's absence from an upload as a deletion. Without that, a stale device re-uploads and undoes
-the delete. Preserve it on both sides (`saveLibrary` in `worker/src/index.ts`).
+the delete. Preserve it on both sides (`saveLibrary` in `worker/src/library.ts`).
 
 **Analytics** is `src/analytics/`, the only app code that touches `@spoar/sdk`. `events.ts` is
 the allowlist: `track()` accepts nothing outside the `ProductEvent` union, so a new event has to be
@@ -141,7 +141,9 @@ locale from the `papertrail_locale` cookie, then `Accept-Language`. UI built onc
 `onLocaleChange`. The Vite dev server and the portable build have no Worker, so there translation
 is client-side only.
 
-**Worker** is `worker/src/index.ts` (plain `URL`-pathname routing) plus `worker/src/locale.ts`.
+**Worker** is `worker/src/`: `index.ts` holds the plain `URL`-pathname `route()` and page serving,
+`api.ts` dispatches `/api`, with `auth.ts`, `oauth.ts`, `email-auth.ts`, `session.ts`,
+`library.ts`, `shares.ts`, `share-page.ts`, `http.ts`, `env.ts` and `locale.ts` beside it.
 Routes: `/api/auth/{providers,google,github,email,email/callback,callback,logout,me}`,
 `DELETE /api/account`, `/api/library` (GET/PUT), `/api/shares` CRUD (plus `/refresh` and
 `/activity`), and the public unauthenticated `/api/shared/:token` and `/api/shared/:token/event`
