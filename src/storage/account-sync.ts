@@ -27,6 +27,9 @@ let account: Account | null = null
 let state: AccountState = 'pending'
 let providers: Provider[] = []
 let syncTimer: number | undefined
+let pendingLibrary: Library | null = null
+let fetchedAt = 0
+let fetching = false
 const accountListeners = new Set<() => void>()
 
 function readCachedAccount(): Account | null {
@@ -170,6 +173,7 @@ function setAccount(next: Account | null, nextState: AccountState): void {
     if (!next && syncTimer) {
         window.clearTimeout(syncTimer)
         syncTimer = undefined
+        pendingLibrary = null
     }
     account = next
     state = nextState
@@ -187,19 +191,75 @@ export function onAccountChange(listener: () => void): void {
     accountListeners.add(listener)
 }
 
+const REFETCH_INTERVAL = 30_000
+const KEEPALIVE_LIMIT = 64 * 1024
+
 async function fetchLibrary(): Promise<Library | null> {
+    fetchedAt = Date.now()
     const result = await apiRequest<{ library: Library }>('/api/library')
     return result?.library ?? null
+}
+
+function libraryBody(library: Library): string {
+    return JSON.stringify({ library })
 }
 
 async function syncLibrary(library: Library): Promise<void> {
     const result = await apiRequest('/api/library', {
         method: 'PUT',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ library })
+        body: libraryBody(library)
     })
 
     if (!result) showNotice(t('app.savedLocally'))
+}
+
+/**
+ * @name flushLibrarySync
+ * @description Sends a debounced library sync right away, for a page that is being hidden or
+ * closed. Uses a keepalive request so it outlives the page, unless the body is over the
+ * browser's keepalive limit, where a normal request is the best that can be done.
+ * @example
+ * window.addEventListener('pagehide', flushLibrarySync)
+ */
+export function flushLibrarySync(): void {
+    if (!syncTimer || !pendingLibrary) return
+    window.clearTimeout(syncTimer)
+    syncTimer = undefined
+    const library = pendingLibrary
+    pendingLibrary = null
+    const body = libraryBody(library)
+    if (new TextEncoder().encode(body).byteLength > KEEPALIVE_LIMIT) {
+        void syncLibrary(library)
+        return
+    }
+    fetch(apiUrl('/api/library'), {
+        method: 'PUT',
+        headers: { 'content-type': 'application/json' },
+        body,
+        keepalive: true,
+        credentials: 'include'
+    }).catch(noop)
+}
+
+/**
+ * @name refetchLibrary
+ * @description Fetches the account's library again when signed in, at most once every 30
+ * seconds and never twice at once. Resolves to null when skipped or failed.
+ * @example
+ * const remote = await refetchLibrary()
+ */
+export async function refetchLibrary(now = Date.now()): Promise<Library | null> {
+    if (!account || fetching || now - fetchedAt < REFETCH_INTERVAL) return null
+    fetching = true
+    try {
+        return await fetchLibrary()
+    } catch {
+        noop()
+        return null
+    } finally {
+        fetching = false
+    }
 }
 
 export function beginSignIn(provider: OAuthProvider): void {
@@ -216,7 +276,10 @@ export async function signOut(): Promise<void> {
 export function scheduleLibrarySync(library: Library): void {
     if (!account) return
     if (syncTimer) window.clearTimeout(syncTimer)
+    pendingLibrary = library
     syncTimer = window.setTimeout(() => {
+        syncTimer = undefined
+        pendingLibrary = null
         void syncLibrary(library)
     }, 600)
 }

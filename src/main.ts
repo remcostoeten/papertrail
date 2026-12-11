@@ -8,6 +8,7 @@ import { claimExampleRequest, wireLibrary } from '@/ui/library/render-library'
 import { wireSectionNav } from '@/ui/editor/render-nav'
 import { wireToolbar } from '@/ui/toolbar/render-toolbar'
 import { wireInlineEdit } from '@/ui/preview/inline-edit'
+import { wireLiveSync } from '@/app/live-sync'
 import { setRefreshers } from '@/app/refresh'
 import { renderAll, renderEditorOnly, renderPreviewOnly } from '@/app/render'
 import { initializeAccount, isSignedIn, onAccountChange } from '@/storage/account-sync'
@@ -18,7 +19,9 @@ import { claimCopyRequest, settleCopyRequest } from '@/app/copy-shared'
 import { startI18n } from '@/i18n/start'
 import { onLocaleChange } from '@/i18n/locale'
 import { refreshAll } from '@/app/refresh'
+import { registerServiceWorker } from '@/pwa/register'
 
+registerServiceWorker()
 startI18n()
 
 setRefreshers({ all: renderAll, preview: renderPreviewOnly, editor: renderEditorOnly })
@@ -38,6 +41,7 @@ wireToolbar()
 wireLibrary()
 wireSectionNav()
 wireInlineEdit()
+wireLiveSync()
 wireBuildInfo('buildInfo')
 const showingExample = claimExampleRequest()
 

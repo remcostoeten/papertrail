@@ -58,11 +58,25 @@ async function handlePage(request: Request, env: Env): Promise<Response> {
         : response
 }
 
+/** Browsers must revalidate the script on every check, or a deploy would not replace the cache. */
+async function handleServiceWorker(request: Request, env: Env): Promise<Response> {
+    const script = await env.ASSETS.fetch(request)
+    const headers = new Headers(script.headers)
+    headers.set('cache-control', 'no-cache')
+    if (script.ok) headers.set('content-type', 'text/javascript; charset=utf-8')
+    return new Response(script.body, {
+        status: script.status,
+        statusText: script.statusText,
+        headers
+    })
+}
+
 async function route(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(request.url)
     const canonical = canonicalRedirect(url, env)
     if (canonical) return canonical
     if (url.pathname.startsWith('/api/')) return handleApi(request, env, ctx)
+    if (url.pathname === '/sw.js') return handleServiceWorker(request, env)
     const sharePath = /^\/s\/([^/]*)\/?$/.exec(url.pathname)
     if (sharePath) return handleSharePage(request, env, sharePath[1])
     return localeRedirect(request, url) ?? handlePage(request, env)

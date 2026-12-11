@@ -1,7 +1,7 @@
 import { showNotice } from '@/ui/dom/notice'
 import { primeHistory, recordHistory } from '@/core/history'
 import { currentDraft, migrate } from '@/core/state'
-import { mergeLibraries, recordDeletion } from '@/core/merge'
+import { mergeLibraries, recordDeletion, tombstonesOf } from '@/core/merge'
 import { addAutomaticRevision } from '@/core/recovery'
 import { LocalDraftStore } from '@/storage/local-draft-store'
 import { scheduleLibrarySync } from '@/storage/account-sync'
@@ -44,6 +44,57 @@ export function mergeLibrary(remote: Library): void {
     library.drafts.forEach(entry => persistedStates.set(entry.id, JSON.stringify(entry.data)))
     store.save(library)
     scheduleLibrarySync(library)
+}
+
+export type Absorbed = {
+    changed: boolean
+    currentChanged: boolean
+    ahead: boolean
+}
+
+function versionKey(lib: Library): string {
+    const drafts = lib.drafts.map(entry => `${entry.id}:${entry.updated}`).sort()
+    const stones = tombstonesOf(lib)
+        .map(stone => `${stone.id}:${stone.at}`)
+        .sort()
+    return JSON.stringify([drafts, stones])
+}
+
+/**
+ * @name absorbLibrary
+ * @description Merges a library written by another tab or device into the live one. The live
+ * resume and its undo history are kept unless the current draft itself changed. `ahead` says the
+ * merged library holds writes the incoming copy lacks, so the caller should save or sync it.
+ * Nothing is persisted here, which is what keeps two tabs from echoing each other.
+ * @example
+ * const result = absorbLibrary(remote)
+ * if (result.ahead) store.save(library)
+ */
+export function absorbLibrary(remote: Library, now = Date.now()): Absorbed {
+    const before = versionKey(library)
+    const currentId = library.currentId
+    const currentUpdated = draft().updated
+    const merged = mergeLibraries(library, remote, now)
+    const after = versionKey(merged)
+    const ahead = after !== versionKey(remote)
+    if (after === before) return { changed: false, currentChanged: false, ahead }
+
+    library.drafts = merged.drafts
+    library.currentId = merged.currentId
+    library.deleted = merged.deleted
+    const entry = draft()
+    const currentChanged = entry.id !== currentId || entry.updated !== currentUpdated
+    library.drafts.forEach(other => {
+        if (other.id !== entry.id) persistedStates.set(other.id, JSON.stringify(other.data))
+    })
+    if (currentChanged) {
+        state = migrate(entry.data)
+        persistedStates.set(entry.id, JSON.stringify(state))
+        primeHistory(state)
+    } else {
+        entry.data = state
+    }
+    return { changed: true, currentChanged, ahead }
 }
 
 export function replaceLibrary(next: Library, now = Date.now()): void {

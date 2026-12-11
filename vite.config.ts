@@ -3,6 +3,7 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { fileURLToPath, URL } from 'node:url'
 import { defineConfig, type Plugin } from 'vite-plus'
 import { viteSingleFile } from 'vite-plugin-singlefile'
+import { type BundleFiles, serviceWorkerSource } from './src/pwa/precache'
 
 /** Reads the working tree at build time; a tarball with no `.git` still has to build. */
 function git(args: string[]): string {
@@ -120,6 +121,28 @@ function sitemapLastmod(): Plugin {
                 }
             )
             writeFileSync(path, stamped)
+        }
+    }
+}
+
+/** Writes `sw.js` with the editor's hashed files, which only exist once the bundle does. */
+function serviceWorker(): Plugin {
+    let outDir = 'dist'
+    return {
+        name: 'papertrail-service-worker',
+        apply: 'build',
+        configResolved(config) {
+            outDir = config.build.outDir
+        },
+        writeBundle(_options, bundle) {
+            const template = readFileSync(
+                fileURLToPath(new URL('./src/pwa/service-worker.js', import.meta.url)),
+                'utf8'
+            )
+            writeFileSync(
+                fileURLToPath(new URL(`./${outDir}/sw.js`, import.meta.url)),
+                serviceWorkerSource(template, bundle as BundleFiles)
+            )
         }
     }
 }
@@ -259,7 +282,7 @@ export default defineConfig(({ mode }) => ({
     plugins:
         mode === 'singlefile'
             ? [inlineHeadIcons(), viteSingleFile(), portableIndex()]
-            : [pageRoutes(), sitemapLastmod()],
+            : [pageRoutes(), sitemapLastmod(), serviceWorker()],
     // `public/` holds the share-link preview card, which only a server can be scraped from.
     publicDir: mode === 'singlefile' ? false : 'public',
     server: {
