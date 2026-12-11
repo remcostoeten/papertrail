@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { basename, extname, join } from 'node:path'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vite-plus/test'
 import { importDocx, importPdf } from '@/import'
 import { buildPdfDoc } from '@/pdf/build-doc'
 import { resumeText } from '@/pdf/coverage'

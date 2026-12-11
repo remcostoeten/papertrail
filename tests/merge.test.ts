@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vite-plus/test'
 import { TOMBSTONE_TTL, mergeLibraries, pruneTombstones, recordDeletion } from '@/core/merge'
 import { defaultResume } from '@/core/state'
 import type { Library } from '@/core/types'

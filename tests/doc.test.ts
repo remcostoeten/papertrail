@@ -1,4 +1,4 @@
-import { beforeAll, describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it } from 'vite-plus/test'
 import { beginContent, closeElem, endContent, ensure, fillRect, newDoc, openElem } from '@/pdf/doc'
 import type { Column, MarkRef, PdfDoc } from '@/pdf/doc'
 import { createFontSet } from '@/pdf/fonts'

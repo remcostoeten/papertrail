@@ -1,0 +1,10 @@
+{
+    "name": "papertrail-worker",
+    "private": true,
+    "type": "module",
+    "devDependencies": {
+        "@cloudflare/vitest-pool-workers": "^0.22.0",
+        "@cloudflare/workers-types": "^5.20260818.1",
+        "vitest": "^4.1.12"
+    }
+}

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vite-plus/test'
 import { bootLibraryApp } from './helpers/app'
 
 function byId<T extends HTMLElement = HTMLElement>(id: string): T {

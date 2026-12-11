@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { fileURLToPath, URL } from 'node:url'
-import { defineConfig, type Plugin } from 'vite'
+import { defineConfig, type Plugin } from 'vite-plus'
 import { viteSingleFile } from 'vite-plugin-singlefile'
 
 /** Reads the working tree at build time; a tarball with no `.git` still has to build. */
@@ -149,6 +149,100 @@ function pageInputs(mode: string): Record<string, string> {
 }
 
 export default defineConfig(({ mode }) => ({
+    fmt: {
+        semi: false,
+        singleQuote: true,
+        printWidth: 100,
+        tabWidth: 4,
+        trailingComma: 'none',
+        endOfLine: 'lf',
+        arrowParens: 'avoid',
+        sortPackageJson: false,
+        ignorePatterns: [
+            'dist',
+            'dist-single',
+            'node_modules',
+            'pnpm-lock.yaml',
+            'reference',
+            'tests/golden',
+            'marketing'
+        ]
+    },
+    lint: {
+        env: {
+            browser: true,
+            es2024: true
+        },
+        categories: {
+            correctness: 'error'
+        },
+        ignorePatterns: [
+            'dist',
+            'dist-single',
+            'node_modules',
+            'reference',
+            'marketing',
+            'dev-menu.config.ts',
+            '**/.wrangler'
+        ],
+        rules: {
+            'func-style': ['error', 'declaration'],
+            'prefer-arrow-callback': 'error',
+            'no-empty': [
+                'error',
+                {
+                    allowEmptyCatch: false
+                }
+            ],
+            'no-nested-ternary': 'error',
+            'unicorn/no-new-array': 'off',
+            'no-var': 'error',
+            'prefer-const': 'error',
+            eqeqeq: ['error', 'smart'],
+            'typescript/consistent-type-definitions': ['error', 'type'],
+            'typescript/consistent-type-imports': [
+                'error',
+                {
+                    prefer: 'type-imports',
+                    fixStyle: 'inline-type-imports'
+                }
+            ],
+            'no-unused-vars': [
+                'error',
+                {
+                    argsIgnorePattern: '^_',
+                    varsIgnorePattern: '^_'
+                }
+            ],
+            'vite-plus/prefer-vite-plus-imports': 'error'
+        },
+        overrides: [
+            {
+                files: ['scripts/**', 'vite.config.ts', 'worker/**'],
+                env: {
+                    node: true
+                }
+            },
+            {
+                files: ['worker/**'],
+                rules: {
+                    'vite-plus/prefer-vite-plus-imports': 'off'
+                }
+            },
+            {
+                files: ['**/*.d.ts'],
+                rules: {
+                    'typescript/consistent-type-definitions': 'off'
+                }
+            }
+        ],
+        jsPlugins: [
+            {
+                name: 'vite-plus',
+                specifier: 'vite-plus/oxlint-plugin'
+            }
+        ]
+    },
     // The portable build is opened straight off disk; the hosted one is served from the
     // Worker root and has to keep working at /s/<token>, where relative paths would not.
     base: mode === 'singlefile' ? './' : '/',
@@ -184,6 +278,8 @@ export default defineConfig(({ mode }) => ({
         assetsInlineLimit: mode === 'singlefile' ? 1024 * 1024 : 4096
     },
     test: {
-        include: ['tests/**/*.test.ts']
+        include: ['tests/**/*.test.ts'],
+        // Node 25+ ships a global localStorage that shadows jsdom's and is undefined without a file.
+        execArgv: ['--no-experimental-webstorage']
     }
 }))

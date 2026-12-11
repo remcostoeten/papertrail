@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vite-plus/test'
 import { defaultResume } from '@/core/state'
 import { fromJsonResume, isJsonResume, toJsonResume } from '@/interchange/json-resume'
 import type { JsonResume } from '@/interchange/json-resume'

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test'
 import { COPY_PARAM, PENDING_COPY_KEY } from '@/core/constants'
 import { blankResume } from '@/core/state'
 import { bootApp } from './helpers/app'

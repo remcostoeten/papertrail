@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { beforeAll, describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it } from 'vite-plus/test'
 import { buildPdfDoc } from '@/pdf/build-doc'
 import { beginContent, endContent, keepTogether, newDoc, openElem, pageBreak } from '@/pdf/doc'
 import type { Column, PdfDoc, StructElem, StructKid } from '@/pdf/doc'

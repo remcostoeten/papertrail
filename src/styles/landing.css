@@ -549,11 +549,7 @@ a {
     isolation: isolate;
     background: var(--panel);
     color: var(--mock-ink);
-    font-family:
-        'Public Sans',
-        system-ui,
-        -apple-system,
-        sans-serif;
+    font-family: 'Public Sans', system-ui, -apple-system, sans-serif;
     font-size: 14px;
     line-height: 1.45;
     text-align: left;

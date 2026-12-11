@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { vi } from 'vitest'
+import { vi } from 'vite-plus/test'
 import type * as AppModule from '@/app/store'
 import type * as RefreshModule from '@/app/refresh'
 import type * as RenderModule from '@/app/render'

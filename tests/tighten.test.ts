@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { beforeAll, describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it } from 'vite-plus/test'
 import { defaultResume } from '@/core/state'
 import { isDetailSection } from '@/core/types'
 import type { Resume } from '@/core/types'

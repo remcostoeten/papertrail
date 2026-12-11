@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { beforeAll, describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it } from 'vite-plus/test'
 import { importPdf } from '@/import/index'
 import { readPdfText } from '@/import/pdf/index'
 import { Lexer, isDict, isName, isString, stringText } from '@/import/pdf/objects'

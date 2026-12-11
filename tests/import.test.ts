@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vite-plus/test'
 import { parseDocument, parseRels } from '@/import/docx'
 import { blocksToResume } from '@/import/to-resume'
 import type { MatrixSection, Resume } from '@/core/types'

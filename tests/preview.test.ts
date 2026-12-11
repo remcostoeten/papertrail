@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vite-plus/test'
 import { STYLES, styleOf } from '@/core/style'
 import { defaultResume } from '@/core/state'
 import { SECTION_PRESETS, buildSection } from '@/ui/editor/presets'

@@ -1,6 +1,6 @@
 import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vite-plus/test'
 import { closeGlyphSet, compositeComponents, glyphData, parseTtf } from '@/font/parse'
 import type { TtfFont } from '@/font/parse'
 import { subsetByGlyphs, subsetFont, subsetTag } from '@/font/subset'

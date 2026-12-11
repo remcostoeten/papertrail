@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vite-plus/test'
 import { fmt, mixWhite, parseHex, rgbOf } from '@/pdf/color'
 
 const FALLBACK: [number, number, number] = [26, 26, 26]

@@ -108,11 +108,7 @@ body {
     background: var(--ground-grad) fixed;
     background-color: var(--ground);
     color: var(--ink);
-    font-family:
-        'Public Sans',
-        system-ui,
-        -apple-system,
-        sans-serif;
+    font-family: 'Public Sans', system-ui, -apple-system, sans-serif;
     font-size: 14px;
     line-height: 1.45;
 }

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { beforeAll, describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it } from 'vite-plus/test'
 import { buildPdfDoc } from '@/pdf/build-doc'
 import { createFontSet } from '@/pdf/fonts'
 import { serializePdf } from '@/pdf/serialize'

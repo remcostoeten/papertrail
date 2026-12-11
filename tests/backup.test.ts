@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vite-plus/test'
 import { createLibraryBackup, parseLibraryBackup } from '@/core/backup'
 import { createNamedRevision } from '@/core/recovery'
 import { defaultResume } from '@/core/state'

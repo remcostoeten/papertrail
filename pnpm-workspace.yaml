@@ -1,3 +1,5 @@
+packages:
+    - worker
 allowBuilds:
     esbuild: true
     workerd: true
@@ -7,3 +9,9 @@ allowBuilds:
 autoInstallPeers: false
 minimumReleaseAgeExclude:
     - '@remcostoeten/analytics@1.7.1'
+catalog:
+    vite: npm:@voidzero-dev/vite-plus-core@8.4.2000
+    vitest: 5.1.2
+    vite-plus: 1.10.0
+overrides:
+    vite@*: 'catalog:'

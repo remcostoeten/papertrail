@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vite-plus/test'
 import { defaultResume } from '@/core/state'
 import { MESSAGES, isMessageKey, type MessageKey } from '@/i18n/messages'
 import { resetLocale, setLocale } from '@/i18n/locale'

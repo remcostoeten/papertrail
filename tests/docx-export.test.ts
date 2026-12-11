@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vite-plus/test'
 import { defaultResume } from '@/core/state'
 import { buildDocx } from '@/interchange/docx'
 import { crc32, writeZip } from '@/interchange/zip-write'
