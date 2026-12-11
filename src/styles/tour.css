@@ -29,6 +29,29 @@ body.touring {
     opacity: 0;
 }
 
+.welcome-tour {
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    overflow: visible;
+    transition:
+        opacity 0.16s ease,
+        display 0.18s allow-discrete,
+        overlay 0.18s allow-discrete;
+}
+.welcome-tour::backdrop {
+    background: transparent;
+}
+.welcome-tour.leaving {
+    pointer-events: none;
+}
+
 .welcome-tour .tour-veil {
     background: color-mix(in srgb, var(--ink) 34%, transparent);
     backdrop-filter: blur(4px);

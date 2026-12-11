@@ -447,48 +447,91 @@ body:has(.library-view.open) .draft-switcher svg {
     box-shadow: inset 1px 0 0 color-mix(in srgb, var(--accent-ink) 25%, transparent);
 }
 
-/* On a phone the bar is two rows: the brand and account, then one horizontally scrolling row
-   of actions. The primary button is sticky at the row's right edge so the scroller never
-   hides it, and the rest slide underneath; its shadow is the only cue that they do. */
+.appbar-more {
+    display: none;
+}
+.menu-check {
+    flex: none;
+    color: var(--accent);
+    visibility: hidden;
+}
+.account-menu-item[aria-checked='true'] .menu-check {
+    visibility: visible;
+}
+
+/* The editor's brand takes whatever the actions leave, so a long draft name truncates instead of
+   wrapping the bar. Wrapping is decided on natural widths, hence the zero basis. */
+.brand:has(.draft-switcher) {
+    flex: 1 1 0;
+}
+.brand:has(.draft-switcher) .brand-home {
+    flex: none;
+}
+
+/* Below this width the labelled buttons would wrap the bar, so they shrink to their icons; their
+   names stay in aria-label and the tooltip. */
+@media (max-width: 1240px) {
+    .appbar .btn-text,
+    .appbar .wide-only {
+        display: none;
+    }
+    .appbar-actions .btn:has(.btn-text) {
+        padding: 7px 9px;
+    }
+}
+
+/* Theme, print and language move into the overflow menu so the bar stays one row. */
+@media (max-width: 960px) {
+    .appbar-overflow {
+        display: none;
+    }
+    .appbar-more {
+        display: inline-flex;
+    }
+    .appbar-more .account-menu {
+        min-width: 220px;
+    }
+}
+
+/* Narrower than this the draft name has no room beside the actions, so the bar becomes two rows:
+   the brand and account, then every remaining action in one row that fits the width. */
+@media (max-width: 860px) {
+    .appbar-actions {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        order: 1;
+        flex-basis: 100%;
+        min-width: 0;
+    }
+    .appbar-actions > * {
+        flex: none;
+    }
+    .appbar-actions .appbar-sep {
+        display: none;
+    }
+    .appbar-actions .btn.icon-only,
+    .appbar-actions .btn:has(.btn-text) {
+        padding: 7px 8px;
+    }
+    .appbar-actions #pdfSplit {
+        margin-left: auto;
+    }
+    /* The status faces share one grid cell, so the widest label sets the button's width. */
+    #pdfBtn .btn-face[data-face='busy'] > span,
+    #pdfBtn .btn-face[data-face='done'] > span {
+        display: none;
+    }
+}
+
 @media (max-width: 640px) {
     .appbar {
         gap: 8px;
         padding: 8px 12px;
     }
-    .appbar-actions {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        order: 1;
-        flex-basis: calc(100% + 24px);
-        margin: 0 -12px;
-        padding: 2px 12px;
-        overflow-x: auto;
-        overscroll-behavior-x: contain;
-        scrollbar-width: none;
-    }
-    .appbar-actions::-webkit-scrollbar {
-        display: none;
-    }
-    .appbar-actions > * {
-        flex: none;
-    }
-    .appbar-actions #pdfSplit {
-        order: 1;
-        position: sticky;
-        right: 0;
-        margin-left: auto;
-        box-shadow: -14px 0 12px -6px var(--panel);
-    }
-    .appbar .wide-only {
-        display: none;
-    }
     .account {
         margin-left: auto;
     }
-    /* Wrapping is decided on the items' natural widths, before any shrinking, so a long draft
-     name would push the account onto its own row. A zero basis keeps them on one line and
-     lets the name take whatever is left. */
     .brand {
         flex: 1 1 0;
     }
@@ -502,14 +545,27 @@ body:has(.library-view.open) .draft-switcher svg {
         right: -4px;
         min-width: 220px;
     }
-    /* The scrolling row clips on both axes, so a menu opened from inside it has to leave it:
-     pinned to the viewport just under the bar, which is itself pinned to the top. */
+    /* A menu anchored to its button would run off a narrow screen, so it is pinned to the
+     viewport just under the bar, which is itself pinned to the top. */
     .appbar-actions .account-menu {
         position: fixed;
         top: calc(var(--appbar-h) + 4px);
         left: 12px;
         right: auto;
         max-width: calc(100vw - 24px);
+    }
+    .appbar-actions .appbar-more .account-menu {
+        left: auto;
+        right: 12px;
+        transform-origin: top right;
+    }
+}
+
+/* Customize stays first in the overflow menu once the row has no room for its button. */
+@media (max-width: 380px) {
+    .appbar-actions #customizeBtn,
+    #newBtn .btn-caret {
+        display: none;
     }
 }
 

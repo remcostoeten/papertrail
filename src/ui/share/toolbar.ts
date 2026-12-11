@@ -2,6 +2,7 @@ import { byId, el } from '@/ui/dom/el'
 import { IC, iconBtn } from '@/ui/dom/icons'
 import { noop } from '@/shared/noop'
 import { measureFit, onFit } from '@/ui/preview/measure-fit'
+import { paperScale } from '@/ui/preview/paper-scale'
 import { onLocaleChange, t } from '@/i18n/locale'
 import { type MessageKey } from '@/i18n/messages'
 import type { Resume } from '@/core/types'
@@ -55,9 +56,8 @@ function storeStep(): void {
 }
 
 /**
- * Everything inside the sheet is sized in percentages and ems off the sheet's own width,
- * so widening the wrapper _is_ the zoom — no transform, and the text stays crisp. The page
- * guides are pixel offsets derived from that width, so the fit has to be measured again.
+ * The sheet keeps its paper layout and is scaled to the wrapper's width, so widening the
+ * wrapper _is_ the zoom: the line breaks stay the exported page's at every step.
  */
 function applyZoom(state: Resume): void {
     const factor = STEPS[step] ?? 1
@@ -78,9 +78,13 @@ function sheetTop(): number {
     return byId('sheet').getBoundingClientRect().top + window.scrollY
 }
 
+function pageOnScreen(): number {
+    return pager.pageHeight * paperScale()
+}
+
 function goToPage(page: number): void {
     const target = Math.min(pager.pages, Math.max(1, page))
-    window.scrollTo({ top: sheetTop() + (target - 1) * pager.pageHeight - 16, behavior: 'smooth' })
+    window.scrollTo({ top: sheetTop() + (target - 1) * pageOnScreen() - 16, behavior: 'smooth' })
 }
 
 function paintPager(): void {
@@ -93,7 +97,7 @@ function paintPager(): void {
 function trackScroll(): void {
     if (!pager.pageHeight || pager.pages < 2) return
     const into = window.scrollY + window.innerHeight / 3 - sheetTop()
-    const page = Math.min(pager.pages, Math.max(1, Math.floor(into / pager.pageHeight) + 1))
+    const page = Math.min(pager.pages, Math.max(1, Math.floor(into / pageOnScreen()) + 1))
     if (page === pager.current) return
     pager.current = page
     paintPager()

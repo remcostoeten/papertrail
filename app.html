@@ -179,7 +179,8 @@
                         class="btn ghost"
                         id="libraryBtn"
                         data-tip="Drafts (Ctrl+B)"
-                        data-i18n-attr="data-tip:app.draftsTip"
+                        aria-label="Drafts"
+                        data-i18n-attr="data-tip:app.draftsTip; aria-label:app.drafts"
                         aria-expanded="false"
                         aria-controls="libraryDrawer"
                     >
@@ -224,7 +225,7 @@
                                 stroke-linejoin="round"
                             />
                         </svg>
-                        <span data-i18n="app.drafts">Drafts</span>
+                        <span class="btn-text" data-i18n="app.drafts">Drafts</span>
                     </button>
                     <div class="appbar-menu">
                         <button
@@ -232,7 +233,8 @@
                             id="newBtn"
                             type="button"
                             data-tip="New résumé, or import one"
-                            data-i18n-attr="data-tip:app.newTip"
+                            aria-label="New"
+                            data-i18n-attr="data-tip:app.newTip; aria-label:app.new"
                             aria-haspopup="menu"
                             aria-expanded="false"
                             aria-controls="newMenu"
@@ -250,7 +252,7 @@
                                     fill="currentColor"
                                 />
                             </svg>
-                            <span data-i18n="app.new">New</span>
+                            <span class="btn-text" data-i18n="app.new">New</span>
                             <svg
                                 data-icon="caret"
                                 class="btn-caret"
@@ -338,7 +340,7 @@
 
                 <div class="appbar-group">
                     <button
-                        class="btn ghost icon-only"
+                        class="btn ghost icon-only appbar-overflow"
                         id="themeBtn"
                         data-tip="Switch theme"
                         aria-label="Switch theme"
@@ -361,7 +363,7 @@
                         </svg>
                     </button>
                     <button
-                        class="btn ghost icon-only"
+                        class="btn ghost icon-only appbar-overflow"
                         id="printBtn"
                         data-tip="Print"
                         aria-label="Print"
@@ -405,7 +407,8 @@
                         class="btn ghost"
                         id="customizeBtn"
                         data-tip="Customize appearance (Ctrl+K)"
-                        data-i18n-attr="data-tip:app.customizeTip"
+                        aria-label="Customize"
+                        data-i18n-attr="data-tip:app.customizeTip; aria-label:app.customize"
                         aria-expanded="false"
                         aria-controls="drawer"
                     >
@@ -438,14 +441,144 @@
                                 fill="currentColor"
                             />
                         </svg>
-                        <span data-i18n="app.customize">Customize</span>
+                        <span class="btn-text" data-i18n="app.customize">Customize</span>
                     </button>
                 </div>
 
-                <span class="appbar-sep" aria-hidden="true"></span>
+                <span class="appbar-sep appbar-overflow" aria-hidden="true"></span>
 
-                <div class="appbar-group appbar-locale">
+                <div class="appbar-group appbar-locale appbar-overflow">
                     <span data-locale-toggle></span>
+                </div>
+
+                <div class="appbar-menu appbar-more">
+                    <button
+                        class="btn ghost icon-only"
+                        id="moreBtn"
+                        type="button"
+                        data-tip="More actions"
+                        aria-label="More actions"
+                        data-i18n-attr="data-tip:app.more; aria-label:app.more"
+                        aria-haspopup="menu"
+                        aria-expanded="false"
+                        aria-controls="moreMenu"
+                    >
+                        <svg
+                            data-icon="more"
+                            width="15"
+                            height="15"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            aria-hidden="true"
+                        >
+                            <path
+                                d="M5 10C3.9 10 3 10.9 3 12C3 13.1 3.9 14 5 14C6.1 14 7 13.1 7 12C7 10.9 6.1 10 5 10Z"
+                                stroke="currentColor"
+                                stroke-width="1.5"
+                            />
+                            <path
+                                d="M19 10C17.9 10 17 10.9 17 12C17 13.1 17.9 14 19 14C20.1 14 21 13.1 21 12C21 10.9 20.1 10 19 10Z"
+                                stroke="currentColor"
+                                stroke-width="1.5"
+                            />
+                            <path
+                                d="M12 10C10.9 10 10 10.9 10 12C10 13.1 10.9 14 12 14C13.1 14 14 13.1 14 12C14 10.9 13.1 10 12 10Z"
+                                stroke="currentColor"
+                                stroke-width="1.5"
+                            />
+                        </svg>
+                    </button>
+                    <div
+                        class="account-menu"
+                        id="moreMenu"
+                        role="menu"
+                        aria-label="More actions"
+                        data-i18n-attr="aria-label:app.more"
+                        hidden
+                    >
+                        <button
+                            class="account-menu-item"
+                            id="moreCustomizeBtn"
+                            type="button"
+                            role="menuitem"
+                        >
+                            <span data-i18n="app.customizeAppearance">Customize appearance</span>
+                            <kbd class="account-menu-hint">Ctrl K</kbd>
+                        </button>
+                        <button
+                            class="account-menu-item"
+                            id="moreThemeBtn"
+                            type="button"
+                            role="menuitem"
+                        >
+                            <span data-i18n="app.switchTheme">Switch theme</span>
+                        </button>
+                        <button
+                            class="account-menu-item"
+                            id="morePrintBtn"
+                            type="button"
+                            role="menuitem"
+                        >
+                            <span data-i18n="app.print">Print</span>
+                        </button>
+                        <div class="account-menu-sep" role="separator"></div>
+                        <div
+                            role="group"
+                            aria-label="Language"
+                            data-i18n-attr="aria-label:common.language"
+                        >
+                            <button
+                                class="account-menu-item"
+                                id="moreLocaleEn"
+                                type="button"
+                                role="menuitemradio"
+                                aria-checked="true"
+                                lang="en"
+                            >
+                                <span>English</span>
+                                <svg
+                                    class="menu-check"
+                                    width="14"
+                                    height="14"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    aria-hidden="true"
+                                >
+                                    <path
+                                        fill-rule="evenodd"
+                                        clip-rule="evenodd"
+                                        d="M20.03 5.72C20.32 6.01 20.32 6.49 20.03 6.78L9.53 17.28C9.24 17.57 8.76 17.57 8.47 17.28L3.97 12.78C3.68 12.49 3.68 12.01 3.97 11.72C4.26 11.43 4.74 11.43 5.03 11.72L9 15.69L18.97 5.72C19.26 5.43 19.74 5.43 20.03 5.72Z"
+                                        fill="currentColor"
+                                    />
+                                </svg>
+                            </button>
+                            <button
+                                class="account-menu-item"
+                                id="moreLocaleNl"
+                                type="button"
+                                role="menuitemradio"
+                                aria-checked="false"
+                                lang="nl"
+                            >
+                                <span>Nederlands</span>
+                                <svg
+                                    class="menu-check"
+                                    width="14"
+                                    height="14"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    aria-hidden="true"
+                                >
+                                    <path
+                                        fill-rule="evenodd"
+                                        clip-rule="evenodd"
+                                        d="M20.03 5.72C20.32 6.01 20.32 6.49 20.03 6.78L9.53 17.28C9.24 17.57 8.76 17.57 8.47 17.28L3.97 12.78C3.68 12.49 3.68 12.01 3.97 11.72C4.26 11.43 4.74 11.43 5.03 11.72L9 15.69L18.97 5.72C19.26 5.43 19.74 5.43 20.03 5.72Z"
+                                        fill="currentColor"
+                                    />
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
                 </div>
 
                 <div class="btn-pair" id="pdfSplit">

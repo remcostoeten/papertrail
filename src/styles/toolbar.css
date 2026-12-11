@@ -194,6 +194,11 @@
         transition: opacity 120ms ease;
     }
 }
+/* A touch screen has no hover to reveal the labels, so the rail stays open there and reserves
+   its open width, which keeps it from covering or reflowing the sheet. */
+/* Below 900px the rail is a horizontal strip with each label under its icon. It scrolls when the
+   labels do not fit, with a fade on the edge that has more; the tools are static so their
+   popovers belong to `.stage-tools` and the scrolling strip does not clip them. */
 @media (max-width: 900px) {
     .stage {
         padding: 12px 16px 80px;
@@ -219,16 +224,73 @@
         width: auto;
         flex-direction: row;
         overflow-x: auto;
+        overscroll-behavior-x: contain;
+        scrollbar-width: none;
     }
-    .tool-btn {
-        width: 34px;
-        grid-template-columns: 34px;
-    }
-    .tool-label {
+    .tools-rail::-webkit-scrollbar {
         display: none;
     }
+    .stage-tools::before,
+    .stage-tools::after {
+        content: '';
+        position: absolute;
+        z-index: 1;
+        top: 1px;
+        bottom: 1px;
+        width: 28px;
+        pointer-events: none;
+        opacity: 0;
+        transition: opacity 150ms ease;
+    }
+    .stage-tools::before {
+        left: 1px;
+        border-radius: 9px 0 0 9px;
+        background: linear-gradient(to right, var(--panel), transparent);
+    }
+    .stage-tools::after {
+        right: 1px;
+        border-radius: 0 9px 9px 0;
+        background: linear-gradient(to left, var(--panel), transparent);
+    }
+    .stage-tools[data-fade-start]::before,
+    .stage-tools[data-fade-end]::after {
+        opacity: 1;
+    }
+    .tool {
+        position: static;
+        flex: none;
+    }
+    .tool:first-child {
+        margin-left: auto;
+    }
+    .tool-btn {
+        width: auto;
+        min-width: 52px;
+        height: auto;
+        grid-template-columns: 1fr;
+        justify-items: center;
+        row-gap: 3px;
+        padding: 6px 6px 5px;
+    }
+    .tool-label,
+    .stage-tools:hover .tool-label,
+    .stage-tools:focus-within .tool-label,
+    .stage-tools:has(.tool.open) .tool-label {
+        opacity: 1;
+        transform: none;
+        font-size: 10.5px;
+        line-height: 1.2;
+        transition: none;
+    }
+    .tool-label > span {
+        padding: 0;
+    }
+    .tool-dot {
+        left: calc(50% + 3px);
+        top: 17px;
+    }
     .tool-spacer {
-        margin: 0 0 0 6px;
+        margin: 0 auto 0 6px;
         padding: 0 0 0 6px;
         border-top: none;
         border-left: 1px solid var(--line);
@@ -246,50 +308,21 @@
     }
     .tool-pop::after,
     .tool-up .tool-pop::after {
-        top: -6px;
-        bottom: auto;
-        right: auto;
-        left: calc(50% - 5px);
-        transform: rotate(-45deg);
+        display: none;
     }
 }
 @media (max-width: 640px) {
     .stage {
         padding: 10px 10px 64px;
     }
-    /* A popover centred on its own button runs off the screen at the ends of the row, so
-     it spans the toolbar instead — which means the toolbar must not clip it. The row stays
-     a single line (it is sticky, and every row costs the sheet height) by letting the
-     buttons shrink on the narrowest phones. */
     .stage-tools {
         align-self: stretch;
     }
-    .tools-rail {
-        overflow: visible;
-        display: flex;
-        justify-content: center;
-        gap: 2px;
-    }
-    .tool {
-        position: static;
-        flex: 1 1 0;
-        min-width: 0;
-        max-width: 44px;
-    }
     .tool-btn {
-        width: 100%;
-        grid-template-columns: 1fr;
-        height: 40px;
+        min-width: 48px;
+        padding: 6px 4px 5px;
     }
-    .tool-dot {
-        left: calc(50% + 3px);
-        top: 23px;
-    }
-    .tool-spacer {
-        margin: 0;
-        padding: 0;
-        border: none;
-    }
+    /* A popover centred on the strip would still run off a phone, so it spans the strip. */
     .tool-pop,
     .tool-up .tool-pop {
         left: 0;
@@ -299,9 +332,5 @@
     }
     .tool.open .tool-pop {
         transform: translateY(0);
-    }
-    .tool-pop::after,
-    .tool-up .tool-pop::after {
-        display: none;
     }
 }

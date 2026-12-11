@@ -4,6 +4,7 @@ import { isBusy, withButtonStatus } from '@/ui/dom/button-status'
 import { COPY_PARAM } from '@/core/constants'
 import { migrate } from '@/core/state'
 import { renderPreview } from '@/ui/preview/render-preview'
+import { wirePaperScale } from '@/ui/preview/paper-scale'
 import { fileNameFor } from '@/pdf/photo'
 import { downloadPdf, renderPdf } from '@/pdf/render-pdf'
 import { inlineText } from '@/shared/sanitize'
@@ -92,16 +93,6 @@ function wireCopy(token: string): void {
     })
 }
 
-/** The page guides are pixel offsets derived from the sheet's width, so a rotation or a
- *  window resize leaves them pointing at the wrong lines until the sheet is laid out again. */
-function wireReflow(state: Resume): void {
-    let timer: number | undefined
-    window.addEventListener('resize', () => {
-        if (timer) clearTimeout(timer)
-        timer = window.setTimeout(() => draw(state), 150)
-    })
-}
-
 function wireHeader(shared: SharedResume, state: Resume): void {
     document.querySelector('title')?.removeAttribute('data-i18n')
     byId('shareName').textContent = shared.name
@@ -151,9 +142,9 @@ async function show(): Promise<void> {
     byId('shareMessage').hidden = true
     showTransient(byId('shareSheetWrap'))
 
+    wirePaperScale(byId('sheet'))
     draw(state)
     wireCopy(token)
-    wireReflow(state)
 
     const download = downloader(shared, state, token)
     byId('pdfBtn').addEventListener('click', download)

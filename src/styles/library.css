@@ -412,7 +412,6 @@
     position: absolute;
     top: 0;
     left: 0;
-    width: 820px;
     min-height: 0;
     aspect-ratio: var(--page-ratio, 210 / 297);
     box-shadow: none;

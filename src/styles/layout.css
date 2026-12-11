@@ -37,6 +37,25 @@
 .mobile-tabs {
     display: none;
 }
+@media (min-width: 901px) and (max-width: 1199px) {
+    .workspace {
+        grid-template-columns: minmax(320px, 440px) minmax(0, 1fr);
+        grid-template-rows: auto minmax(0, 1fr);
+        grid-template-areas:
+            'nav stage'
+            'editor stage';
+    }
+    .section-nav {
+        grid-area: nav;
+        border-right: 1px solid var(--line);
+    }
+    .editor {
+        grid-area: editor;
+    }
+    .stage {
+        grid-area: stage;
+    }
+}
 /* Below 900px the page itself scrolls. The panes must stop being scroll containers, or
    anything sticky inside them (the stage toolbar) is confined to a pane that never moves. */
 @media (max-width: 900px) {

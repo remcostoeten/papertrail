@@ -112,12 +112,3 @@
 .sheet[data-template='compact'] {
     line-height: 1.42;
 }
-
-/* A sidebar or a margin column is a third of the page; on a phone that is a few words
-   wide, so both layouts fall back to one column. The PDF keeps its columns regardless. */
-@media (max-width: 640px) {
-    .sheet[data-layout='sidebar'] .r-cols,
-    .sheet[data-layout='ledger'] .r-section {
-        grid-template-columns: minmax(0, 1fr);
-    }
-}

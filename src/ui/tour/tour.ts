@@ -35,7 +35,7 @@ let steps: TourStep[] = []
 let index = 0
 let settleTimers: number[] = []
 let lastFocus: HTMLElement | null = null
-let welcome: HTMLElement | null = null
+let welcome: HTMLDialogElement | null = null
 let welcomeLabels: [HTMLElement, MessageKey][] = []
 let stopRelabel: (() => void) | null = null
 
@@ -219,7 +219,6 @@ function relabel(): void {
     welcomeLabels.forEach(([node, key]) => {
         node.textContent = t(key)
     })
-    welcome?.setAttribute('aria-label', t('tour.start.label'))
 }
 
 function watchLocale(): void {
@@ -344,16 +343,15 @@ function closeWelcome(): void {
     welcome = null
     welcomeLabels = []
     unwatchLocale()
-    document.removeEventListener('keydown', onWelcomeKey, true)
     document.body.classList.remove('touring')
     dying.classList.add('leaving')
+    if (dying.open) dying.close()
     window.setTimeout(() => dying.remove(), 180)
     markTourSeen()
     lastFocus?.focus({ preventScroll: true })
 }
 
-function onWelcomeKey(event: KeyboardEvent): void {
-    if (event.key !== 'Escape') return
+function onWelcomeCancel(event: Event): void {
     event.preventDefault()
     closeWelcome()
 }
@@ -385,15 +383,11 @@ function welcomeAction(
     )
 }
 
-function buildWelcome(): HTMLElement {
+function buildWelcome(): HTMLDialogElement {
     const card = el(
         'div',
         {
             class: 'welcome-card',
-            role: 'dialog',
-            'aria-modal': 'true',
-            'aria-labelledby': 'welcomeTitle',
-            'aria-describedby': 'welcomeBody',
             onclick: (event: MouseEvent) => event.stopPropagation()
         },
         [
@@ -434,10 +428,17 @@ function buildWelcome(): HTMLElement {
         ]
     )
 
-    return el('div', { class: 'tour welcome-tour', 'aria-label': t('tour.start.label') }, [
-        el('div', { class: 'tour-veil', onclick: closeWelcome }),
-        card
-    ])
+    return el(
+        'dialog',
+        {
+            class: 'tour welcome-tour',
+            'aria-labelledby': 'welcomeTitle',
+            'aria-describedby': 'welcomeBody',
+            oncancel: onWelcomeCancel,
+            onclose: closeWelcome
+        },
+        [el('div', { class: 'tour-veil', onclick: closeWelcome }), card]
+    )
 }
 
 function startWelcome(): void {
@@ -447,12 +448,9 @@ function startWelcome(): void {
     watchLocale()
     document.body.appendChild(welcome)
     document.body.classList.add('touring')
-    document.addEventListener('keydown', onWelcomeKey, true)
+    welcome.showModal()
+    welcome.querySelector<HTMLButtonElement>('.welcome-action')?.focus()
     window.setTimeout(() => welcome?.classList.add('shown'), 0)
-    window.setTimeout(
-        () => welcome?.querySelector<HTMLButtonElement>('.welcome-action')?.focus(),
-        0
-    )
 }
 
 export function startTour(): void {

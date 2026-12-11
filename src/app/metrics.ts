@@ -1,7 +1,5 @@
 import { byId } from '@/ui/dom/el'
-import { refreshPreview } from '@/app/refresh'
-
-const RESIZE_DELAY = 150
+import { wirePaperScale } from '@/ui/preview/paper-scale'
 
 /**
  * The app bar, the view tabs and the section navigator stack as sticky layers, and on a
@@ -19,12 +17,5 @@ export function wireMetrics(): void {
     observer.observe(byId('appbar'))
     observer.observe(byId('viewTabs'))
     publishChromeHeights()
-
-    // The page guides and the fit badge are derived from the sheet's pixel width, so a
-    // rotation or a window resize invalidates them until the preview is measured again.
-    let timer: number | undefined
-    window.addEventListener('resize', () => {
-        if (timer) clearTimeout(timer)
-        timer = window.setTimeout(refreshPreview, RESIZE_DELAY)
-    })
+    wirePaperScale(byId('sheet'))
 }

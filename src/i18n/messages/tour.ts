@@ -37,7 +37,6 @@ export const en = {
     'tour.next': 'Next',
     'tour.finish': 'Start writing',
 
-    'tour.start.label': 'Get started',
     'tour.start.title': 'How do you want to start?',
     'tour.start.body': 'No account needed. Your draft is saved in this browser.',
     'tour.start.import': 'Import a résumé',
@@ -87,7 +86,6 @@ export const nl: Translation<typeof en> = {
     'tour.next': 'Volgende',
     'tour.finish': 'Aan de slag',
 
-    'tour.start.label': 'Aan de slag',
     'tour.start.title': 'Hoe wil je beginnen?',
     'tour.start.body': 'Geen account nodig. Je concept wordt in deze browser bewaard.',
     'tour.start.import': 'Een cv importeren',

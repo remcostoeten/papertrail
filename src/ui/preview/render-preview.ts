@@ -14,6 +14,7 @@ import type {
     MatrixSection,
     Resume,
     Section,
+    Settings,
     TagSection
 } from '@/core/types'
 import { type EditTarget, editSpan, editable } from './editable'
@@ -36,6 +37,18 @@ const HAIRLINE = '#c4cbd3'
 /** Font-size multipliers the stylesheet applies, needed to convert a base-em gap to a local one. */
 const CONTACT_SCALE = 0.82
 const MATRIX_SCALE = 0.92
+const PX_PER_PT = 96 / 72
+
+/**
+ * @name paperWidth
+ * @description The page's real width in CSS pixels, the width every sheet is typeset at
+ * before it is scaled to the room it is shown in.
+ * @example
+ * const scale = card.clientWidth / paperWidth(resume.settings)
+ */
+export function paperWidth(settings: Settings): number {
+    return geometryOf(settings).w * PX_PER_PT
+}
 
 /**
  * Publishes the style tokens as custom properties, so the stylesheet reads the same
@@ -542,6 +555,7 @@ export function renderSheet(sheet: HTMLElement, state: Resume): void {
     sheet.style.setProperty('--pad-x', `${(geo.ml / geo.w) * 100}%`)
     sheet.style.setProperty('--pad-y', `${(geo.mt / geo.w) * 100}%`)
     sheet.style.setProperty('--page-ratio', `${geo.w} / ${geo.h}`)
+    sheet.style.setProperty('--paper-w', `${paperWidth(s)}px`)
     sheet.setAttribute('data-template', s.template || 'classic')
     sheet.setAttribute('lang', s.lang || 'en')
 

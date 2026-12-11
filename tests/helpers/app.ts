@@ -13,7 +13,22 @@ export type AppHarness = {
 
 type Setup<T extends object> = (harness: AppHarness) => Promise<T> | T
 
+function installDialogPolyfill(): void {
+    const proto = HTMLDialogElement.prototype
+    if (typeof proto.showModal === 'function') return
+    // jsdom 30 ships HTMLDialogElement without showModal() or close().
+    proto.showModal = function showModal(this: HTMLDialogElement) {
+        this.setAttribute('open', '')
+    }
+    proto.close = function close(this: HTMLDialogElement) {
+        if (!this.hasAttribute('open')) return
+        this.removeAttribute('open')
+        this.dispatchEvent(new Event('close'))
+    }
+}
+
 function mountDocument(): void {
+    installDialogPolyfill()
     const html = readFileSync(join(process.cwd(), 'app.html'), 'utf8')
     const body = /<body>([\s\S]*)<\/body>/.exec(html)?.[1] ?? ''
     document.body.innerHTML = body

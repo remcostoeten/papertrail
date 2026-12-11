@@ -11,7 +11,8 @@ function alternateHref(locale: Locale): string | null {
     return link?.href ?? null
 }
 
-function switchTo(locale: Locale): void {
+/** Sets the interface language, moving to the page's other-language URL when it has one. */
+export function switchLocale(locale: Locale): void {
     setLocale(locale)
     const href = alternateHref(locale)
     if (href && href !== location.href) location.assign(href)
@@ -31,7 +32,7 @@ export function buildLocaleToggle(): HTMLElement {
             'data-tip': NAMES[locale],
             'aria-pressed': String(locale === getLocale()),
             text: locale.toUpperCase(),
-            onclick: () => switchTo(locale)
+            onclick: () => switchLocale(locale)
         })
     )
     const group = el('div', { class: 'locale-toggle', role: 'group' }, buttons)

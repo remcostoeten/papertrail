@@ -1,14 +1,11 @@
 import { el } from '@/ui/dom/el'
-import { renderSheet } from '@/ui/preview/render-preview'
+import { paperWidth, renderSheet } from '@/ui/preview/render-preview'
 import type { Resume } from '@/core/types'
-
-/** The width a sheet is typeset at before it is scaled down into a card. */
-export const THUMB_SHEET_WIDTH = 820
 
 let observer: ResizeObserver | null = null
 
 function fitThumb(thumb: HTMLElement): void {
-    const scale = thumb.clientWidth / THUMB_SHEET_WIDTH
+    const scale = thumb.clientWidth / Number(thumb.dataset.paperWidth)
     thumb.style.setProperty('--thumb-scale', String(scale))
 }
 
@@ -30,6 +27,7 @@ export function draftThumbnail(resume: Resume): HTMLElement {
     const sheet = el('article', { class: 'sheet thumb-sheet', 'aria-hidden': 'true' })
     renderSheet(sheet, resume)
     const thumb = el('div', { class: 'draft-thumb' }, [sheet])
+    thumb.dataset.paperWidth = String(paperWidth(resume.settings))
     observerFor()?.observe(thumb)
     return thumb
 }

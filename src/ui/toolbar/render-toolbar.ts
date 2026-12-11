@@ -196,6 +196,14 @@ export function renderToolbarState(state: Resume): void {
     })
 }
 
+function syncRailFade(): void {
+    const anchor = toolbar?.parentElement
+    if (!toolbar || !anchor) return
+    const { scrollLeft, scrollWidth, clientWidth } = toolbar
+    anchor.toggleAttribute('data-fade-start', scrollLeft > 1)
+    anchor.toggleAttribute('data-fade-end', scrollLeft + clientWidth < scrollWidth - 1)
+}
+
 export function wireToolbar(): void {
     const anchor = document.getElementById(TOOLBAR_ID)
     if (!anchor) return
@@ -223,6 +231,9 @@ export function wireToolbar(): void {
     )
     more.style.setProperty('--i', String(TOOLS.length))
     toolbar.appendChild(el('div', { class: 'tool tool-spacer' }, [more]))
+
+    toolbar.addEventListener('scroll', syncRailFade, { passive: true })
+    new ResizeObserver(syncRailFade).observe(toolbar)
 
     document.addEventListener('click', e => {
         const target = e.target as Node | null

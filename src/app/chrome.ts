@@ -8,6 +8,8 @@ import { exportPdf, previewPdf } from '@/pdf/export-pdf'
 import { refreshAll, refreshPreview } from '@/app/refresh'
 import { startTour } from '@/ui/tour/tour'
 import { loadNextExample, newDraft, startImport } from '@/ui/library/render-library'
+import { getLocale, onLocaleChange, type Locale } from '@/i18n/locale'
+import { switchLocale } from '@/ui/dom/locale-toggle'
 
 type View = 'edit' | 'preview'
 
@@ -30,7 +32,8 @@ export function setView(view: View): void {
 const menus: [trigger: string, menu: string][] = [
     ['accountBtn', 'accountMenu'],
     ['signInBtn', 'signInMenu'],
-    ['newBtn', 'newMenu']
+    ['newBtn', 'newMenu'],
+    ['moreBtn', 'moreMenu']
 ]
 
 const drawers: [drawer: string, trigger: string][] = [
@@ -39,6 +42,8 @@ const drawers: [drawer: string, trigger: string][] = [
 ]
 
 let drawerReturnFocus: HTMLElement | null = null
+
+const MENU_ITEM_SELECTOR = '[role="menuitem"], [role="menuitemradio"]'
 
 const FOCUSABLE_SELECTOR = [
     'a[href]',
@@ -107,7 +112,7 @@ function wireMenu(triggerId: string, menuId: string): void {
         closeDrawers()
         if (open) {
             showTransient(menu)
-            queueMicrotask(() => menu.querySelector<HTMLElement>('[role="menuitem"]')?.focus())
+            queueMicrotask(() => menu.querySelector<HTMLElement>(MENU_ITEM_SELECTOR)?.focus())
         }
         trigger.setAttribute('aria-expanded', String(open))
     })
@@ -116,7 +121,7 @@ function wireMenu(triggerId: string, menuId: string): void {
         if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return
         e.preventDefault()
         if (isTransientHidden(menu)) trigger.click()
-        const items = [...menu.querySelectorAll<HTMLElement>('[role="menuitem"]')]
+        const items = [...menu.querySelectorAll<HTMLElement>(MENU_ITEM_SELECTOR)]
         const target = e.key === 'ArrowUp' ? items.at(-1) : items[0]
         queueMicrotask(() => target?.focus())
     })
@@ -125,7 +130,7 @@ function wireMenu(triggerId: string, menuId: string): void {
         // A menu can hold a form (the email sign-in). Arrow keys and Tab belong to the field being
         // typed into, not to the menu, or the menu would close mid-entry.
         if (e.key !== 'Escape' && (e.target as HTMLElement).closest('form')) return
-        const items = [...menu.querySelectorAll<HTMLElement>('[role="menuitem"]')]
+        const items = [...menu.querySelectorAll<HTMLElement>(MENU_ITEM_SELECTOR)]
         const index = items.indexOf(document.activeElement as HTMLElement)
         let target: HTMLElement | undefined
         if (e.key === 'ArrowDown') target = items[(index + 1) % items.length]
@@ -302,6 +307,27 @@ function wireShortcuts(): void {
     document.addEventListener('keydown', handleKeydown)
 }
 
+const LOCALE_ITEMS: [itemId: string, locale: Locale][] = [
+    ['moreLocaleEn', 'en'],
+    ['moreLocaleNl', 'nl']
+]
+
+function wireLocaleItems(): void {
+    function paint(): void {
+        LOCALE_ITEMS.forEach(([itemId, locale]) =>
+            byId(itemId).setAttribute('aria-checked', String(locale === getLocale()))
+        )
+    }
+    LOCALE_ITEMS.forEach(([itemId, locale]) =>
+        wireMenuAction(itemId, () => {
+            switchLocale(locale)
+            byId('moreBtn').focus()
+        })
+    )
+    paint()
+    onLocaleChange(paint)
+}
+
 function wireBuildStamp(): void {
     byId('buildStamp').appendChild(buildStamp())
 }
@@ -342,6 +368,19 @@ export function wireChrome(): void {
     wireMenuAction('menuDocxImportBtn', () => startImport('docx'))
     wireMenuAction('menuJsonImportBtn', () => startImport('json'))
     wireMenuAction('menuPasteImportBtn', () => startImport('paste'))
+    wireMenuAction('moreCustomizeBtn', () => {
+        byId('customizeBtn').click()
+        if (drawerReturnFocus) drawerReturnFocus = byId('moreBtn')
+    })
+    wireMenuAction('moreThemeBtn', () => {
+        toggleTheme()
+        byId('moreBtn').focus()
+    })
+    wireMenuAction('morePrintBtn', () => {
+        byId('moreBtn').focus()
+        window.print()
+    })
+    wireLocaleItems()
     wireMenuAction('signOutBtn', () => void signOut())
     menus.forEach(([trigger, menu]) => wireMenu(trigger, menu))
 

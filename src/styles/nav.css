@@ -228,7 +228,7 @@
     scroll-margin-top: 12px;
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1199px) {
     .section-nav {
         flex-direction: row;
         align-items: center;
@@ -237,9 +237,6 @@
         border-bottom: 1px solid var(--line);
         padding: 8px 12px;
         overflow-x: auto;
-        position: sticky;
-        top: var(--chrome-h);
-        z-index: 15;
     }
     .nav-head,
     .nav-foot {
@@ -271,6 +268,13 @@
     }
     .nav-item.active {
         border-color: var(--selected-border);
+    }
+}
+@media (max-width: 900px) {
+    .section-nav {
+        position: sticky;
+        top: var(--chrome-h);
+        z-index: 15;
     }
     .card {
         scroll-margin-top: calc(var(--chrome-h) + 58px);

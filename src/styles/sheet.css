@@ -38,8 +38,16 @@
 .fit-badge[hidden] {
     display: none;
 }
+/* The sheet is typeset at its real paper size and the stack scaled to the room it gets
+   (`wirePaperScale`), so the preview keeps the exported page's line breaks at any width.
+   The margins hand the layout around it the scaled size instead of the paper size. */
 .sheet-stack {
     position: relative;
+    width: fit-content;
+    transform-origin: 0 0;
+    transform: scale(var(--sheet-scale, 1));
+    margin-right: calc(var(--sheet-w, 0px) * (var(--sheet-scale, 1) - 1));
+    margin-bottom: calc(var(--sheet-h, 0px) * (var(--sheet-scale, 1) - 1));
 }
 .page-guides {
     position: absolute;
@@ -50,15 +58,16 @@
     position: absolute;
     left: 0;
     right: 0;
-    border-top: 1px dashed color-mix(in srgb, var(--accent, #0e7569) 55%, transparent);
+    border-top: calc(1px / var(--sheet-scale, 1)) dashed
+        color-mix(in srgb, var(--accent, #0e7569) 55%, transparent);
 }
 .page-guide span {
     position: absolute;
     right: 0;
-    top: 4px;
-    padding: 1px 7px;
-    border-radius: 0 0 6px 6px;
-    font-size: 11px;
+    top: 0.36em;
+    padding: 0.09em 0.64em;
+    border-radius: 0 0 0.55em 0.55em;
+    font-size: calc(11px / var(--sheet-scale, 1));
     font-weight: 600;
     letter-spacing: 0.02em;
     color: #fff;
@@ -67,14 +76,14 @@
 .sheet {
     background: #ffffff;
     color: #1a1a1a;
-    width: 100%;
+    width: var(--paper-w, 100%);
     min-height: 400px;
     box-shadow:
         0 2px 8px rgba(0, 0, 0, 0.14),
         0 18px 48px rgba(0, 0, 0, 0.18);
     padding: var(--pad-y, 7.6%) var(--pad-x, 8.1%);
     font-family: var(--r-body, 'Source Serif 4'), Georgia, serif;
-    font-size: calc(var(--fs, 1) * 1.06em);
+    font-size: calc(var(--fs, 1) * 11pt);
     line-height: 1.5;
     print-color-adjust: exact;
     -webkit-print-color-adjust: exact;
@@ -402,21 +411,4 @@
     outline: none;
     background-color: var(--r-edit-active);
     box-shadow: 0 0 0 3px var(--r-edit-active);
-}
-
-/* On a phone the sheet reflows to the screen width instead of scaling down, so the only
-   things that must give are the ones a page never needed to: unbreakable contact strings
-   and the dates that sit beside an entry title. */
-@media (max-width: 640px) {
-    .sheet {
-        overflow-wrap: break-word;
-    }
-    .r-contact span,
-    .r-dates {
-        white-space: normal;
-    }
-    /* The guides sit where the PDF's pages break, which means nothing once the text reflows. */
-    .page-guides {
-        display: none;
-    }
 }
