@@ -89,7 +89,6 @@ export function mountSwatches(wrap: HTMLElement): void {
         class: 'swatch',
         'aria-label': t('app.customAccent'),
         'data-i18n-attr': 'aria-label:app.customAccent',
-        'aria-pressed': 'false',
         oninput: (e: Event) => {
             getState().settings.accent = (e.target as HTMLInputElement).value
             applySetting()
@@ -222,7 +221,7 @@ export function renderDrawerState(state: Resume): void {
         )
     })
     all<HTMLInputElement>('input.swatch').forEach(input => {
-        input.setAttribute('aria-pressed', String(!isPreset))
+        input.toggleAttribute('data-active', !isPreset)
         if (!isPreset && /^#[0-9a-f]{6}$/i.test(state.settings.accent)) {
             input.value = state.settings.accent
         }

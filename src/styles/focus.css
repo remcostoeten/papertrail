@@ -130,6 +130,7 @@
     opacity: 1;
     animation: none;
     background: var(--focus-surface);
+    box-shadow: var(--focus-inset);
 }
 .nav-link:focus-visible {
     outline: none;
@@ -184,7 +185,8 @@
     box-shadow: 0 0 0 2px color-mix(in srgb, var(--ink) 26%, transparent);
     transform: scale(1.08);
 }
-.swatch[aria-pressed='true']:focus-visible {
+.swatch[aria-pressed='true']:focus-visible,
+.swatch[data-active]:focus-visible {
     box-shadow: 0 0 0 2px color-mix(in srgb, var(--ink) 40%, transparent);
 }
 

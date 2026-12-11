@@ -106,7 +106,7 @@ describe('app shell translation', () => {
             'Klassiek'
         )
         expect(document.querySelector('.tool-more')?.getAttribute('aria-label')).toBe(
-            'Alle weergave-instellingen'
+            'Alle instellingen'
         )
         expect(
             document.querySelector('#swatches button.swatch')?.getAttribute('aria-label')

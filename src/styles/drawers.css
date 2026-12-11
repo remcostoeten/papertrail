@@ -86,7 +86,8 @@
 .swatch:hover {
     transform: scale(1.08);
 }
-.swatch[aria-pressed='true'] {
+.swatch[aria-pressed='true'],
+.swatch[data-active] {
     border-color: var(--panel);
     box-shadow: 0 0 0 2px color-mix(in srgb, var(--ink) 40%, transparent);
 }
@@ -148,12 +149,12 @@ input.swatch::-moz-color-swatch {
     display: flex;
     align-items: center;
     gap: 10px;
-    margin-top: 10px;
+    margin-top: 7px;
 }
 .range-row input[type='range'] {
     flex: 1;
     min-width: 0;
-    height: 18px;
+    height: 24px;
     padding: 0;
     background: transparent;
     accent-color: var(--accent);

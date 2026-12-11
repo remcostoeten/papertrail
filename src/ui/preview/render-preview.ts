@@ -565,7 +565,7 @@ export function renderSheet(sheet: HTMLElement, state: Resume): void {
     const header = el('header', { class: 'r-header' })
     const headText = el('div', { class: 'r-head-text' })
     headText.appendChild(
-        editable(el('h1', { class: 'r-name', html: toInlineHtml(p.name || 'Your Name') }), {
+        editable(el('h2', { class: 'r-name', html: toInlineHtml(p.name || 'Your Name') }), {
             label: t('editor.target.name'),
             get: () => p.name,
             set: value => {

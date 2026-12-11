@@ -1,5 +1,6 @@
 import { getState, persist } from '@/app/store'
 import { el } from '@/ui/dom/el'
+import { IC, icon } from '@/ui/dom/icons'
 import { refreshAll, refreshPreview } from '@/app/refresh'
 import { t } from '@/i18n/locale'
 import { escapeHtml, isEmptyRich, safeHref, sanitizeHtml, toRichHtml } from '@/shared/sanitize'
@@ -188,8 +189,8 @@ export function richField(
             cmd(t('editor.rich.bold'), 'B', 'bold'),
             cmd(t('editor.rich.italic'), '<i>I</i>', 'italic'),
             cmd(t('editor.rich.underline'), '<u>U</u>', 'underline'),
-            cmd(t('editor.rich.bullets'), '&bull;&mdash;', 'insertUnorderedList'),
-            cmd(t('editor.rich.numbered'), '1.', 'insertOrderedList'),
+            cmd(t('editor.rich.bullets'), icon(IC.listBullets).outerHTML, 'insertUnorderedList'),
+            cmd(t('editor.rich.numbered'), icon(IC.listNumbered).outerHTML, 'insertOrderedList'),
             linkBtn,
             cmd(t('editor.rich.clear'), '&#10005;', 'removeFormat')
         ]),

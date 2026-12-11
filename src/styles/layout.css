@@ -34,6 +34,9 @@
     flex: 1;
     min-width: 0;
 }
+.mobile-tabs-nav {
+    display: contents;
+}
 .mobile-tabs {
     display: none;
 }

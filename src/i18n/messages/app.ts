@@ -47,6 +47,7 @@ export const en = {
     'app.preview': 'Preview',
     'app.resumeSections': 'Resume sections',
     'app.resumeEditor': 'Resume editor',
+    'app.viewSwitch': 'Edit or preview',
     'app.resumePreview': 'Resume preview',
     'app.editHint':
         '<span class="pointer-fine">Click</span><span class="pointer-coarse">Tap</span> any value on the page to edit it here.',
@@ -129,7 +130,6 @@ export const en = {
     'app.drawerHint':
         'Everything you type is saved automatically in this browser. Download PDF writes a real, tagged PDF with selectable text and the exact fonts shown here — no print dialog needed.',
     'app.allSettings': 'All settings',
-    'app.allAppearanceSettings': 'All appearance settings',
     'app.allAppearanceSettingsTip': 'All appearance settings (Ctrl+K)',
     'app.templateClassic': 'Classic',
     'app.templatePlain': 'Simple',
@@ -205,6 +205,7 @@ export const nl: Translation<typeof en> = {
     'app.preview': 'Voorbeeld',
     'app.resumeSections': 'Cv-onderdelen',
     'app.resumeEditor': 'Cv-editor',
+    'app.viewSwitch': 'Bewerken of voorbeeld',
     'app.resumePreview': 'Cv-voorbeeld',
     'app.editHint':
         '<span class="pointer-fine">Klik</span><span class="pointer-coarse">Tik</span> op een waarde op de pagina om die hier te bewerken.',
@@ -289,7 +290,6 @@ export const nl: Translation<typeof en> = {
     'app.drawerHint':
         'Alles wat je typt wordt automatisch in deze browser bewaard. PDF downloaden maakt een echte, getagde PDF met selecteerbare tekst en precies de lettertypen die je hier ziet — zonder afdrukvenster.',
     'app.allSettings': 'Alle instellingen',
-    'app.allAppearanceSettings': 'Alle weergave-instellingen',
     'app.allAppearanceSettingsTip': 'Alle weergave-instellingen (Ctrl+K)',
     'app.templateClassic': 'Klassiek',
     'app.templatePlain': 'Eenvoudig',

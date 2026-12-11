@@ -219,9 +219,8 @@ export function wireToolbar(): void {
             type: 'button',
             class: 'tool-btn tool-more',
             'data-tip': t('app.allAppearanceSettingsTip'),
-            'aria-label': t('app.allAppearanceSettings'),
-            'data-i18n-attr':
-                'data-tip:app.allAppearanceSettingsTip; aria-label:app.allAppearanceSettings',
+            'aria-label': t('app.allSettings'),
+            'data-i18n-attr': 'data-tip:app.allAppearanceSettingsTip; aria-label:app.allSettings',
             onclick: () => {
                 closeTools()
                 document.getElementById('customizeBtn')?.click()

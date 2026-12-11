@@ -9,7 +9,7 @@
     --line: #eaeaea;
     --accent: #000000;
     --accent-ink: #ffffff;
-    --focus-border: #d4d4d4;
+    --focus-border: #8a8a8a;
     --selected-border: color-mix(in srgb, var(--accent) 48%, var(--line));
     --selected-ring: color-mix(in srgb, var(--accent) 12%, transparent);
     --field-bg: #f1f1f1;
@@ -22,9 +22,9 @@
     --hover-surface: color-mix(in srgb, var(--panel) 94%, var(--ink));
     --focus-surface: color-mix(in srgb, var(--panel) 89%, var(--ink));
     --active-surface: color-mix(in srgb, var(--panel) 85%, var(--ink));
-    --focus-inset: inset 0 0 0 1px color-mix(in srgb, var(--ink) 15%, transparent);
+    --focus-inset: inset 0 0 0 1px color-mix(in srgb, var(--ink) 50%, transparent);
     --focus-t: 120ms;
-    --danger: #ee0000;
+    --danger: #dc0000;
     --fit-ok-fg: #0f6d3a;
     --fit-ok-bg: #e8f5ec;
     --fit-warn-fg: #8a5a00;
@@ -48,7 +48,7 @@
         --line: #2a2a2a;
         --accent: #ffffff;
         --accent-ink: #000000;
-        --focus-border: #3d3d3d;
+        --focus-border: #7a7a7a;
         --field-bg: #151515;
         --field-bg-hover: #1b1b1b;
         --field-bg-focus: #202020;
@@ -73,7 +73,7 @@
     --line: #2a2a2a;
     --accent: #ffffff;
     --accent-ink: #000000;
-    --focus-border: #3d3d3d;
+    --focus-border: #7a7a7a;
     --field-bg: #151515;
     --field-bg-hover: #1b1b1b;
     --field-bg-focus: #202020;

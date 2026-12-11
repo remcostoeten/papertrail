@@ -861,49 +861,55 @@
         </header>
         <div class="notice" id="saveState" role="status" aria-live="polite" hidden></div>
 
-        <div class="mobile-tabs" id="viewTabs" role="tablist">
-            <button
-                role="tab"
-                id="tabEdit"
-                aria-selected="true"
-                aria-controls="editor"
-                data-i18n="app.edit"
-            >
-                Edit
-            </button>
-            <button
-                role="tab"
-                id="tabPreview"
-                aria-selected="false"
-                aria-controls="preview"
-                tabindex="-1"
-                data-i18n="app.preview"
-            >
-                Preview
-            </button>
-        </div>
+        <nav
+            class="mobile-tabs-nav"
+            aria-label="Edit or preview"
+            data-i18n-attr="aria-label:app.viewSwitch"
+        >
+            <div class="mobile-tabs" id="viewTabs" role="tablist">
+                <button
+                    role="tab"
+                    id="tabEdit"
+                    aria-selected="true"
+                    aria-controls="editor"
+                    data-i18n="app.edit"
+                >
+                    Edit
+                </button>
+                <button
+                    role="tab"
+                    id="tabPreview"
+                    aria-selected="false"
+                    aria-controls="preview"
+                    tabindex="-1"
+                    data-i18n="app.preview"
+                >
+                    Preview
+                </button>
+            </div>
+        </nav>
 
-        <div class="workspace">
+        <main class="workspace">
+            <h1 class="sr-only" data-i18n="app.heading">Papertrail résumé editor</h1>
             <nav
                 class="section-nav"
                 id="sectionNav"
                 aria-label="Resume sections"
                 data-i18n-attr="aria-label:app.resumeSections"
             ></nav>
-            <main
+            <section
                 class="editor"
                 id="editor"
                 tabindex="-1"
                 aria-label="Resume editor"
                 data-i18n-attr="aria-label:app.resumeEditor"
-            ></main>
+            ></section>
             <section
                 class="stage"
                 id="preview"
                 aria-label="Resume preview"
                 data-i18n-attr="aria-label:app.resumePreview"
             >
-                <h1 class="sr-only" data-i18n="app.heading">Papertrail résumé editor</h1>
                 <div class="stage-inner">
                     <div class="sheet-wrap">
                         <div class="sheet-meta">
@@ -932,9 +938,9 @@
                     ></div>
                 </div>
             </section>
-        </div>
+        </main>
 
-        <aside
+        <div
             class="drawer right"
             id="shortcutsDrawer"
             role="dialog"
@@ -972,7 +978,7 @@
                 </button>
             </div>
             <div class="group build-info" id="buildInfo"></div>
-        </aside>
+        </div>
 
         <section
             class="library-view"
@@ -1342,7 +1348,7 @@
             <div class="lib-list" id="libList" data-mode="grid"></div>
         </section>
 
-        <aside
+        <div
             class="drawer right"
             id="drawer"
             role="dialog"
@@ -1465,6 +1471,6 @@
                 real, tagged PDF with selectable text and the exact fonts shown here — no print
                 dialog needed.
             </div>
-        </aside>
+        </div>
     </body>
 </html>
