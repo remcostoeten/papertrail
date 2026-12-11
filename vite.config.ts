@@ -230,12 +230,22 @@ export default defineConfig(({ mode }) => ({
                 }
             },
             {
+                files: ['scripts/**'],
+                rules: {
+                    'typescript/no-base-to-string': 'off',
+                    'typescript/restrict-template-expressions': 'off'
+                }
+            },
+            {
                 files: ['**/*.d.ts'],
                 rules: {
                     'typescript/consistent-type-definitions': 'off'
                 }
             }
         ],
+        options: {
+            typeAware: true
+        },
         jsPlugins: [
             {
                 name: 'vite-plus',
@@ -258,8 +268,7 @@ export default defineConfig(({ mode }) => ({
         port: 5173,
         strictPort: true,
         proxy: {
-            '/api': 'http://localhost:8787',
-            '/_ra': 'http://localhost:8787'
+            '/api': 'http://localhost:8787'
         }
     },
     define: buildInfo(),

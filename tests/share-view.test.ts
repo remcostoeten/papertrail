@@ -32,7 +32,7 @@ async function bootShare(): Promise<{ beacon: ReturnType<typeof vi.fn> }> {
         vi.fn(() => Promise.resolve({ ok: true, json: () => Promise.resolve(shared) }))
     )
     const beacon = vi.fn(() => true)
-    vi.stubGlobal('navigator', { ...navigator, sendBeacon: beacon, clipboard: undefined })
+    vi.stubGlobal('navigator', { sendBeacon: beacon, clipboard: undefined })
 
     await import('@/share')
     await vi.waitFor(() => expect(document.getElementById('shareHeading')?.hidden).toBe(false))

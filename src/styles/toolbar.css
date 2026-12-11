@@ -16,7 +16,7 @@
 .tools-rail {
     position: absolute;
     top: 0;
-    left: 0;
+    right: 0;
     width: var(--rail-w);
     display: flex;
     flex-direction: column;

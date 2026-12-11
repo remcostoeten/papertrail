@@ -8,8 +8,6 @@ import { hideTransient, isTransientHidden, showTransient } from '@/ui/dom/motion
 import { downloadBlob, downloadText } from '@/shared/download'
 import { DOCX_MIME, buildDocx } from '@/interchange/docx'
 import { fromJsonResume, isJsonResume, toJsonResume } from '@/interchange/json-resume'
-import { track } from '@/analytics/track'
-import type { ProductEvent } from '@/analytics/events'
 import type { Draft, Resume } from '@/core/types'
 import type { ImportResult } from '@/import/types'
 import { t } from '@/i18n/locale'
@@ -114,7 +112,6 @@ function handleImport(): void {
 
     if (!importParsed(parsed)) return
     importText.value = ''
-    track('import.paste')
 }
 
 async function handleJsonFileImport(file: File): Promise<void> {
@@ -128,13 +125,12 @@ async function handleJsonFileImport(file: File): Promise<void> {
         return
     }
 
-    if (importParsed(parsed)) track('import.json')
+    importParsed(parsed)
 }
 
 type FileReader = (buffer: ArrayBuffer) => Promise<ImportResult>
 
 async function handleFileImport(
-    kind: BinaryImportKind,
     buttonId: string,
     file: File,
     read: FileReader,
@@ -159,7 +155,6 @@ async function handleFileImport(
         library.drafts.push(imported)
         switchDraft(imported.id)
         if (result.warnings.length) showImportWarnings(result.warnings)
-        track(IMPORT_EVENTS[kind], { warnings: result.warnings.length })
     } catch (err) {
         say('importError', () =>
             err instanceof Error ? translateImportMessage(err.message) : t(fallbackError)
@@ -198,19 +193,10 @@ export function closeImportPanel(): void {
 
 export type ImportKind = 'pdf' | 'docx' | 'json' | 'paste'
 
-/** The kinds read as bytes by a parser, rather than parsed as JSON in the page. */
-type BinaryImportKind = 'pdf' | 'docx'
-
 const IMPORT_INPUTS: Record<Exclude<ImportKind, 'paste'>, string> = {
     pdf: 'pdfInput',
     docx: 'docxInput',
     json: 'jsonInput'
-}
-
-/** JSON is not here: it never reaches `handleFileImport`, it is parsed in the page. */
-const IMPORT_EVENTS: Record<BinaryImportKind, ProductEvent> = {
-    pdf: 'import.pdf',
-    docx: 'import.docx'
 }
 
 /**
@@ -262,7 +248,7 @@ export function wireImportExport(): void {
         const file = docxInput.files?.[0]
         docxInput.value = ''
         if (!file) return
-        handleFileImport('docx', 'docxBtn', file, importDocx, 'library.docxFailed').catch(noop)
+        handleFileImport('docxBtn', file, importDocx, 'library.docxFailed').catch(noop)
     })
 
     const pdfInput = byId<HTMLInputElement>('pdfInput')
@@ -271,7 +257,7 @@ export function wireImportExport(): void {
         const file = pdfInput.files?.[0]
         pdfInput.value = ''
         if (!file) return
-        handleFileImport('pdf', 'pdfImportBtn', file, importPdf, 'library.pdfFailed').catch(noop)
+        handleFileImport('pdfImportBtn', file, importPdf, 'library.pdfFailed').catch(noop)
     })
 
     const jsonInput = byId<HTMLInputElement>('jsonInput')
@@ -288,7 +274,6 @@ export function wireImportExport(): void {
             `${slugify(entry.name)}.papertrail.json`,
             JSON.stringify(draftExport(entry), null, 2)
         )
-        track('export.json')
     })
 
     byId('downloadDocxBtn').addEventListener('click', () => {
@@ -297,7 +282,6 @@ export function wireImportExport(): void {
             `${slugify(entry.name)}.docx`,
             new Blob([buildDocx(entry.data)], { type: DOCX_MIME })
         )
-        track('export.docx', { template: entry.data.settings.template })
     })
 
     byId('downloadJsonResumeBtn').addEventListener('click', () => {
@@ -306,6 +290,5 @@ export function wireImportExport(): void {
             `${slugify(entry.name)}.resume.json`,
             JSON.stringify(toJsonResume(entry.data), null, 2)
         )
-        track('export.json-resume')
     })
 }

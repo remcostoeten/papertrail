@@ -1,4 +1,3 @@
-import { startAnalytics } from '@/analytics/track'
 import { getState, library, mergeLibrary, persist } from '@/app/store'
 import { wireBuildInfo } from '@/ui/dom/build-info'
 import { wireChrome } from '@/app/chrome'
@@ -20,7 +19,6 @@ import { startI18n } from '@/i18n/start'
 import { onLocaleChange } from '@/i18n/locale'
 import { refreshAll } from '@/app/refresh'
 
-startAnalytics('editor')
 startI18n()
 
 setRefreshers({ all: renderAll, preview: renderPreviewOnly, editor: renderEditorOnly })

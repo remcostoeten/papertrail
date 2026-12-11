@@ -1,4 +1,3 @@
-import { createProxy } from '@spoar/sdk/proxy'
 import { handleApi } from './api'
 import { type Env } from './env'
 import {
@@ -14,8 +13,6 @@ import { handleSharePage } from './share-page'
 export type { Env, OAuthProvider, Profile, Provider } from './env'
 export { linkIdentity } from './session'
 export { shareMetaTags } from './share-page'
-
-const ANALYTICS_API = 'https://api.analytics.remcostoeten.nl'
 
 function redirectHosts(env: Env): string[] {
     return (env.REDIRECT_HOST ?? '')
@@ -66,9 +63,6 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
     const canonical = canonicalRedirect(url, env)
     if (canonical) return canonical
     if (url.pathname.startsWith('/api/')) return handleApi(request, env, ctx)
-    if (url.pathname === '/_ra') {
-        return createProxy({ secret: env.RA_SECRET, endpoint: ANALYTICS_API })(request)
-    }
     const sharePath = /^\/s\/([^/]*)\/?$/.exec(url.pathname)
     if (sharePath) return handleSharePage(request, env, sharePath[1])
     return localeRedirect(request, url) ?? handlePage(request, env)

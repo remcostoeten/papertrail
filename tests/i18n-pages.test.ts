@@ -61,7 +61,7 @@ async function bootShare(): Promise<void> {
         'fetch',
         vi.fn(() => Promise.resolve({ ok: true, json: () => Promise.resolve(shared) }))
     )
-    vi.stubGlobal('navigator', { ...navigator, sendBeacon: vi.fn(() => true) })
+    vi.stubGlobal('navigator', { sendBeacon: vi.fn(() => true) })
 
     await import('@/share')
     await vi.waitFor(() => expect(document.getElementById('shareHeading')?.hidden).toBe(false))

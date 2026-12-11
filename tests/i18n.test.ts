@@ -14,7 +14,9 @@ import { translateDom } from '@/i18n/translate-dom'
 import { buildLocaleToggle, mountLocaleToggles } from '@/ui/dom/locale-toggle'
 
 function placeholders(text: string): (string | undefined)[] {
-    return [...text.matchAll(/\{(\w+)\}/g)].map(match => match[1]).sort()
+    return [...text.matchAll(/\{(\w+)\}/g)]
+        .map(match => match[1])
+        .sort((a, b) => (a ?? '').localeCompare(b ?? ''))
 }
 
 function preferLanguages(languages: string[]): void {

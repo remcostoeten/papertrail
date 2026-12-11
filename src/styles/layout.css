@@ -56,6 +56,11 @@
         grid-area: stage;
     }
 }
+@media (min-width: 901px) and (max-width: 1000px) {
+    .workspace {
+        grid-template-columns: minmax(300px, 40%) minmax(0, 1fr);
+    }
+}
 /* Below 900px the page itself scrolls. The panes must stop being scroll containers, or
    anything sticky inside them (the stage toolbar) is confined to a pane that never moves. */
 @media (max-width: 900px) {

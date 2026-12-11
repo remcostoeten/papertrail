@@ -15,12 +15,7 @@ export const en = {
         'Everything Papertrail does: import, on-page editing, six templates, real PDF and Word export, versions and share links.',
     'legal.guide.title': 'What recruiters actually read in a résumé — Papertrail',
     'legal.guide.description':
-        'A bad résumé and a good one side by side, with six sourced rules for what recruiters and applicant tracking systems actually read.',
-    'legal.optOut.turnOff': 'Turn analytics off',
-    'legal.optOut.turnOn': 'Turn analytics back on',
-    'legal.optOut.isOff':
-        'Analytics is off in this browser, and its stored identifiers were deleted.',
-    'legal.optOut.isOn': 'Analytics is on in this browser.'
+        'A bad résumé and a good one side by side, with six sourced rules for what recruiters and applicant tracking systems actually read.'
 } as const satisfies Dictionary
 
 export const nl: Translation<typeof en> = {
@@ -38,10 +33,5 @@ export const nl: Translation<typeof en> = {
         'Alles wat Papertrail doet: importeren, bewerken op de pagina, zes sjablonen, echte pdf- en Word-export, versies en deellinks.',
     'legal.guide.title': 'Wat recruiters echt lezen in een cv — Papertrail',
     'legal.guide.description':
-        'Een slecht en een goed cv naast elkaar, met zes onderbouwde regels voor wat recruiters en sollicitatiesystemen echt lezen.',
-    'legal.optOut.turnOff': 'Analytics uitzetten',
-    'legal.optOut.turnOn': 'Analytics weer aanzetten',
-    'legal.optOut.isOff':
-        'Analytics staat uit in deze browser, en de opgeslagen identificatiegegevens zijn verwijderd.',
-    'legal.optOut.isOn': 'Analytics staat aan in deze browser.'
+        'Een slecht en een goed cv naast elkaar, met zes onderbouwde regels voor wat recruiters en sollicitatiesystemen echt lezen.'
 }

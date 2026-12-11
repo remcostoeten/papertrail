@@ -3,12 +3,7 @@ packages:
 allowBuilds:
     esbuild: true
     workerd: true
-# The analytics SDK declares react as an *optional* peer for its React entry, which this
-# app never imports — only `@remcostoeten/analytics/browser`. Left on, pnpm would resolve
-# and install react anyway.
 autoInstallPeers: false
-minimumReleaseAgeExclude:
-    - '@remcostoeten/analytics@1.7.1'
 catalog:
     vite: npm:@voidzero-dev/vite-plus-core@8.4.2000
     vitest: 5.1.2

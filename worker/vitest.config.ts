@@ -23,8 +23,7 @@ export default defineConfig(async () => {
                         GOOGLE_CLIENT_ID: 'google-test-id',
                         GOOGLE_CLIENT_SECRET: 'google-test-secret',
                         EMAIL_FROM: 'Papertrail <no-reply@example.com>',
-                        RESEND_API_KEY: 'resend-test-key',
-                        RA_SECRET: 'sk_test'
+                        RESEND_API_KEY: 'resend-test-key'
                     }
                 }
             })

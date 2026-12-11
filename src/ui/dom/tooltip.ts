@@ -127,7 +127,7 @@ function show(node: HTMLElement): void {
     tip.dataset.side = place(node, tip)
     tip.classList.remove('measuring')
     if (warm) tip.classList.add('instant')
-    void tip.offsetWidth
+    tip.getBoundingClientRect()
     tip.classList.add('on')
     tip.setAttribute('aria-hidden', 'false')
     anchor = node

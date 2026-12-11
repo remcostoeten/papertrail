@@ -217,7 +217,7 @@ describe('subsetFont', () => {
 
     it('produces a font that reparses with only the requested code points', async () => {
         const font = await loadFace('public-sans-regular.woff')
-        const wanted = [...'Résumé 2026'].map(ch => ch.codePointAt(0) ?? 0)
+        const wanted = Array.from('Résumé 2026').map(ch => ch.codePointAt(0) ?? 0)
 
         const { bytes } = subsetFont(font, wanted, NAMES)
         const subset = parseTtf(bytes, 'Subset')
@@ -229,7 +229,7 @@ describe('subsetFont', () => {
 
     it('preserves advance widths for every glyph it keeps', async () => {
         const font = await loadFace('public-sans-regular.woff')
-        const wanted = [...'Hamburgefonstiv'].map(ch => ch.codePointAt(0) ?? 0)
+        const wanted = Array.from('Hamburgefonstiv').map(ch => ch.codePointAt(0) ?? 0)
         const subset = parseTtf(subsetFont(font, wanted, NAMES).bytes, 'Subset')
 
         wanted.forEach(cp => {
@@ -276,7 +276,7 @@ describe('subsetFont', () => {
 
     it('is deterministic for the same inputs', async () => {
         const font = await loadFace('fraunces-regular.woff')
-        const wanted = [...'determinism'].map(ch => ch.codePointAt(0) ?? 0)
+        const wanted = Array.from('determinism').map(ch => ch.codePointAt(0) ?? 0)
         expect(subsetFont(font, wanted, NAMES).bytes).toEqual(subsetFont(font, wanted, NAMES).bytes)
     })
 })
@@ -284,7 +284,7 @@ describe('subsetFont', () => {
 describe('subsetByGlyphs', () => {
     it('renumbers glyphs contiguously from zero', async () => {
         const font = await loadFace('source-sans-3-regular.woff')
-        const gids = [...'PDF'].map(ch => font.cmap.get(ch.codePointAt(0) ?? 0) ?? 0)
+        const gids = Array.from('PDF').map(ch => font.cmap.get(ch.codePointAt(0) ?? 0) ?? 0)
 
         const { bytes, glyphMap, order } = subsetByGlyphs(font, gids)
         expect(order[0]).toBe(0)

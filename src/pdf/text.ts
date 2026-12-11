@@ -127,7 +127,7 @@ function partStyle(part: Part): StyleIndex {
 }
 
 export function splitLongPart(doc: PdfDoc, part: Part, maxWidth: number): Part[] {
-    const chars = [...part.text]
+    const chars = Array.from(part.text)
     const pieces: string[] = []
     let buffer = ''
 

@@ -3,7 +3,6 @@ import { byId } from '@/ui/dom/el'
 import { uid } from '@/shared/uid'
 import { blankResume } from '@/core/state'
 import { SAMPLES, sampleIndex } from '@/core/samples'
-import { track } from '@/analytics/track'
 import type { Draft, Uid } from '@/core/types'
 import { t } from '@/i18n/locale'
 import { closeLibrary, setRenamingId, switchDraft } from './library-state'
@@ -38,7 +37,6 @@ function loadSample(index: number): void {
 export function cycleSample(): void {
     const current = sampleIndex(currentDraft().sample)
     loadSample((current + 1) % SAMPLES.length)
-    track('draft.example')
 }
 
 export function clearSample(): void {
@@ -75,7 +73,6 @@ export function createDraft(rename: boolean): void {
     library.drafts.push(created)
     if (rename) setRenamingId(created.id)
     switchDraft(created.id)
-    track('draft.new')
 }
 
 /** A blank draft, straight into the editor — the app bar's entry point. */

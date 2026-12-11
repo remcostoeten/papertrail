@@ -1,4 +1,3 @@
-import { track } from '@/analytics/track'
 import { byId, clear, el } from '@/ui/dom/el'
 import { showNotice } from '@/ui/dom/notice'
 import { onLocaleChange, t } from '@/i18n/locale'
@@ -206,14 +205,12 @@ async function syncLibrary(library: Library): Promise<void> {
 export function beginSignIn(provider: OAuthProvider): void {
     state = 'pending'
     renderAccount()
-    track('account.sign-in', { provider })
     window.location.assign(apiUrl(`/api/auth/${provider}`))
 }
 
 export async function signOut(): Promise<void> {
     await fetch(apiUrl('/api/auth/logout'), { method: 'POST', credentials: 'include' })
     setAccount(null, 'signed-out')
-    track('account.sign-out')
 }
 
 export function scheduleLibrarySync(library: Library): void {

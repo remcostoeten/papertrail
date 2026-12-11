@@ -394,6 +394,19 @@
         flex-basis: 100%;
     }
 }
+@media (min-width: 901px) and (max-width: 1000px) {
+    .contact-row {
+        grid-template-columns: minmax(0, 1fr) auto;
+    }
+    .contact-row .row-actions {
+        grid-row: 1;
+        grid-column: 2;
+        justify-content: flex-end;
+    }
+    .contact-row input:not(.row-label) {
+        grid-column: 1 / -1;
+    }
+}
 
 /* Hover-revealed affordances never appear on a touch screen, and 28px squares are below
    the comfortable tap target, so coarse pointers get larger permanent controls. */

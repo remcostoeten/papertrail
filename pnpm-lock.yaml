@@ -22,10 +22,6 @@ overrides:
 importers:
 
   .:
-    dependencies:
-      '@spoar/sdk':
-        specifier: 2.1.0
-        version: 2.1.0
     devDependencies:
       '@types/jsdom':
         specifier: ^30.0.0
@@ -806,20 +802,6 @@ packages:
 
   '@speed-highlight/core@1.2.24':
     resolution: {integrity: sha512-qeW2e1l78afw8VhRPfPQ1Gjj+KU5XFQ/OFV5ti6eTa9bruO7mJyZtA4vw0ofqmA3tKCkROE9xLk3VZoeRc98nw==}
-
-  '@spoar/sdk@2.1.0':
-    resolution: {integrity: sha512-uELiyYV2NFWoz1d6CVxRq9cysUJI1M2bHx72zmD+zHfWuiBW5PU9BQHD51Lr3yn7WEtH7J1qIHsBYTC1Zy5msw==}
-    peerDependencies:
-      '@types/react': '>=19'
-      next: '>=15'
-      react: '>=19'
-    peerDependenciesMeta:
-      '@types/react':
-        optional: true
-      next:
-        optional: true
-      react:
-        optional: true
 
   '@standard-schema/spec@1.1.0':
     resolution: {integrity: sha512-l2aFy5jALhniG5HgqrD6jXLi/rUWrKvqN/qJx6yoJsgKhblVd+iqqU4RCXavm/jPityDo5TCvKMnpjKnOriy0w==}
@@ -1679,9 +1661,6 @@ packages:
     resolution: {integrity: sha512-o8qghlI8NZHU1lLPrpi2+Uq7abh4GGPpYANlalzWxyWteJOCsr/P+oPBA49TOLu5FTZO4d3F9MnWJfiMo4BkmA==}
     engines: {node: '>=18'}
 
-  web-vitals@6.2.2:
-    resolution: {integrity: sha512-oto5x6dLEgrRqfcWed+pZEUb2q6ikbFmqF54CRDhI/QGbn+qxC49b4C4OkbH+kb9C3a8shpFD3SgR9kRcs80ZQ==}
-
   webidl-conversions@8.0.1:
     resolution: {integrity: sha512-BMhLD/Sw+GbJC21C/UgyaZX41nPt8bUTg+jWyDeg7e7YN4xOM05YPSIXceACnXVtqyEw/LMClUQMtMZ+PGGpqQ==}
     engines: {node: '>=20'}
@@ -2215,10 +2194,6 @@ snapshots:
   '@sindresorhus/is@7.2.0': {}
 
   '@speed-highlight/core@1.2.24': {}
-
-  '@spoar/sdk@2.1.0':
-    dependencies:
-      web-vitals: 6.2.2
 
   '@standard-schema/spec@1.1.0': {}
 
@@ -3066,8 +3041,6 @@ snapshots:
   w3c-xmlserializer@5.0.0:
     dependencies:
       xml-name-validator: 5.0.0
-
-  web-vitals@6.2.2: {}
 
   webidl-conversions@8.0.1: {}
 

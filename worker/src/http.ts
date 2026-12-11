@@ -9,7 +9,7 @@ export function json(data: unknown, init?: ResponseInit): Response {
     return new Response(JSON.stringify(data), { ...init, headers })
 }
 
-export function redirect(location: string, headers?: HeadersInit): Response {
+export function redirect(location: string, headers?: Record<string, string>): Response {
     return new Response(null, { status: 302, headers: { location, ...headers } })
 }
 

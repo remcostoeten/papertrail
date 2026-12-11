@@ -1,4 +1,3 @@
-import { startAnalytics } from '@/analytics/track'
 import { buildStamp } from '@/ui/dom/build-info'
 import { byId } from '@/ui/dom/el'
 import { mountAppMock } from '@/ui/landing/app-mock'
@@ -120,7 +119,6 @@ function wireTyping(onDone: () => void) {
     observer.observe(sheet)
 }
 
-startAnalytics('landing')
 startI18n()
 normalizeEditable()
 byId('buildInfo').appendChild(buildStamp())

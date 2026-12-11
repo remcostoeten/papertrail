@@ -17,8 +17,6 @@ secrets, but a fork has to replace them before its first deploy:
 | `env.production.vars.REDIRECT_HOST`        | Your secondary hosts, or remove it                                 |
 | `env.production.vars.GOOGLE_CLIENT_ID`     | Your Google client ID, or remove it and set it as a secret below   |
 
-Analytics is off unless `VITE_RA_CONFIG` is set at build time; see [Analytics](#analytics).
-
 ## OAuth clients
 
 Create the OAuth clients with these redirect URIs. Google's predates the second provider, which
@@ -92,28 +90,3 @@ client, sign-in fails with `redirect_uri_mismatch`, and because the other host n
 is no host left where it still works. The `papertrail` client currently authorizes the callback on
 all four of localhost:8787, localhost:5173, resume-creator and papertrail.cv, so both production
 hosts are already covered. Session cookies are host-scoped, so a flip signs everyone out.
-
-## Analytics
-
-Every hosted page reports through [`@spoar/sdk`](https://www.npmjs.com/package/@spoar/sdk) to a
-self-hosted [Spoar](https://docs.analytics.remcostoeten.nl) API: pageviews, web vitals, scroll
-depth, time on page, uncaught errors, outbound clicks and named product events such as a PDF export
-or an import. No resume content is ever sent: no page sends its title, and the share viewer reports
-its path as `/s` rather than `/s/<token>`, so a share token never reaches the analytics database.
-`/privacy` lists what is collected and carries a switch that turns it off; `Do Not Track` and
-Global Privacy Control turn it off with no action.
-
-The browser posts to `/_ra` on the app's own origin, and the Worker forwards each batch to the API
-at `https://api.analytics.remcostoeten.nl` with the project's secret key. Creating a project in the
-Spoar dashboard gives both keys:
-
-| Setting          | Where                            | Does                                                                  |
-| ---------------- | -------------------------------- | --------------------------------------------------------------------- |
-| `VITE_RA_CONFIG` | `.env.production`, read at build | `{"project":"<id>","key":"pk_...","endpoint":"/_ra"}`; the public key |
-| `RA_SECRET`      | `wrangler secret put RA_SECRET`  | The `sk_...` key the Worker adds when forwarding                      |
-
-Without `VITE_RA_CONFIG` nothing is loaded or sent, which is the state of `pnpm dev`. To report
-from a dev build, put the variable in `.env.local` and `RA_SECRET` in `worker/.dev.vars`; Vite
-proxies `/_ra` to the Worker on `:8787`. Opening any page with `?ra=debug` logs each event to the
-console. The SDK is absent from `pnpm build:single` entirely: the portable file is opened off disk
-and has nothing to reach.

@@ -4,13 +4,11 @@
 
 Papertrail: a local-first resume builder (vanilla TypeScript on Vite+, no UI framework) plus a
 Cloudflare Worker (`worker/`) that serves the built app, handles sign-in (Google, GitHub, email
-magic link), and backs draft sync and share links with D1. `@spoar/sdk` is the one runtime
-dependency: the app imports it dynamically and the Worker uses its `/proxy` export. Keep it
-dynamic, and keep the portable build free of it entirely.
+magic link), and backs draft sync and share links with D1.
 
 `README.md` is a short landing page; the accurate reference lives in `docs/`: `docs/FEATURES.md`
 (behaviour, share links, import/export), `docs/ARCHITECTURE.md` (PDF, fonts, layout, tests) and
-`docs/deployment.md` (OAuth, D1, Resend, analytics env). Read those rather than re-deriving the
+`docs/deployment.md` (OAuth, D1, Resend). Read those rather than re-deriving the
 details. `reference/` holds the original single-file app this codebase was ported from; it is a
 frozen snapshot, not something to edit or keep in sync.
 
@@ -18,7 +16,7 @@ frozen snapshot, not something to edit or keep in sync.
 
 | Command                    | Does                                                                        |
 | -------------------------- | --------------------------------------------------------------------------- |
-| `pnpm dev`                 | `vp dev` on port 5173 (strict), `/api` and `/_ra` proxied to `:8787`        |
+| `pnpm dev`                 | `vp dev` on port 5173 (strict), `/api` proxied to `:8787`                   |
 | `pnpm dev:menu`            | `scripts/dev.sh`: dev-menu if installed, else Vite and Wrangler together    |
 | `pnpm build`               | `tsc --noEmit`, then the production build to `dist/`                        |
 | `pnpm build:single`        | The editor alone, inlined into one portable `dist-single/index.html`        |
@@ -46,7 +44,7 @@ test:worker. The build comes before the Worker tests because the Worker page tes
 built pages through the assets binding; do the same locally.
 
 The Worker runs under `wrangler dev --config worker/wrangler.jsonc`. It runs first for every
-request (`run_worker_first`): it answers `/api/*`, proxies `/_ra` to the analytics API, renders
+request (`run_worker_first`): it answers `/api/*`, renders
 `/s/<token>` from `share.html`, and otherwise fetches the page from the assets binding and
 localizes it. In dev, the `pageRoutes` Vite plugin stands in for the page routing (`/app`, the
 static pages, `/nl/...`, `/s/<token>`). `worker/.dev.vars` pins `APP_ORIGIN=http://localhost:5173`,
@@ -59,7 +57,7 @@ sync degrades silently to "Saved locally".
 `src/main.ts` (editor at `/app`). `share.html` → `src/share.ts` (read-only `/s/<token>` viewer,
 reuses `renderPreview` and `renderPdf` without the editor or the draft store). `privacy.html`,
 `terms.html`, `changelog.html`, `features.html` and `guide.html` are static pages sharing
-`src/static-page.ts` (analytics, i18n, and the opt-out switch only `privacy.html` carries). The
+`src/static-page.ts` (i18n). The
 landing and static pages are styled by `src/styles/landing.css`. Keep the landing and share entry
 points free of editor-only code. All pages are rollup inputs in the normal build; the singlefile
 build ships only the editor, renamed to `dist-single/index.html`.
@@ -117,18 +115,6 @@ missing glyphs before export.
 (`core/merge.ts`, `Library.deleted`) rather than dropping the draft, and the server never treats a
 draft's absence from an upload as a deletion. Without that, a stale device re-uploads and undoes
 the delete. Preserve it on both sides (`saveLibrary` in `worker/src/library.ts`).
-
-**Analytics** is `src/analytics/`, the only app code that touches `@spoar/sdk`. `events.ts` is
-the allowlist: `track()` accepts nothing outside the `ProductEvent` union, so a new event has to be
-declared first. `track.ts` loads the SDK and its plugins with a dynamic `import()`, holding events
-raised before it lands. The `if (PORTABLE) return` at the top of `startAnalytics` is what lets
-rollup drop that import; folding it into `readConfig()` would silently put the tracker back into
-`dist-single/index.html`. Two invariants, both covered by `tests/analytics.test.ts`: the share
-viewer reports its path as `/s`, never `/s/<token>` (a token is a capability and would otherwise be
-filed in plain text), and no resume content may ever reach event `props` (page titles are scrubbed
-too). Config comes from `VITE_RA_CONFIG` at build time (`{project, key, endpoint: "/_ra"}`); unset,
-as in `pnpm dev`, means nothing is loaded or sent. The browser posts to `/_ra` on its own origin
-and the Worker forwards with the `RA_SECRET` key.
 
 **i18n** is `src/i18n/`: English/Dutch interface text only, resume content is never translated.
 `messages/<area>.ts` hold typed `en`/`nl` dictionaries (a missing Dutch key fails typecheck); code

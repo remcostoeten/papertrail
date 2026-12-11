@@ -20,7 +20,11 @@ async function activity(cookie: string, token: string): Promise<Event[]> {
     return (await response.json<{ events: Event[] }>()).events
 }
 
-async function report(token: string, kind: string, headers?: HeadersInit): Promise<Response> {
+async function report(
+    token: string,
+    kind: string,
+    headers?: Record<string, string>
+): Promise<Response> {
     return call(`/api/shared/${token}/event`, {
         method: 'POST',
         headers: { origin, 'content-type': 'application/json', ...headers },

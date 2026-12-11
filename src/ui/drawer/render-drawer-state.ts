@@ -1,4 +1,3 @@
-import { track } from '@/analytics/track'
 import { getState, persist } from '@/app/store'
 import { ACCENTS, SPACING_RANGE, TEMPLATES, spacingScale } from '@/core/constants'
 import { t } from '@/i18n/locale'
@@ -70,7 +69,6 @@ export function mountTemplateGrid(grid: HTMLElement): void {
             templateOption(tpl, () => {
                 getState().settings.template = tpl.key
                 applySetting()
-                track('template.change', { template: tpl.key })
             })
         )
     })

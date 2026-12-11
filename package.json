@@ -38,8 +38,5 @@
         "vitest": "catalog:",
         "wrangler": "^4.124.0",
         "vite-plus": "catalog:"
-    },
-    "dependencies": {
-        "@spoar/sdk": "2.1.0"
     }
 }
