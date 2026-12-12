@@ -10,6 +10,7 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/remcostoeten/papertrail/actions/workflows/ci.yml"><img src="https://shieldcn.dev/github/remcostoeten/papertrail/ci.svg?font=jetbrains-mono" alt="CI" /></a>
   <img src="https://shieldcn.dev/badge/license-MIT-black.svg?font=jetbrains-mono" alt="license MIT" />
   <img src="https://shieldcn.dev/badge/storage-local--first-black.svg?font=jetbrains-mono" alt="storage local-first" />
   <img src="https://shieldcn.dev/badge/UI-no%20framework-black.svg?font=jetbrains-mono&logo=typescript" alt="UI no framework" />
