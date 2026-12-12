@@ -54,7 +54,7 @@ describe('the library drawer in Dutch', () => {
 
         locale.setLocale('nl')
 
-        expect(byId('importError').textContent).toMatch(/geen geldige JSON/)
+        expect(byId('importError').textContent).toMatch(/kan niet worden gelezen/)
     })
 
     it('translates importer warnings, keeping their parameters', async () => {
@@ -65,7 +65,7 @@ describe('the library drawer in Dutch', () => {
         expect(translateImportMessage(warning)).toBe(warning)
         locale.setLocale('nl')
         expect(translateImportMessage(warning)).toBe(
-            '“Referenties” had geen tabel, dus het is als platte tekst binnengekomen.'
+            'In “Referenties” is geen tabel gevonden, dus het staat nu als gewone tekst op je cv.'
         )
         expect(translateImportMessage('Something unforeseen.')).toBe('Something unforeseen.')
     })

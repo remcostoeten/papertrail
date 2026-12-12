@@ -21,7 +21,7 @@ export const en = {
 export const nl: Translation<typeof en> = {
     'legal.privacy.title': 'Privacy — Papertrail',
     'legal.privacy.description':
-        'Wat Papertrail opslaat, waar dat staat en welke controle je erover houdt. Standaard local-first: je cv blijft op je apparaat, tenzij je het synchroniseert of deelt.',
+        'Wat Papertrail opslaat, waar dat staat en wat je er zelf over te zeggen hebt. Je cv blijft op je apparaat, tenzij je het synchroniseert of deelt.',
     'legal.terms.title': 'Voorwaarden — Papertrail',
     'legal.terms.description':
         'De voorwaarden voor het gebruik van Papertrail: het is gratis en open source, je cv blijft van jou, en deellinks zijn openbaar voor iedereen die de URL heeft.',

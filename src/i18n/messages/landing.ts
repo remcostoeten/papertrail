@@ -68,8 +68,7 @@ export const nl: Translation<typeof en> = {
     'landing.description':
         'Gratis cv-maker die lokaal werkt. Importeer het cv dat je al hebt, bewerk het direct op de pagina en exporteer een echte vector-pdf met je lettertypes erin. Geen account, geen watermerk, geen exportlimiet.',
     'landing.ogLocale': 'nl_NL',
-    'landing.ogDescription':
-        'Gratis cv-maker die lokaal werkt, met strakke typografie en echte pdf-export.',
+    'landing.ogDescription': 'Maak gratis een cv in je browser en download het als nette pdf.',
     'landing.ogImageAlt': 'Papertrail naast een strak gezet cv op een donkere achtergrond',
     'landing.heroTitle':
         'Je cv moet helder zijn. <br class="wide-only" />En het maken <em>simpel</em>.',
@@ -80,9 +79,9 @@ export const nl: Translation<typeof en> = {
     'landing.startBuilding': 'Maak je cv',
     'landing.seeExample': 'Bekijk een voorbeeld',
     'landing.openEditor': 'Open de editor',
-    'landing.editHint': 'Klik op een waarde op de pagina om die hier te bewerken.',
+    'landing.editHint': 'Klik op een tekst in je cv om die meteen aan te passen.',
     'landing.fitsOnePage': 'Past op 1 pagina',
-    'landing.demoLabel': 'Bewerkbaar voorbeeld-cv',
+    'landing.demoLabel': 'Voorbeeld-cv dat je kunt aanpassen',
     'landing.demo.role': 'Frontend-developer',
     'landing.demo.profileHeading': 'Profiel',
     'landing.demo.profile':
@@ -109,7 +108,7 @@ export const nl: Translation<typeof en> = {
     'landing.mock.languages': 'Talen',
     'landing.mock.fullName': 'Volledige naam',
     'landing.mock.jobTitle': 'Functietitel',
-    'landing.mock.contactFields': 'Contact- en detailvelden',
+    'landing.mock.contactFields': 'Contactgegevens en meer',
     'landing.mock.email': 'E-mail',
     'landing.mock.phone': 'Telefoon',
     'landing.mock.location': 'Locatie',
@@ -120,7 +119,7 @@ export const nl: Translation<typeof en> = {
     'landing.mock.accent': 'Accentkleur',
     'landing.mock.typeface': 'Lettertype',
     'landing.mock.textSize': 'Tekstgrootte',
-    'landing.mock.density': 'Dichtheid',
+    'landing.mock.density': 'Witruimte',
     'landing.mock.margins': 'Marges',
     'landing.mock.pageSize': 'Paginaformaat',
     'landing.mock.allSettings': 'Alle instellingen'

@@ -52,31 +52,31 @@ export const en = {
 export const nl: Translation<typeof en> = {
     'tour.welcome.title': 'Welkom bij Papertrail',
     'tour.welcome.body':
-        'Schrijf links en zie rechts meteen je cv zoals het wordt. Je concepten, geschiedenis en vacaturegegevens blijven in deze browser, tenzij je ze zelf synchroniseert of deelt. Neem even een minuut, dan laat ik je alles zien.',
+        'Links vul je je gegevens in, rechts zie je meteen hoe je cv eruitziet. Alles blijft in deze browser, tenzij je het zelf synchroniseert of deelt. In een minuutje laat ik je zien hoe het werkt.',
     'tour.nav.title': 'Je secties',
     'tour.nav.body':
-        'Elk onderdeel van je cv staat hier. Klik erop om erheen te springen, sleep om de volgorde te veranderen en voeg toe wat je nodig hebt: vaardigheden, projecten, talen of een tabel met wat dan ook.',
+        'Hier staan alle secties van je cv. Klik op een sectie om erheen te gaan, of sleep om de volgorde te veranderen. Je kunt ook secties toevoegen, zoals vaardigheden, projecten, talen of een tabel.',
     'tour.editor.title': 'Hier schrijf je',
     'tour.editor.body':
-        'Gewone velden, geen opmaak om mee te worstelen. Alles wat je typt wordt meteen in deze browser bewaard, dus er is geen opslaanknop om te vergeten.',
-    'tour.preview.title': 'Bewerk de echte pagina',
+        'Vul de velden in, de opmaak gaat vanzelf. Alles wat je typt wordt meteen in deze browser bewaard, dus je hoeft niet op te slaan.',
+    'tour.preview.title': 'Pas je cv hier direct aan',
     'tour.preview.body':
-        'Dit is de echte pagina op ware grootte, die meebeweegt terwijl je typt. Klik op een waarde om die ter plekke te bewerken en selecteer tekst voor vet, cursief, onderstrepen of een link. Het paginalabel waarschuwt je als de inhoud niet meer past.',
+        'Zo ziet je cv er straks echt uit. Klik op een tekst om die meteen aan te passen. Selecteer tekst om die vet, cursief of onderstreept te maken, of om een link toe te voegen. Bovenaan zie je hoeveel pagina’s je cv telt.',
     'tour.customize.title': 'Maak het van jou',
     'tour.customize.body':
-        'Kies uit zes doelgerichte templates, waaronder een ATS-vriendelijke Simple-layout voor sollicitatieportalen, en stem daarna accentkleur, lettertype, dichtheid, paginaformaat en marges af. Elke wijziging zet de pagina opnieuw.',
-    'tour.drafts.title': 'Begin waar je nu bent',
+        'Kies uit zes sjablonen. Upload je je cv op een sollicitatiesite, dan is Eenvoudig de beste keuze. Daarna kies je zelf de kleur, het lettertype, de witruimte, het paginaformaat en de marges. Je ziet elke aanpassing meteen.',
+    'tour.drafts.title': 'Al een cv? Begin daarmee',
     'tour.drafts.body':
-        'Maak een leeg concept of kies een starttemplate. Je kunt ook een bestaande PDF, Word-bestand, Papertrail-back-up of JSON Resume importeren en per vacature een eigen versie bijhouden.',
-    'tour.recovery.title': 'Een spoor terug naar elk concept',
+        'Importeer je cv als PDF of Word-bestand, kies een sjabloon of begin leeg. Je kunt voor elke vacature een eigen versie bewaren.',
+    'tour.recovery.title': 'Je raakt niets kwijt',
     'tour.recovery.body':
-        'Papertrail bewaart doorlopend checkpoints. Open Geschiedenis & herstel om een checkpoint een naam te geven, een eerdere versie terug te zetten, een verwijderd concept te herstellen of een back-up van je hele bibliotheek te downloaden.',
-    'tour.pdf.title': 'Neem het mee',
+        'Papertrail bewaart automatisch eerdere versies van je cv. Onder Eerdere versies & herstel zet je een oude versie terug, haal je een verwijderd concept terug of download je een back-up van al je cv’s.',
+    'tour.pdf.title': 'Download of deel je cv',
     'tour.pdf.body':
-        'PDF downloaden maakt een echt getagd document met selecteerbare tekst en precies de lettertypen die je ziet. Je kunt ook exporteren naar Word en JSON, of vanuit Concepten een alleen-lezen link publiceren.',
+        'De PDF ziet er precies zo uit als het voorbeeld. Je kunt je cv ook als Word-bestand downloaden, of via Concepten een link delen. Wie de link heeft, kan je cv bekijken maar niet aanpassen.',
     'tour.done.title': 'Dat was het',
     'tour.done.body':
-        'Druk op elk moment op <kbd>?</kbd> voor de sneltoetsen, en start de rondleiding vanuit dat paneel opnieuw wanneer je wilt. Ga iets moois schrijven.',
+        'Druk op <kbd>?</kbd> om alle sneltoetsen te zien. Daar kun je deze rondleiding ook opnieuw starten. Succes met je cv!',
 
     'tour.label': 'Rondleiding',
     'tour.step': 'Stap {number}: {title}',
@@ -91,9 +91,9 @@ export const nl: Translation<typeof en> = {
     'tour.start.import': 'Een cv importeren',
     'tour.start.importHint': 'PDF of Word',
     'tour.start.example': 'Een voorbeeld openen',
-    'tour.start.exampleHint': 'Bewerk een ingevuld concept',
+    'tour.start.exampleHint': 'Een ingevuld cv dat je kunt aanpassen',
     'tour.start.blank': 'Leeg beginnen',
     'tour.start.blankHint': 'Een lege pagina',
-    'tour.start.showAround': 'Laat me rondkijken',
+    'tour.start.showAround': 'Geef me een rondleiding',
     'tour.start.skip': 'Overslaan'
 }

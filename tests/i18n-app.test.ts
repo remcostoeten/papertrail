@@ -79,7 +79,7 @@ describe('app shell translation', () => {
         expect(undo?.getAttribute('aria-label')).toBe('Ongedaan maken')
         expect(undo?.dataset.tip).toBe('Ongedaan maken (Ctrl+Z)')
         expect(document.getElementById('menuBlankBtn')?.textContent?.trim()).toBe('Leeg cv')
-        expect(document.querySelector('#fontSeg button')?.textContent).toBe('Schreef')
+        expect(document.querySelector('#fontSeg button')?.textContent).toBe('Klassiek')
         expect(document.querySelector('#importText')?.getAttribute('placeholder')).toContain(
             'Plak hier'
         )
@@ -95,12 +95,12 @@ describe('app shell translation', () => {
 
         expect(font?.querySelector('.tool-pop-title')?.textContent).toBe('Lettertype')
         expect(font?.querySelector('.tool-label span')?.textContent).toBe('Lettertype')
-        expect(font?.querySelector('.seg button')?.textContent).toBe('Schreef')
+        expect(font?.querySelector('.seg button')?.textContent).toBe('Klassiek')
         expect(font?.querySelector('.tool-btn')?.getAttribute('aria-label')).toBe(
-            'Lettertype: Schreef'
+            'Lettertype: Klassiek'
         )
         expect(font?.querySelector('.tool-btn')?.getAttribute('data-tip')).toBe(
-            'Lettertype: Schreef'
+            'Lettertype: Klassiek'
         )
         expect(document.querySelector('[data-tool="template"] .tpl-option span')?.textContent).toBe(
             'Klassiek'
