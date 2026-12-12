@@ -784,16 +784,6 @@ a {
     background: var(--panel);
     box-shadow: var(--card-shadow);
 }
-.app-mock .nav-item.active::before {
-    content: '';
-    position: absolute;
-    left: 3px;
-    top: 8px;
-    bottom: 8px;
-    width: 2px;
-    border-radius: 2px;
-    background: var(--mock-accent);
-}
 .app-mock .nav-link {
     display: flex;
     align-items: center;
