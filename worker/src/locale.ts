@@ -1,4 +1,5 @@
 import { isMessageKey, MESSAGES } from '../../src/i18n/messages'
+import { structuredDataTag } from './structured-data'
 
 export type Locale = 'en' | 'nl'
 
@@ -86,6 +87,13 @@ export function localeRedirect(request: Request, url: URL): Response | null {
     })
 }
 
+/** `/nl/` and `/guide/` answer at the slashless URL only, so each page is indexed once. */
+export function slashRedirect(url: URL): Response | null {
+    const route = pageRoute(url.pathname)
+    if (!route || url.pathname === pagePath(route)) return null
+    return Response.redirect(new URL(pagePath(route) + url.search, url).toString(), 301)
+}
+
 function message(locale: Locale, key: string): string | null {
     return isMessageKey(key) ? MESSAGES[locale][key] : null
 }
@@ -127,6 +135,12 @@ export function localizeHtml(
         rewriter.on('[data-locale]', {
             element(element) {
                 if (element.getAttribute('data-locale') !== locale) element.remove()
+            }
+        })
+    if (route && origin)
+        rewriter.on('head', {
+            element(element) {
+                element.append(structuredDataTag(route, origin), { html: true })
             }
         })
     if (locale === 'en') return rewriter.transform(rebuilt)
@@ -198,11 +212,11 @@ export function localizeHtml(
         .transform(rebuilt)
 }
 
-/** Only full page loads are rewritten; assets, redirects and 304s pass through untouched. */
+/** Only full page loads and the 404 page are rewritten; assets, redirects and 304s pass through. */
 export function isHtmlPage(request: Request, response: Response): boolean {
     return (
         (request.method === 'GET' || request.method === 'HEAD') &&
-        response.status === 200 &&
+        (response.status === 200 || response.status === 404) &&
         (response.headers.get('content-type') ?? '').includes('text/html')
     )
 }

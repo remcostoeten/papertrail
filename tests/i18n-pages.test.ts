@@ -8,7 +8,16 @@ import { resetLocale, setLocale } from '@/i18n/locale'
 import { translateDom } from '@/i18n/translate-dom'
 import { mountAppMock } from '@/ui/landing/app-mock'
 
-const PAGES = ['index.html', 'share.html'] as const
+const PAGES = [
+    'index.html',
+    'share.html',
+    'features.html',
+    'guide.html',
+    'changelog.html',
+    'privacy.html',
+    'terms.html',
+    '404.html'
+] as const
 const TOKEN = 'sharetoken1234567890ab'
 
 function read(file: string): string {

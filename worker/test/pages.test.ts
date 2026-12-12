@@ -81,6 +81,66 @@ describe('localized pages', () => {
     })
 })
 
+describe('search metadata', () => {
+    async function graph(path: string): Promise<Record<string, unknown>[]> {
+        const html = await (await get(path)).text()
+        const blocks = [...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs)]
+        expect(blocks).toHaveLength(1)
+        return (JSON.parse(blocks[0]?.[1] ?? '') as { '@graph': Record<string, unknown>[] })[
+            '@graph'
+        ]
+    }
+
+    it('describes a Dutch page in Dutch, at its own URL', async () => {
+        const nodes = await graph('/nl/guide')
+        const article = nodes.find(node => node['@type'] === 'Article')
+        expect(article).toMatchObject({
+            inLanguage: 'nl',
+            headline: 'Wat recruiters echt lezen in een cv',
+            mainEntityOfPage: { '@id': `${env.APP_ORIGIN}/nl/guide#webpage` }
+        })
+    })
+
+    it.each(['/', '/nl', '/features', '/changelog', '/privacy', '/terms'])(
+        'gives %s one valid graph naming its own page',
+        async path => {
+            const page = (await graph(path)).find(node => node['@type'] === 'WebPage')
+            expect(page?.url).toBe(`${env.APP_ORIGIN}${path}`)
+        }
+    )
+
+    it('previews Dutch pages with the Dutch card', async () => {
+        expect(await (await get('/nl')).text()).toContain('https://papertrail.cv/og-nl.png')
+        expect(await (await get('/')).text()).not.toContain('og-nl.png')
+    })
+
+    it('leaves the other language out of the landing page', async () => {
+        const html = await (await get('/nl')).text()
+        expect(html).toContain('Veelgestelde vragen')
+        expect(html).not.toContain('Common questions')
+    })
+
+    it.each([
+        ['/nl/', '/nl'],
+        ['/nl/guide/?x=1', '/nl/guide?x=1'],
+        ['/guide/', '/guide']
+    ])('301s %s to %s', async (from, to) => {
+        const response = await get(from)
+        expect(response.status).toBe(301)
+        expect(response.headers.get('location')).toBe(`${env.APP_ORIGIN}${to}`)
+    })
+
+    it('answers a missing page with a localized, unindexed 404', async () => {
+        const english = await get('/nope')
+        expect(english.status).toBe(404)
+        expect(await english.text()).toContain('noindex')
+
+        const dutch = await get('/nl/nope')
+        expect(dutch.status).toBe(404)
+        expect(await dutch.text()).toContain('Deze pagina bestaat niet')
+    })
+})
+
 describe('transport', () => {
     it('301s plain http to https on a secure origin', async () => {
         const response = await get(

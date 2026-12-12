@@ -4,15 +4,15 @@
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <title data-i18n="landing.title">
-            Papertrail — Free résumé builder with real PDF export
+            Free résumé and CV builder with PDF export | Papertrail
         </title>
         <meta
             name="description"
             data-i18n-attr="content:landing.description"
-            content="Free, local-first résumé builder. Import the résumé you already have, edit it on the page itself, and export a real vector PDF with your fonts embedded. No account, no watermark, no export limit."
+            content="Make a résumé or CV for free in your browser. Import your old one, edit it on the page and download a clean PDF. No account, no watermark."
         />
         <meta name="application-name" content="Papertrail" />
-        <meta name="robots" content="index, follow" />
+        <meta name="robots" content="index, follow, max-image-preview:large" />
         <meta name="color-scheme" content="light dark" />
         <link rel="canonical" href="https://papertrail.cv/" />
         <link rel="alternate" hreflang="en" href="https://papertrail.cv/" />
@@ -35,7 +35,7 @@
         <meta
             property="og:title"
             data-i18n-attr="content:landing.title"
-            content="Papertrail — Free résumé builder with real PDF export"
+            content="Free résumé and CV builder with PDF export | Papertrail"
         />
         <meta
             property="og:description"
@@ -43,8 +43,16 @@
             content="Free, local-first résumé builder with precise typography and real PDF export."
         />
         <meta property="og:url" content="https://papertrail.cv/" />
-        <meta property="og:image" content="https://papertrail.cv/og.png" />
-        <meta property="og:image:secure_url" content="https://papertrail.cv/og.png" />
+        <meta
+            property="og:image"
+            data-i18n-attr="content:landing.ogImage"
+            content="https://papertrail.cv/og.png"
+        />
+        <meta
+            property="og:image:secure_url"
+            data-i18n-attr="content:landing.ogImage"
+            content="https://papertrail.cv/og.png"
+        />
         <meta property="og:image:type" content="image/png" />
         <meta property="og:image:width" content="1200" />
         <meta property="og:image:height" content="630" />
@@ -57,65 +65,23 @@
         <meta
             name="twitter:title"
             data-i18n-attr="content:landing.title"
-            content="Papertrail — Free résumé builder with real PDF export"
+            content="Free résumé and CV builder with PDF export | Papertrail"
         />
         <meta
             name="twitter:description"
             data-i18n-attr="content:landing.ogDescription"
             content="Free, local-first résumé builder with precise typography and real PDF export."
         />
-        <meta name="twitter:image" content="https://papertrail.cv/og.png" />
+        <meta
+            name="twitter:image"
+            data-i18n-attr="content:landing.ogImage"
+            content="https://papertrail.cv/og.png"
+        />
         <meta
             name="twitter:image:alt"
             data-i18n-attr="content:landing.ogImageAlt"
             content="Papertrail beside a crisply typeset résumé on a dark background"
         />
-        <script type="application/ld+json">
-            {
-                "@context": "https://schema.org",
-                "@graph": [
-                    {
-                        "@type": "WebSite",
-                        "@id": "https://papertrail.cv/#website",
-                        "url": "https://papertrail.cv/",
-                        "name": "Papertrail",
-                        "description": "A free, local-first résumé builder with precise typography and real PDF export.",
-                        "inLanguage": ["en", "nl"]
-                    },
-                    {
-                        "@type": "WebPage",
-                        "@id": "https://papertrail.cv/#webpage",
-                        "url": "https://papertrail.cv/",
-                        "name": "Papertrail — Free résumé builder with real PDF export",
-                        "description": "A free, local-first résumé builder with precise typography and real PDF export.",
-                        "inLanguage": ["en", "nl"],
-                        "isPartOf": {
-                            "@id": "https://papertrail.cv/#website"
-                        },
-                        "about": {
-                            "@id": "https://papertrail.cv/#software"
-                        }
-                    },
-                    {
-                        "@type": "SoftwareApplication",
-                        "@id": "https://papertrail.cv/#software",
-                        "name": "Papertrail",
-                        "url": "https://papertrail.cv/app",
-                        "description": "Import, edit, and export polished résumés locally in your browser.",
-                        "applicationCategory": "BusinessApplication",
-                        "applicationSubCategory": "Résumé builder",
-                        "operatingSystem": "Web",
-                        "isAccessibleForFree": true,
-                        "image": "https://papertrail.cv/og.png",
-                        "offers": {
-                            "@type": "Offer",
-                            "price": "0",
-                            "priceCurrency": "EUR"
-                        }
-                    }
-                ]
-            }
-        </script>
         <link rel="stylesheet" href="/src/styles/landing.css" />
         <!-- The four faces the hero is set in, fetched with the stylesheet rather than
              after it, so the headline and the mock do not re-typeset once they land. -->
@@ -197,29 +163,16 @@
                         Your résumé should be clear. <br class="wide-only" />Making it should be
                         <em>simple</em>.
                     </h1>
-                    <p class="lede" data-i18n="landing.lede">
-                        Papertrail is a free résumé builder that runs in your browser. Online résumé
-                        tools are frustrating. They turn your CV into a school art project full of
-                        bells and whistles, then make you sign up, pay or accept a watermark before
-                        you can download it.
-                    </p>
-                    <p class="lede lede-detail" data-i18n-html="landing.ledeDetail">
-                        Rating yourself in stars and skill bars at&nbsp;<span
-                            class="dotted quip"
-                            tabindex="0"
-                            >80%<span class="quip-tip" role="tooltip"
+                    <p class="lede" data-i18n-html="landing.lede">
+                        Most résumé tools turn it into a colouring page full of
+                        <span class="dotted quip" tabindex="0"
+                            >stars<span class="quip-tip" role="tooltip"
                                 >Rate yourself 100% at anything and you are doing it wrong.</span
                             ></span
-                        >
-                        says nothing: recruiters skim for
-                        <strong>what you did</strong>. Import the CV you have, keep a version for
-                        every application, then download a clean PDF or share a link. Free,
-                        <span class="dotted quip" tabindex="0"
-                            >no sign-up<span class="quip-tip" role="tooltip"
-                                >Your versions are saved in this browser. Sign in to sync them
-                                across devices and share them as a link.</span
-                            ></span
-                        >, no watermark.
+                        >. Papertrail keeps it readable.
+                    </p>
+                    <p class="lede lede-detail" data-i18n="landing.ledeDetail">
+                        A free résumé builder in your browser. No account, no watermark.
                     </p>
                     <div class="cta-row">
                         <a
@@ -233,9 +186,6 @@
                             href="/app?example"
                             data-i18n="landing.seeExample"
                             >See an example</a
-                        >
-                        <a class="pill pill-quiet pill-lg" href="/guide" data-i18n="common.guide"
-                            >Résumé guide</a
                         >
                     </div>
 
@@ -433,6 +383,70 @@
                                 >Open the editor</span
                             >
                         </a>
+                    </div>
+                </section>
+                <section class="faq shell">
+                    <div data-locale="en">
+                        <h2>Common questions</h2>
+                        <div class="faq-grid">
+                            <div>
+                                <h3>Do I need an account?</h3>
+                                <p>
+                                    No. Everything is free and your résumés are saved in your own
+                                    browser. Signing in is only for syncing or sharing a link.
+                                </p>
+                            </div>
+                            <div>
+                                <h3>Can I use the résumé I already have?</h3>
+                                <p>Yes. Import a PDF or Word file and carry on from there.</p>
+                            </div>
+                            <div>
+                                <h3>Can an applicant tracking system (ATS) read it?</h3>
+                                <p>
+                                    The PDF is real text, not a picture. The
+                                    <a href="/features">Simple template</a> is the safest choice.
+                                </p>
+                            </div>
+                            <div>
+                                <h3>What should I put on my résumé?</h3>
+                                <p>
+                                    Results rather than duties. The
+                                    <a href="/guide">résumé guide</a> shows how, with examples.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    <div data-locale="nl" hidden>
+                        <h2>Veelgestelde vragen</h2>
+                        <div class="faq-grid">
+                            <div>
+                                <h3>Heb ik een account nodig?</h3>
+                                <p>
+                                    Nee. Alles is gratis en je cv’s staan in je eigen browser.
+                                    Inloggen is alleen nodig om te synchroniseren of een link te
+                                    delen.
+                                </p>
+                            </div>
+                            <div>
+                                <h3>Kan ik mijn oude cv gebruiken?</h3>
+                                <p>Ja. Importeer een pdf of Word-bestand en ga daar verder.</p>
+                            </div>
+                            <div>
+                                <h3>Kan een sollicitatiesysteem (ATS) het lezen?</h3>
+                                <p>
+                                    De pdf is echte tekst, geen plaatje. Het
+                                    <a href="/features">sjabloon Eenvoudig</a> is de veiligste
+                                    keuze.
+                                </p>
+                            </div>
+                            <div>
+                                <h3>Wat zet ik op mijn cv?</h3>
+                                <p>
+                                    Resultaten in plaats van taken. De
+                                    <a href="/guide">cv-gids</a> laat met voorbeelden zien hoe.
+                                </p>
+                            </div>
+                        </div>
                     </div>
                 </section>
             </main>

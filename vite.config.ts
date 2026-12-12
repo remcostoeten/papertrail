@@ -167,7 +167,8 @@ function pageInputs(mode: string): Record<string, string> {
               terms: page('terms'),
               changelog: page('changelog'),
               features: page('features'),
-              guide: page('guide')
+              guide: page('guide'),
+              404: page('404')
           }
 }
 

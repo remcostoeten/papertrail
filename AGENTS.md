@@ -130,6 +130,8 @@ is client-side only.
 **Worker** is `worker/src/`: `index.ts` holds the plain `URL`-pathname `route()` and page serving,
 `api.ts` dispatches `/api`, with `auth.ts`, `oauth.ts`, `email-auth.ts`, `session.ts`,
 `library.ts`, `shares.ts`, `share-page.ts`, `http.ts`, `env.ts` and `locale.ts` beside it.
+`structured-data.ts` writes the JSON-LD of every public page from the message dictionaries, in the
+served language, so the HTML files carry none. Unknown paths get the localized `404.html`.
 Routes: `/api/auth/{providers,google,github,email,email/callback,callback,logout,me}`,
 `DELETE /api/account`, `/api/library` (GET/PUT), `/api/shares` CRUD (plus `/refresh` and
 `/activity`), and the public unauthenticated `/api/shared/:token` and `/api/shared/:token/event`

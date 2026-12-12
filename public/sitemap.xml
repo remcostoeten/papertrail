@@ -1,39 +1,75 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://papertrail.cv/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://papertrail.cv/"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://papertrail.cv/nl"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://papertrail.cv/"/>
   </url>
   <url>
     <loc>https://papertrail.cv/nl</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://papertrail.cv/"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://papertrail.cv/nl"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://papertrail.cv/"/>
   </url>
   <url>
     <loc>https://papertrail.cv/features</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://papertrail.cv/features"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://papertrail.cv/nl/features"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://papertrail.cv/features"/>
   </url>
   <url>
     <loc>https://papertrail.cv/nl/features</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://papertrail.cv/features"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://papertrail.cv/nl/features"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://papertrail.cv/features"/>
   </url>
   <url>
     <loc>https://papertrail.cv/guide</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://papertrail.cv/guide"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://papertrail.cv/nl/guide"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://papertrail.cv/guide"/>
   </url>
   <url>
     <loc>https://papertrail.cv/nl/guide</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://papertrail.cv/guide"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://papertrail.cv/nl/guide"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://papertrail.cv/guide"/>
   </url>
   <url>
     <loc>https://papertrail.cv/changelog</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://papertrail.cv/changelog"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://papertrail.cv/nl/changelog"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://papertrail.cv/changelog"/>
   </url>
   <url>
     <loc>https://papertrail.cv/nl/changelog</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://papertrail.cv/changelog"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://papertrail.cv/nl/changelog"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://papertrail.cv/changelog"/>
   </url>
   <url>
     <loc>https://papertrail.cv/privacy</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://papertrail.cv/privacy"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://papertrail.cv/nl/privacy"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://papertrail.cv/privacy"/>
   </url>
   <url>
     <loc>https://papertrail.cv/nl/privacy</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://papertrail.cv/privacy"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://papertrail.cv/nl/privacy"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://papertrail.cv/privacy"/>
   </url>
   <url>
     <loc>https://papertrail.cv/terms</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://papertrail.cv/terms"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://papertrail.cv/nl/terms"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://papertrail.cv/terms"/>
   </url>
   <url>
     <loc>https://papertrail.cv/nl/terms</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://papertrail.cv/terms"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://papertrail.cv/nl/terms"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://papertrail.cv/terms"/>
   </url>
 </urlset>

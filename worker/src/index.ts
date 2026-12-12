@@ -3,9 +3,12 @@ import { type Env } from './env'
 import {
     isHtmlPage,
     localeRedirect,
+    type Locale,
     localizeHtml,
     pageRoute,
+    type PageRoute,
     pickLocale,
+    slashRedirect,
     withoutValidators
 } from './locale'
 import { handleSharePage } from './share-page'
@@ -43,6 +46,12 @@ function withTransportSecurity(response: Response, env: Env): Response {
     return secured
 }
 
+/** An English URL is English for everyone who stays on it; a missing page under `/nl` is Dutch. */
+function pageLocale(request: Request, url: URL, route: PageRoute | null): Locale {
+    if (route) return route.locale
+    return url.pathname.startsWith('/nl/') ? 'nl' : pickLocale(request)
+}
+
 async function handlePage(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url)
     const route = pageRoute(url.pathname)
@@ -54,7 +63,7 @@ async function handlePage(request: Request, env: Env): Promise<Response> {
     const navigation = (request.headers.get('accept') ?? '').includes('text/html')
     const response = await env.ASSETS.fetch(navigation ? withoutValidators(request) : request)
     return isHtmlPage(request, response)
-        ? localizeHtml(response, pickLocale(request), route, url.origin)
+        ? localizeHtml(response, pageLocale(request, url, route), route, url.origin)
         : response
 }
 
@@ -79,7 +88,7 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
     if (url.pathname === '/sw.js') return handleServiceWorker(request, env)
     const sharePath = /^\/s\/([^/]*)\/?$/.exec(url.pathname)
     if (sharePath) return handleSharePage(request, env, sharePath[1])
-    return localeRedirect(request, url) ?? handlePage(request, env)
+    return localeRedirect(request, url) ?? slashRedirect(url) ?? handlePage(request, env)
 }
 
 export default {

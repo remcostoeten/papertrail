@@ -98,7 +98,7 @@ function appbar(): HTMLElement {
             el('strong', { text: 'Papertrail' }),
             el('span', { class: 'brand-sep' }),
             el('div', { class: 'draft-switcher' }, [
-                el('span', { class: 'draft-name', text: 'Frontend — Nova Labs' }),
+                el('span', { class: 'draft-name', ...label('landing.mock.draftName') }),
                 icon(IC.chev, 'chev')
             ])
         ]),
@@ -140,10 +140,7 @@ function navRow(row: NavRow): HTMLElement {
 
 function sectionNav(): HTMLElement {
     return el('div', { class: 'section-nav', 'aria-hidden': 'true' }, [
-        el('div', { class: 'nav-head' }, [
-            el('span', label('landing.mock.sections')),
-            el('span', { class: 'nav-toggle', ...label('landing.mock.collapseAll') })
-        ]),
+        el('div', { class: 'nav-head' }, [el('span', label('landing.mock.sections'))]),
         el('div', { class: 'nav-list' }, NAV_ROWS.map(navRow)),
         el('div', { class: 'nav-foot' }, [
             el('div', { class: 'nav-add' }, [

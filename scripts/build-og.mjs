@@ -15,9 +15,19 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const FONTS = join(ROOT, 'src', 'assets', 'fonts')
 const BRAND = join(ROOT, 'src', 'assets', 'brand')
 const OG_OUT = join(ROOT, 'public', 'og.png')
+const OG_NL_OUT = join(ROOT, 'public', 'og-nl.png')
 const MASKABLE_OUT = join(ROOT, 'public', 'icon-maskable-512.png')
 
-const CHROME = ['google-chrome-stable', 'google-chrome', 'chromium', 'chrome']
+const CHROME = ['google-chrome-stable', 'google-chrome', 'chromium', 'chrome', 'brave']
+
+const CARD_EN = {
+    title: 'Build a résumé<br>worth reading.',
+    tagline: 'Local-first editing. Precise PDF export.'
+}
+const CARD_NL = {
+    title: 'Maak een cv dat<br>gelezen wordt.',
+    tagline: 'Gratis, zonder account, met echte pdf-export.'
+}
 
 function fontFace(family, weight, file) {
     const data = readFileSync(join(FONTS, file)).toString('base64')
@@ -28,7 +38,7 @@ function brandImage(file) {
     return `data:image/png;base64,${readFileSync(join(BRAND, file)).toString('base64')}`
 }
 
-function card() {
+function card(copy) {
     const faces = [
         fontFace('Public Sans', 400, 'public-sans-regular.woff'),
         fontFace('Public Sans', 700, 'public-sans-bold.woff'),
@@ -63,9 +73,9 @@ p{font-size:28px;line-height:1.45;color:#a1a1a1;max-width:20ch}
 <body>
   <div class="copy">
     <div class="mark"><img src="${brandImage('mark.png')}" alt="">Papertrail</div>
-    <h1>Build a résumé<br>worth reading.</h1>
+    <h1>${copy.title}</h1>
     <div class="rule"></div>
-    <p>Local-first editing. Precise PDF export.</p>
+    <p>${copy.tagline}</p>
   </div>
   <div class="stage">
     <div class="sheet">
@@ -126,9 +136,11 @@ function screenshot(binary, work, html, output, width, height) {
 const work = mkdtempSync(join(tmpdir(), 'papertrail-og-'))
 try {
     const binary = chrome()
-    screenshot(binary, work, card(), OG_OUT, 1200, 630)
+    screenshot(binary, work, card(CARD_EN), OG_OUT, 1200, 630)
+    screenshot(binary, work, card(CARD_NL), OG_NL_OUT, 1200, 630)
     screenshot(binary, work, maskableIcon(), MASKABLE_OUT, 512, 512)
     console.log(`wrote ${OG_OUT}`)
+    console.log(`wrote ${OG_NL_OUT}`)
     console.log(`wrote ${MASKABLE_OUT}`)
 } finally {
     rmSync(work, { recursive: true, force: true })

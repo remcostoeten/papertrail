@@ -6,7 +6,8 @@
         "directory": "../dist",
         "binding": "ASSETS",
         // Pages are rewritten into the reader's language on the way out; see worker/src/locale.ts.
-        "run_worker_first": true
+        "run_worker_first": true,
+        "not_found_handling": "404-page"
     },
     "d1_databases": [
         {
@@ -48,7 +49,8 @@
                 "binding": "ASSETS",
                 // Without this the assets binding answers static paths on the redirected host
                 // directly and the REDIRECT_HOST redirect never runs.
-                "run_worker_first": true
+                "run_worker_first": true,
+                "not_found_handling": "404-page"
             },
             "d1_databases": [
                 {

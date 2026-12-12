@@ -1,19 +1,19 @@
 import type { Dictionary, Translation } from './types'
 
 export const en = {
-    'landing.title': 'Papertrail — Free résumé builder with real PDF export',
+    'landing.title': 'Free résumé and CV builder with PDF export | Papertrail',
     'landing.description':
-        'Free, local-first résumé builder. Import the résumé you already have, edit it on the page itself, and export a real vector PDF with your fonts embedded. No account, no watermark, no export limit.',
+        'Make a résumé or CV for free in your browser. Import your old one, edit it on the page and download a clean PDF. No account, no watermark.',
     'landing.ogLocale': 'en_US',
+    'landing.ogImage': 'https://papertrail.cv/og.png',
     'landing.ogDescription':
         'Free, local-first résumé builder with precise typography and real PDF export.',
     'landing.ogImageAlt': 'Papertrail beside a crisply typeset résumé on a dark background',
     'landing.heroTitle':
         'Your résumé should be clear. <br class="wide-only" />Making it should be <em>simple</em>.',
     'landing.lede':
-        'Papertrail is a free résumé builder that runs in your browser. Online résumé tools are frustrating. They turn your CV into a school art project full of bells and whistles, then make you sign up, pay or accept a watermark before you can download it.',
-    'landing.ledeDetail':
-        'Rating yourself in stars and skill bars at&nbsp;<span class="dotted quip" tabindex="0">80%<span class="quip-tip" role="tooltip">Rate yourself 100% at anything and you are doing it wrong.</span></span> says nothing: recruiters skim for <strong>what you did</strong>. Import the CV you have, keep a version for every application, then download a clean PDF or share a link. Free, <span class="dotted quip" tabindex="0">no sign-up<span class="quip-tip" role="tooltip">Your versions are saved in this browser. Sign in to sync them across devices and share them as a link.</span></span>, no watermark.',
+        'Most résumé tools turn it into a colouring page full of <span class="dotted quip" tabindex="0">stars<span class="quip-tip" role="tooltip">Rate yourself 100% at anything and you are doing it wrong.</span></span>. Papertrail keeps it readable.',
+    'landing.ledeDetail': 'A free résumé builder in your browser. No account, no watermark.',
     'landing.startBuilding': 'Build your résumé',
     'landing.seeExample': 'See an example',
     'landing.openEditor': 'Open the editor',
@@ -35,11 +35,11 @@ export const en = {
     'landing.demo.accessibility': 'Accessibility',
     'landing.demo.testing': 'Testing',
     'landing.mock.drafts': 'Drafts',
+    'landing.mock.draftName': 'My résumé',
     'landing.mock.new': 'New',
     'landing.mock.customize': 'Customize',
     'landing.mock.downloadPdf': 'Download PDF',
     'landing.mock.sections': 'Sections',
-    'landing.mock.collapseAll': 'Collapse all',
     'landing.mock.addSection': 'Add a section',
     'landing.mock.personal': 'Personal details',
     'landing.mock.education': 'Education',
@@ -64,18 +64,18 @@ export const en = {
 } as const satisfies Dictionary
 
 export const nl: Translation<typeof en> = {
-    'landing.title': 'Papertrail — Gratis cv maken met echte pdf-export',
+    'landing.title': 'Gratis cv maken en downloaden als pdf | Papertrail',
     'landing.description':
-        'Gratis cv-maker die lokaal werkt. Importeer het cv dat je al hebt, bewerk het direct op de pagina en exporteer een echte vector-pdf met je lettertypes erin. Geen account, geen watermerk, geen exportlimiet.',
+        'Maak gratis een cv in je browser. Importeer je oude cv, bewerk het direct op de pagina en download een nette pdf. Zonder account en zonder watermerk.',
     'landing.ogLocale': 'nl_NL',
+    'landing.ogImage': 'https://papertrail.cv/og-nl.png',
     'landing.ogDescription': 'Maak gratis een cv in je browser en download het als nette pdf.',
     'landing.ogImageAlt': 'Papertrail naast een strak gezet cv op een donkere achtergrond',
     'landing.heroTitle':
         'Je cv moet helder zijn. <br class="wide-only" />En het maken <em>simpel</em>.',
     'landing.lede':
-        'Papertrail is een gratis cv-maker die in je browser draait. Online cv-tools zijn frustrerend. Ze maken van je cv een knutselwerkje uit groep 6 vol toeters en bellen, en laten je daarna nog betalen, een account maken of een watermerk accepteren voordat je mag downloaden.',
-    'landing.ledeDetail':
-        'Jezelf uitdrukken in sterren en balkjes van&nbsp;<span class="dotted quip" tabindex="0">80%<span class="quip-tip" role="tooltip">Wie zichzelf ergens 100% geeft, doet iets fout.</span></span> zegt niks: een recruiter kijkt naar <strong>wat je hebt bereikt</strong>. Importeer je oude cv, maak een versie per vacature en download een nette pdf of deel een link. Gratis, <span class="dotted quip" tabindex="0">zonder account<span class="quip-tip" role="tooltip">Je versies worden in deze browser bewaard. Log in als je ze op al je apparaten wilt hebben of als link wilt delen.</span></span> en zonder watermerk.',
+        'De meeste cv-tools maken er een kleurplaat vol <span class="dotted quip" tabindex="0">sterretjes<span class="quip-tip" role="tooltip">Wie zichzelf ergens 100% geeft, doet iets fout.</span></span> van. Papertrail houdt het leesbaar.',
+    'landing.ledeDetail': 'Een gratis cv-maker in je browser. Zonder account, zonder watermerk.',
     'landing.startBuilding': 'Maak je cv',
     'landing.seeExample': 'Bekijk een voorbeeld',
     'landing.openEditor': 'Open de editor',
@@ -97,11 +97,11 @@ export const nl: Translation<typeof en> = {
     'landing.demo.accessibility': 'Toegankelijkheid',
     'landing.demo.testing': 'Testen',
     'landing.mock.drafts': 'Concepten',
+    'landing.mock.draftName': 'Mijn cv',
     'landing.mock.new': 'Nieuw',
     'landing.mock.customize': 'Aanpassen',
     'landing.mock.downloadPdf': 'Download pdf',
     'landing.mock.sections': 'Onderdelen',
-    'landing.mock.collapseAll': 'Alles inklappen',
     'landing.mock.addSection': 'Onderdeel toevoegen',
     'landing.mock.personal': 'Persoonlijke gegevens',
     'landing.mock.education': 'Opleiding',

@@ -352,9 +352,9 @@ a {
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 16px;
+    gap: 20px;
     min-height: calc(100dvh - 8rem);
-    padding-block: 40px 64px;
+    padding-block: 72px 64px;
     text-align: center;
 }
 
@@ -390,19 +390,18 @@ a {
 .lede {
     margin: 0;
     max-width: var(--intro-width);
-    font-size: 14px;
+    font-size: 16px;
     line-height: 1.65;
     color: var(--ink-soft);
     text-wrap: balance;
 }
 @media (min-width: 640px) {
     .lede {
-        font-size: 16px;
+        font-size: 17px;
     }
 }
 .lede-detail {
-    margin-top: -6px;
-    color: var(--ink);
+    margin-top: -14px;
 }
 
 .dotted {
@@ -761,10 +760,6 @@ a {
     letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--mock-ink-soft);
-}
-.app-mock .nav-toggle {
-    font-size: 10px;
-    letter-spacing: 0.04em;
 }
 .app-mock .nav-list {
     display: flex;
@@ -1723,6 +1718,48 @@ a {
     content: '·';
     margin-right: 6px;
     color: #888888;
+}
+
+/* Questions under the hero */
+
+.faq {
+    max-width: 880px;
+    padding-block: 24px 120px;
+}
+.faq h2 {
+    margin: 0 0 32px;
+    font-family: var(--serif);
+    font-size: clamp(1.625rem, 4vw, 2rem);
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+}
+.faq-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+    gap: 32px 56px;
+}
+.faq h3 {
+    margin: 0 0 6px;
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.4;
+}
+.faq p {
+    margin: 0;
+    color: var(--ink-soft);
+    font-size: 15px;
+}
+.faq a {
+    color: var(--ink);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.not-found-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
 }
 
 /* Footer */
