@@ -3,6 +3,7 @@ import { byId, el } from '@/ui/dom/el'
 import { uid } from '@/shared/uid'
 import { blankResume, defaultResume } from '@/core/state'
 import { TEMPLATES } from '@/core/constants'
+import { track } from '@/analytics/track'
 import type { Draft, Resume } from '@/core/types'
 import { t } from '@/i18n/locale'
 import { type MessageKey } from '@/i18n/messages'
@@ -66,6 +67,7 @@ function createTemplateDraft(template: (typeof TEMPLATES)[number]): void {
     library.drafts.push(created)
     closeLibrary()
     switchDraft(created.id)
+    track('draft.new', { template: template.key })
 }
 
 export function renderTemplateGallery(): void {

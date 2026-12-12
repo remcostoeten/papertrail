@@ -1887,6 +1887,17 @@ a {
 .legal section p + p {
     margin-top: 12px;
 }
+.legal section .legal-action {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-top: 20px;
+}
+.legal-action .pill {
+    border: 0;
+    cursor: pointer;
+}
 .legal code {
     padding: 1px 5px;
     border: 1px solid var(--line);

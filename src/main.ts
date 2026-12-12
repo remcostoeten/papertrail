@@ -1,3 +1,4 @@
+import { startAnalytics } from '@/analytics/track'
 import { getState, library, mergeLibrary, persist } from '@/app/store'
 import { wireBuildInfo } from '@/ui/dom/build-info'
 import { wireChrome } from '@/app/chrome'
@@ -22,6 +23,7 @@ import { refreshAll } from '@/app/refresh'
 import { registerServiceWorker } from '@/pwa/register'
 
 registerServiceWorker()
+startAnalytics('editor')
 startI18n()
 
 setRefreshers({ all: renderAll, preview: renderPreviewOnly, editor: renderEditorOnly })

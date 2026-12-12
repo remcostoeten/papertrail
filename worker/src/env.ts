@@ -7,6 +7,8 @@ export type Env = {
     GITHUB_CLIENT_SECRET?: string
     GOOGLE_CLIENT_ID?: string
     GOOGLE_CLIENT_SECRET?: string
+    /** The analytics project's secret key; `/_ra` forwards browser events with it. */
+    RA_SECRET?: string
     /**
      * Hostnames the Worker answers on but does not serve, comma-separated: every request to one
      * is 301'd to `APP_ORIGIN`, path and query intact. Deliberately direction-neutral — it holds

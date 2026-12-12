@@ -19,7 +19,12 @@ export const en = {
     'legal.notFound.title': 'Page not found | Papertrail',
     'legal.notFound.heading': 'This page does not exist',
     'legal.notFound.text':
-        'The link may be old or mistyped. Your résumés are not affected: they are saved in the editor.'
+        'The link may be old or mistyped. Your résumés are not affected: they are saved in the editor.',
+    'legal.optOut.turnOff': 'Turn analytics off',
+    'legal.optOut.turnOn': 'Turn analytics back on',
+    'legal.optOut.isOff':
+        'Analytics is off in this browser, and its stored identifiers were deleted.',
+    'legal.optOut.isOn': 'Analytics is on in this browser.'
 } as const satisfies Dictionary
 
 export const nl: Translation<typeof en> = {
@@ -41,5 +46,10 @@ export const nl: Translation<typeof en> = {
     'legal.notFound.title': 'Pagina niet gevonden | Papertrail',
     'legal.notFound.heading': 'Deze pagina bestaat niet',
     'legal.notFound.text':
-        'De link is misschien oud of verkeerd getypt. Met je cv’s is niets aan de hand: die staan in de editor.'
+        'De link is misschien oud of verkeerd getypt. Met je cv’s is niets aan de hand: die staan in de editor.',
+    'legal.optOut.turnOff': 'Statistieken uitzetten',
+    'legal.optOut.turnOn': 'Statistieken weer aanzetten',
+    'legal.optOut.isOff':
+        'De statistieken staan uit in deze browser en de opgeslagen nummers zijn gewist.',
+    'legal.optOut.isOn': 'De statistieken staan aan in deze browser.'
 }

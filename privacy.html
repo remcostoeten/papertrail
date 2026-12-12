@@ -112,7 +112,9 @@
                         <p>
                             Papertrail saves drafts in this browser. They leave this device only
                             when you sign in to sync them or create a share link. There is no
-                            account requirement.
+                            account requirement. The analytics described below counts pages and
+                            actions; it never reads, sends, or stores anything you type into a
+                            résumé.
                         </p>
                     </section>
 
@@ -137,7 +139,8 @@
                             signing out removes it. <code>papertrail_locale</code> remembers whether
                             you picked English or Dutch, so pages arrive in that language; it is set
                             only when you use the language switch and holds nothing else. There are
-                            no advertising, analytics, or third-party cookies.
+                            no advertising, analytics, or third-party cookies. The analytics below
+                            is cookie-free and uses browser storage instead.
                         </p>
                     </section>
                 </div>
@@ -154,7 +157,9 @@
                         <p>
                             Papertrail slaat concepten op in deze browser. Ze verlaten dit apparaat
                             alleen als je inlogt om ze te synchroniseren of een deellink maakt. Je
-                            hebt geen account nodig.
+                            hebt geen account nodig. We tellen wel welke pagina’s en acties worden
+                            gebruikt (zie hieronder), maar lezen, versturen of bewaren daarbij nooit
+                            wat je in je cv typt.
                         </p>
                     </section>
 
@@ -181,31 +186,92 @@
                             onthoudt of je voor Engels of Nederlands hebt gekozen, zodat pagina's
                             meteen in die taal binnenkomen; die wordt alleen geplaatst als je de
                             taalschakelaar gebruikt en bevat verder niets. Er zijn geen
-                            advertentie-, analytics- of third-partycookies.
+                            advertentie-, analytics- of third-partycookies. De gebruiksstatistieken
+                            hieronder werken zonder cookies en gebruiken de opslag van je browser.
                         </p>
                     </section>
                 </div>
 
                 <section>
                     <div data-locale="en">
-                        <h2>No analytics</h2>
+                        <h2>Analytics</h2>
                         <p>
-                            Papertrail uses no analytics or tracking. No page loads a tracking
-                            script, and nothing about your visits or what you do in the editor is
-                            counted or sent anywhere. The only activity Papertrail records is the
-                            share link activity described below.
+                            Every page runs
+                            <a
+                                class="legal-link"
+                                href="https://www.npmjs.com/package/@spoar/sdk"
+                                rel="noopener"
+                                >@spoar/sdk</a
+                            >, the client of Spoar, a self-hosted, cookie-free analytics service. It
+                            records which page you opened and which actions you took, such as
+                            exporting a PDF, importing a file, changing template or starting the
+                            tour, alongside your referrer, page load timings, scroll depth, time on
+                            page, browser user agent and language, screen and window size, time
+                            zone, connection type, any <code>utm_</code> campaign parameters in the
+                            URL, and a few browser signals that tell visitors from bots. Uncaught
+                            JavaScript errors are reported so bugs get fixed.
+                        </p>
+                        <p>
+                            It never sends the contents of a résumé, a page title, a file name, an
+                            email address, or a share link’s token. A shared résumé is counted
+                            against <code>/s</code>, never its full address. Events carry a random
+                            visitor ID in <code>localStorage</code> and a session ID in
+                            <code>sessionStorage</code> that expires after thirty minutes; neither
+                            is tied to your account. Events go through Papertrail’s own server to
+                            Spoar, run by Papertrail’s author; they are never sold or shared, and IP
+                            addresses are hashed rather than stored.
+                        </p>
+                        <p>
+                            If your browser sends Do Not Track or Global Privacy Control, nothing is
+                            collected at all. Otherwise you can switch it off here. This deletes the
+                            stored identifiers and remembers the choice in this browser.
                         </p>
                     </div>
                     <div data-locale="nl" hidden>
-                        <h2>Geen analytics</h2>
+                        <h2>Gebruiksstatistieken</h2>
                         <p>
-                            Papertrail gebruikt geen analytics of tracking. Geen enkele pagina laadt
-                            een trackingscript, en niets over je bezoeken of over wat je in de
-                            editor doet wordt geteld of ergens naartoe gestuurd. De enige activiteit
-                            die Papertrail vastlegt, is de activiteit van deellinks die hieronder
-                            wordt beschreven.
+                            We houden bij hoe Papertrail wordt gebruikt, zodat we het kunnen
+                            verbeteren. Dat doen we zonder cookies, met
+                            <a
+                                class="legal-link"
+                                href="https://www.npmjs.com/package/@spoar/sdk"
+                                rel="noopener"
+                                >Spoar</a
+                            >, een dienst die de maker van Papertrail zelf beheert. We zien welke
+                            pagina je opent en wat je daar doet, zoals een pdf downloaden, een
+                            bestand importeren, een ander sjabloon kiezen of de rondleiding starten.
+                            Ook zien we via welke site of campagnelink je binnenkwam, hoe snel de
+                            pagina laadt, hoe ver je scrolt en hoe lang je blijft. Verder ontvangen
+                            we technische gegevens: je browser, taal, schermformaat, tijdzone, soort
+                            verbinding, signalen waaraan we bots herkennen en foutmeldingen.
+                        </p>
+                        <p>
+                            We versturen nooit wat er in je cv staat, en ook geen paginatitel,
+                            bestandsnaam, e-mailadres of geheime code van een deellink. Een gedeeld
+                            cv telt mee als <code>/s</code>, zonder het volledige adres. Je browser
+                            bewaart een willekeurig nummer om bezoeken te tellen, en een tweede
+                            nummer dat na dertig minuten verloopt. Die nummers zijn niet gekoppeld
+                            aan je account. We verkopen of delen de gegevens nooit, en je IP-adres
+                            wordt alleen onherkenbaar (gehasht) opgeslagen.
+                        </p>
+                        <p>
+                            Vraagt je browser om je niet te volgen (Do Not Track of Global Privacy
+                            Control), dan verzamelen we niets. Je kunt het ook hier uitzetten. We
+                            wissen dan de opgeslagen nummers en onthouden je keuze in deze browser.
                         </p>
                     </div>
+                    <p class="legal-action">
+                        <button
+                            class="pill pill-quiet"
+                            type="button"
+                            id="analyticsOptOut"
+                            aria-pressed="false"
+                            disabled
+                        >
+                            Turn analytics off
+                        </button>
+                        <span id="analyticsOptOutState" role="status"></span>
+                    </p>
                 </section>
 
                 <div data-locale="en">

@@ -1,3 +1,4 @@
+import { startAnalytics, track } from '@/analytics/track'
 import { byId, el } from '@/ui/dom/el'
 import { isBusy, withButtonStatus } from '@/ui/dom/button-status'
 import { COPY_PARAM } from '@/core/constants'
@@ -74,6 +75,7 @@ function downloader(shared: SharedResume, state: Resume, token: string): () => v
         void withButtonStatus(button, async () => {
             downloadPdf(await renderPdf(state, name), fileNameFor(name))
             trackShareEvent(token, 'download')
+            track('share.download')
         }).catch((e: Error) => {
             setStatus(() => t('share.exportFailed', { message: e.message }))
         })
@@ -86,6 +88,7 @@ function wireCopy(token: string): void {
     button.hidden = false
     button.addEventListener('click', () => {
         trackShareEvent(token, 'copy')
+        track('share.copy')
         window.location.assign(`/app?${COPY_PARAM}=${encodeURIComponent(token)}`)
     })
 }
@@ -117,6 +120,7 @@ function wireHeader(shared: SharedResume, state: Resume): void {
 }
 
 async function show(): Promise<void> {
+    startAnalytics('share')
     const token = tokenFromLocation()
     if (!token) {
         fail('share.missingToken')
@@ -149,6 +153,7 @@ async function show(): Promise<void> {
         'beforeprint',
         () => {
             trackShareEvent(token, 'print')
+            track('share.print')
         },
         { once: true }
     )

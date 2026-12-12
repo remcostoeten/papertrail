@@ -1,3 +1,4 @@
+import { track } from '@/analytics/track'
 import { t } from '@/i18n/locale'
 import { byId } from '@/ui/dom/el'
 import { isBusy, withButtonStatus } from '@/ui/dom/button-status'
@@ -19,6 +20,7 @@ export async function exportPdf(): Promise<void> {
         await withButtonStatus(button, async () => {
             downloadPdf(await renderPdf(state, name), fileNameFor(name))
         })
+        track('export.pdf', { template: state.settings.template })
     } catch (e) {
         showNotice(t('library.pdf.exportFailed', { message: (e as Error).message }))
     }
@@ -44,6 +46,7 @@ export async function previewPdf(): Promise<void> {
             tab.location = url
             setTimeout(() => URL.revokeObjectURL(url), PREVIEW_URL_TTL)
         })
+        track('export.pdf-preview', { template: state.settings.template })
     } catch (e) {
         tab.close()
         showNotice(t('library.pdf.previewFailed', { message: (e as Error).message }))

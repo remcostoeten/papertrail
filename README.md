@@ -63,6 +63,12 @@ database. A share link stores a copy of the resume there, readable by anyone who
 each link, Papertrail logs the time and type of an action, the country and the referring site. It
 does not log IP addresses ([shares.ts](worker/src/shares.ts)).
 
+The hosted site counts page views and actions with [`@spoar/sdk`](https://www.npmjs.com/package/@spoar/sdk),
+without cookies, page titles, resume content or share link tokens. You can turn it off on the
+[privacy page](https://papertrail.cv/privacy), and Do Not Track and Global Privacy Control turn it
+off too. Your own build sends nothing unless you set `VITE_RA_CONFIG`
+([deployment.md](docs/deployment.md#analytics)).
+
 ## Development
 
 You need Node.js 22.22.2 or newer in the 22 series, the version line CI uses, and pnpm 11.

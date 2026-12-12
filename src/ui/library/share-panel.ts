@@ -1,3 +1,4 @@
+import { track } from '@/analytics/track'
 import { localeTag, t } from '@/i18n/locale'
 import { el } from '@/ui/dom/el'
 import { enterTransient } from '@/ui/dom/motion'
@@ -156,6 +157,7 @@ export function shareAction(draftId: Uid): HTMLElement | null {
                     enteringDraftId = draftId
                     replaceShare(created)
                     showNotice(t('library.share.created'))
+                    track('share.create')
                 } else failed(t('library.share.createFailed'))
             }),
         { disabled: busy, name: 'share' }
