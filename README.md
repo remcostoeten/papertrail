@@ -6,15 +6,11 @@
 </p>
 
 <p align="center">
-  A free, local-first resume builder that writes a real PDF in your browser.<br />
-  Import the resume you already have, edit it on the page itself,<br />
-  and hand out a read-only link a recruiter opens without signing up.<br />
-  No account required, no watermark, no export limit.
+  A free resume builder that runs in your browser and downloads your resume as a PDF.
 </p>
 
 <p align="center">
-  <img src="https://shieldcn.dev/github/remcostoeten/papertrail/ci.svg?font=jetbrains-mono" alt="CI" />
-  <img src="https://shieldcn.dev/github/remcostoeten/papertrail/license.svg?font=jetbrains-mono" alt="license" />
+  <img src="https://shieldcn.dev/badge/license-MIT-black.svg?font=jetbrains-mono" alt="license MIT" />
   <img src="https://shieldcn.dev/badge/storage-local--first-black.svg?font=jetbrains-mono" alt="storage local-first" />
   <img src="https://shieldcn.dev/badge/UI-no%20framework-black.svg?font=jetbrains-mono&logo=typescript" alt="UI no framework" />
   <img src="https://shieldcn.dev/badge/PDF-hand--written-black.svg?font=jetbrains-mono" alt="PDF hand-written" />
@@ -22,59 +18,77 @@
 </p>
 
 <p align="center">
-  <img src="docs/media/inline-edit.gif" width="100%" alt="Double-clicking a job title on the resume sheet and typing a new one, with the page reflowing live" />
+  <img src="docs/media/inline-edit.gif" width="100%" alt="Selecting a job title on the resume page and typing a new one, with the page updating while typing" />
 </p>
 <p align="center">
-  <sub>The editor at <a href="https://papertrail.cv/app">papertrail.cv/app</a>, captured in real time and uncut. The sheet is the document, not a preview of it: click any value and you are typing into the resume.</sub>
+  <sub>Recorded in the editor at <a href="https://papertrail.cv/app">papertrail.cv/app</a>.</sub>
 </p>
 
-Most resume editors get this backwards. They hand you sidebars, colour blocks and decorative
-flourishes, exactly the things a resume does not need. A resume should be plain, readable and out
-of its own way. Try it without installing anything at
-[papertrail.cv](https://papertrail.cv).
+Papertrail turns an existing resume, or an empty page, into one you can edit, keep in several
+versions, download and share. You can use it at [papertrail.cv](https://papertrail.cv) without
+an account.
 
-- Import the resume you already have (PDF, `.docx` or JSON Resume) and edit it immediately
-- Click any value **on the sheet** to type into the resume, with a live page count
-- **Download PDF** writes a real vector PDF: tagged for screen readers, fonts embedded, no print dialog
-- Read-only share links at `/s/<token>`, snapshot not live view, with an anonymous open log
-- Six templates, switched instantly and losslessly; nothing about the content changes
-- Sign in with Google, GitHub or a mailed link (there is no password) and your drafts follow you
-- Every keystroke saved, up to 30 checkpoints per draft, deletes recoverable
-- The interface in English and Dutch, rendered in your language on the server with no flash of English
+- Import a PDF, a Word file (`.docx`) or a JSON Resume file
+- Click any text **on the page itself** to change it, and see how many pages the PDF will have
+- Switch between six templates without changing the content
+- Download a PDF with selectable text and embedded fonts, or a Word file, without a watermark
+- Keep a draft per application, with up to 30 earlier versions each and recoverable deletes
+- Share a read-only link to a fixed version, see how often it was opened and turn it off again
+- Use the interface in English or Dutch
 
-Everything the app does is in [FEATURES.md](docs/FEATURES.md). How it is built, from the PDF
-writer to the font subsetter, is in [ARCHITECTURE.md](docs/ARCHITECTURE.md), and running your
-own instance is in [deployment.md](docs/deployment.md).
+More detail is in [FEATURES.md](docs/FEATURES.md) and [ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+## Usage
+
+Press **New** in the editor to import a resume, open an example or start with an empty page.
+
+Fill in the form on the left, or click a text on the page and type. Changes are saved in the
+browser as you make them.
+
+**Customize** holds the template, accent color, typeface, spacing, page size and margins. If the
+resume runs past one page, **Fit to one page** lists the changes that would shorten it.
+
+**Download PDF** saves the file. **Drafts** holds your other versions, the Word and JSON
+downloads, backups and, once you are signed in, the share links.
 
 ## Privacy
 
-Papertrail is usable without an account, and **nothing leaves your browser until you sign in**.
-Drafts live in `localStorage` behind a storage seam; signing in syncs them to Cloudflare D1, merged
-by timestamp so a guest draft is never lost by signing in. The PDF is written in the page, so your
-resume is never uploaded to export it.
+**Your resume stays in your browser until you sign in.** Drafts are kept in `localStorage`
+([local-draft-store.ts](src/storage/local-draft-store.ts)), and importing a file or making a PDF
+also happens in the browser.
+
+When you sign in with Google, GitHub or an emailed link, your drafts are synced to a Cloudflare D1
+database. A share link stores a copy of the resume there, readable by anyone who has the link. For
+each link, Papertrail logs the time and type of an action, the country and the referring site. It
+does not log IP addresses ([shares.ts](worker/src/shares.ts)).
 
 ## Development
 
-Node.js 22 and pnpm. The Worker needs `wrangler`.
+You need Node.js 22.22.2 or newer in the 22 series, the version line CI uses, and pnpm 11.
 
 ```bash
 pnpm install
-pnpm dev            # Vite on 5173, /api proxied to the Worker on 8787
-pnpm test           # Vitest, including byte-for-byte golden PDF comparisons
-pnpm build          # tsc --noEmit, then production build to dist/
+pnpm dev            # the app on http://localhost:5173
+pnpm test           # app tests, including the reference PDFs
+pnpm build          # typecheck and production build to dist/
 ```
 
-CI runs typecheck (app and Worker), lint, format check, tests (app and Worker) and build on every
-push and pull request. The full command list is in [ARCHITECTURE.md](docs/ARCHITECTURE.md);
-deploying your own copy (OAuth clients, D1, Resend, secrets) is in
-[deployment.md](docs/deployment.md).
+Sign-in, sync and share links also need the Worker. Put `APP_ORIGIN=http://localhost:5173` and the
+credentials of at least one sign-in provider in `worker/.dev.vars`, as described in
+[deployment.md](docs/deployment.md). Then run `pnpm build` once and start these next to `pnpm dev`:
 
-## License
+```bash
+pnpm exec wrangler d1 migrations apply papertrail --local --config worker/wrangler.jsonc
+pnpm exec wrangler dev --config worker/wrangler.jsonc
+```
 
-[MIT](./LICENSE). The vendored fonts are not covered by it; see
-[the font notices](./src/assets/fonts/licenses/NOTICE.md).
+All commands are in [ARCHITECTURE.md](docs/ARCHITECTURE.md), and [deployment.md](docs/deployment.md)
+covers running your own copy.
 
 <br/>
 
 xxx,<br/>
-[Remco Stoeten](https://remcostoeten.com)
+[Remco Stoeten](https://remcostoeten.com)<br/>
+<small>MIT</small>
+
+PS: the bundled fonts have [their own license](src/assets/fonts/licenses/NOTICE.md).

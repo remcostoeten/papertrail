@@ -26,7 +26,7 @@ Source Serif 4 and Source Sans 3 are released with the Reserved Font Name "Sourc
 1.1 §3 bars a Modified Version from using a Reserved Font Name, and subsetting produces a
 Modified Version. The faces here keep the upstream family names, which is the widespread
 convention for subsetting but is not what a strict reading of §3 allows. Renaming them
-resolves it; see the note in [`../../../../README.md`](../../../../README.md).
+resolves it; see the note in [`docs/ARCHITECTURE.md`](../../../../docs/ARCHITECTURE.md).
 
 ## Embedding in exported PDFs
 

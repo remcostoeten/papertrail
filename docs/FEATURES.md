@@ -68,7 +68,7 @@ and deletion records, so the restored state also wins on the next account sync.
 
 ## Share links
 
-![The read-only share viewer: the person's name and clickable contacts above the resume sheet, with zoom, print, download and "Fork this resume" in the bar](media/share.png)
+![The read-only share viewer: the person's name and clickable contacts above the resume sheet, with zoom, print, download and "Open a copy in Papertrail" in the bar](media/share.png)
 
 A signed-in user can hand any draft a link at `/s/<token>`, from the **Share** button in the
 drafts drawer. The token is 22 random characters and is the whole credential: anyone holding the
@@ -82,11 +82,11 @@ which avoids the failure where a link mailed last month quietly stops working. T
 how often each link was opened and when it was last read.
 
 **Activity.** Behind that counter, each link keeps a log of its last 200 events (opens, PDF
-downloads, forks and prints), reachable from the chart button in the drafts drawer, which
+downloads, copies and prints), reachable from the chart button in the drafts drawer, which
 shows a fortnight of opens and the most recent events. The log is anonymous by construction:
 the Worker stores a timestamp, the kind of event, the country Cloudflare reports and the bare
 host a reader arrived from, and never an IP address, user agent or anything identifying. Opens
-and forks are recorded server-side; the rest are reported by the viewer over `POST
+are recorded server-side; the rest are reported by the viewer over `POST
 /api/shared/:token/event`, which is same-origin and rate-limited.
 
 The viewer is its own entry point (`share.html` → `src/share.ts`) that reuses `renderPreview`
@@ -97,22 +97,12 @@ navigation for a resume that runs past one page (fed by the same measured page c
 uses), a zoom that widens the sheet rather than scaling it, so the text is laid out larger and
 stays crisp, and print. Keys: `j`/`k` page, `+`/`-`/`0` zoom, `p` print, `d` download.
 
-**Forking.** A reader can take the resume as a starting point, but only if the owner has said so:
-**Let readers fork this into their own Papertrail** in the drafts drawer is off for every link,
-including ones that already exist. With it on, the viewer grows a **Fork this resume** button that
-sends the reader to the editor with the token (`/?copy=<token>`), which asks for a sign-in and then
-adds the snapshot to their library as a new draft of their own. The request survives the sign-in
-round trip (it is parked in `localStorage` for up to an hour), and the copy has no tie back to the
-original: it is theirs to edit, and the owner's link is unaffected. Turning the setting off again
-closes the door on new forks without disturbing the count of the ones already taken.
-
-The drawer counts **distinct accounts**, not clicks. The completed fork goes through `POST
-/api/shared/:token/fork`, which needs a session, refuses a link whose owner has not opened it to
-forking, and deduplicates on `(token, account)`, so retrying, or forking again from a second
-device, stays one fork, and the owner opening their own link is not counted at all. That route is
-the only thing that can mint a `fork` event; the viewer cannot report one. What the viewer does
-report is the _intent_, once per browser, which is why the activity summary can read
-`1 forks of 3 started`: the gap is the readers who clicked and never signed in.
+**Copying.** A reader can take the resume as a starting point. **Open a copy in Papertrail** sends
+them to the editor with the token (`/app?copy=<token>`), which asks for a sign-in and then adds the
+snapshot to their library as a new draft of their own. The request survives the sign-in round trip
+(it is parked in `localStorage` for up to an hour). The copy has no tie back to the original, and
+the owner's link is unaffected. The activity log counts clicks on the button, so a reader who never
+signs in is included.
 
 A pasted link previews as the draft's name, the person and title from the snapshot, and a fixed
 card (`public/og.png`): the Worker rewrites the page's `<title>` and appends the Open Graph and

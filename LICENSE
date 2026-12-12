@@ -19,9 +19,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
----
-
-The font files under `src/assets/fonts/` are not covered by this license. They
-are subsetted redistributions of four families licensed under the SIL Open Font
-License, Version 1.1. See `src/assets/fonts/licenses/NOTICE.md`.
