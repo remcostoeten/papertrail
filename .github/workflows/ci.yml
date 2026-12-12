@@ -5,15 +5,23 @@ on:
         branches: [master]
     pull_request:
 
+permissions:
+    contents: read
+
+concurrency:
+    group: ci-${{ github.ref }}
+    cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
     verify:
         runs-on: ubuntu-latest
+        timeout-minutes: 15
         steps:
-            - uses: actions/checkout@v5
+            - uses: actions/checkout@v7
 
             - uses: pnpm/action-setup@v6
 
-            - uses: actions/setup-node@v5
+            - uses: actions/setup-node@v7
               with:
                   node-version: 22
                   cache: pnpm
@@ -31,6 +39,6 @@ jobs:
             - run: pnpm test
 
             # The Worker's page tests read the built pages through the assets binding.
-            - run: pnpm build
+            - run: pnpm build:worker
 
             - run: pnpm test:worker
